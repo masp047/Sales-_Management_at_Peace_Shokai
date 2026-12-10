@@ -54,7 +54,9 @@ button:disabled{opacity:.5;cursor:not-allowed}body.busy,body.busy *{cursor:progr
 .xsteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px;padding:0;list-style:none}.xsteps li{display:flex;gap:10px;align-items:center;padding:12px 14px;border:1px solid var(--gray);border-radius:12px;background:var(--card);font-size:14px;color:var(--mut)}.xsteps b{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--xpale);color:var(--ink);font-size:14px}.xsteps li.on{border-color:var(--blue);color:var(--ink);font-weight:700}.xsteps li.on b{background:var(--blue);color:#fff}.xsteps li.done b{background:var(--teal);color:#fff}
 #xTbl{min-width:1700px}#xTbl td,#xTbl th{white-space:nowrap}
 .xbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding:14px 16px;border:1px solid var(--pale);border-radius:12px;background:var(--xpale)}
-@media(max-width:700px){.xsteps{grid-template-columns:1fr}}
+.xsteps.x4{grid-template-columns:repeat(4,minmax(0,1fr))}.xsteps.x5{grid-template-columns:repeat(5,minmax(0,1fr))}.xsteps li{line-height:1.4}
+@media(max-width:900px){.xsteps.x4,.xsteps.x5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.xsteps,.xsteps.x4,.xsteps.x5{grid-template-columns:1fr}}
 .msg{font-size:14px;padding:10px 14px;border-radius:12px;background:var(--xpale);margin:10px 0}
 .msg.err{background:var(--card);border:2px solid var(--ink);font-weight:700}
 .msg:empty{display:none}
@@ -127,6 +129,7 @@ button,input,select,textarea,optgroup{font-family:inherit}
 <main class="band"><div class="wrap">
 <section id="v-batch" hidden>
   <div class="about">フォルダにたまった証憑をまとめて読み込み、Claudeが請求書・納品書・領収書・レシートなどに分けます。<br>仕入側の証憑は「未処理で保存」で台帳に記帳し、原本をDriveの「証憑_未処理」に保存します。<br>売価はここでは決めません。あとで「仕入証憑を登録」で1件ずつ開いて決めます。</div>
+  <ol class="xsteps x4" id="qSteps"><li class="on"><b>1</b>証憑を置く</li><li><b>2</b>Claudeで全部読み取る</li><li><b>3</b>分類と内容を確かめる</li><li><b>4</b>まとめて保存</li></ol>
   <div class="pick in1">
     <span class="pkl">読み込む証憑をここに置く</span>
     <div class="drop" id="qDrop" tabindex="0" role="button" aria-label="フォルダを選ぶ"><span>＋ フォルダ・ファイルをここに置く（クリックでフォルダを選択）</span></div>
@@ -145,6 +148,7 @@ button,input,select,textarea,optgroup{font-family:inherit}
 
 <section id="v-register">
   <div class="about">メーカーからの仕入証憑1件を読み取り、商品明細を記載どおりに台帳へ写します。<br>仕入額と粗利率を入れると売価（千円未満切り上げ）と粗利が出るので、請求先を選んで保存します。<br>まとめて処理で保存した未請求の証憑も、すぐ下の選択欄から呼び出して処理できます。</div>
+  <ol class="xsteps x5" id="rSteps"><li class="on"><b>1</b>証憑を置く・選ぶ</li><li><b>2</b>Claudeで読み取る</li><li><b>3</b>仕入の内容を確かめる</li><li><b>4</b>仕入額・粗利率・請求先を入れる</li><li><b>5</b>保存</li></ol>
   <div class="pick in1">
     <span class="pkl">読み込む証憑をここに置く</span>
     <div class="drop" id="drop" tabindex="0" role="button" aria-label="読み込む証憑のファイルを選ぶ"><span id="dropIn">＋ 画像・PDFをここに置く（クリックで選択）</span></div>
@@ -812,6 +816,20 @@ const MONEY='input.num:not([data-k="qty"]):not(#pGp)';
 const fmtMoney=v=>{let t=half(v).replace(/[^\d.\-]/g,"");if(!t||t==="-")return t;const neg=t.startsWith("-");t=t.replace(/-/g,"");const [i,...d]=t.split(".");const ii=(i.replace(/^0+(?=\d)/,"")||(d.length?"0":""));return (neg?"-":"")+ii.replace(/\B(?=(\d{3})+(?!\d))/g,",")+(d.length?"."+d.join(""):"")};
 document.addEventListener("input",e=>{const el=e.target;if(!el.matches||!el.matches(MONEY)||e.isComposing)return;const pos=el.selectionStart??el.value.length,left=el.value.slice(0,pos).replace(/[^\d.\-０-９．]/g,"").length,nv=fmtMoney(el.value);if(nv===el.value)return;el.value=nv;let c=0,k=0;while(k<nv.length&&c<left){if(/[\d.\-]/.test(nv[k]))c++;k++}try{el.setSelectionRange(k,k)}catch(_){}},true);
 document.addEventListener("change",e=>{const el=e.target;if(el.matches&&el.matches(MONEY))el.value=fmtMoney(el.value)},true);
+
+/* 手順の帯：画面の状態から今の段を光らせる（n=今の段、done=全部済み） */
+function setSteps(id,n,done){const ol=$(id);if(!ol)return;[...ol.children].forEach((li,i)=>{li.classList.toggle("on",!done&&i===n-1);li.classList.toggle("done",done||i<n-1)})}
+let regSaved=false;
+function stepsReg(){const filled=$("#dropIn").textContent.trim()!=="＋ 画像・PDFをここに置く（クリックで選択）"||!!$("#editInfo").textContent.trim();const read=[...LB.rows].some(tr=>{const x=tr.querySelector("[data-k=name]");return x&&x.value.trim()});
+  const c=num($("#pCost").value)>0,g=String($("#pGp").value).trim()!=="",cu=!!($("#custSel")&&$("#custSel").value);
+  const m=$("#msgReg").textContent;if(/しました（/.test(m))regSaved=true;else if(!filled&&!read)regSaved=false;
+  setSteps("#rSteps",regSaved?5:(c&&g&&cu)?5:read?((g||cu)?4:3):filled?2:1,regSaved)}
+function stepsQ(){const st=Q.map(q=>q.status);const n=!Q.length?1:st.some(x=>x==="待ち"||x==="読み取り中"||x==="読み取り失敗")?2:st.some(x=>x==="保存中"||x==="保存済")?4:3;setSteps("#qSteps",n,!!Q.length&&st.every(x=>x==="保存済"))}
+let stepRaf=0;const stepTick=()=>{if(stepRaf)return;stepRaf=requestAnimationFrame(()=>{stepRaf=0;try{stepsReg();stepsQ()}catch(_){}})};
+new MutationObserver(stepTick).observe($("#v-register"),{subtree:true,childList:true,characterData:true});
+new MutationObserver(stepTick).observe($("#v-batch"),{subtree:true,childList:true,characterData:true});
+["input","change"].forEach(ev=>document.addEventListener(ev,stepTick));
+setInterval(()=>{if(!document.hidden&&(!$("#v-register").hidden||!$("#v-batch").hidden))stepTick()},700);
 
 /* boot */
 resetForm();route();renderAll();renderQ();
