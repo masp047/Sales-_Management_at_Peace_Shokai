@@ -139,7 +139,7 @@ fieldset{border:1px solid var(--pale);border-radius:16px;padding:14px 18px 16px;
         </div>
         <p class="hint">仕入額は明細の税抜合計が自動で入ります。送料を除くなど、必要なら書き換えてください（<button type="button" id="pReset" style="min-height:28px;padding:0 10px;font-size:12px">明細の合計に戻す</button>）。売価は 仕入額 ÷（1 − 粗利率）を千円未満切り上げ、確定粗利率は切り上げ後の率です。</p>
         <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin-top:10px">
-          <label>請求先<input name="cust" list="custs"></label>
+          <label>請求先<select name="cust" id="custSel"><option value="">（選んでください）</option></select></label>
           <label>請求日（売上）<input type="date" name="dBill"></label>
           <label>支払期日<input type="date" name="dDue"></label>
         </div><p class="hint">請求先が決まっていなければ空のままで保存し、あとで売上請求書の登録や台帳の修正で入れられます。</p></fieldset>
@@ -248,8 +248,9 @@ function renderKpi(){
   const ub=live().filter(r=>!normDate(r["請求日売上"])&&num(r["売買価格"]));$("#kUnb").textContent=yen(sum(ub,"売買価格"));$("#kUnbN").textContent=ub.length?`${ub.length}件`:"";
   const ov=billed().filter(r=>normDate(r["支払期日"])&&normDate(r["支払期日"])<today());$("#kOver").textContent=ov.length?`${ov.length}件 ${yen(sum(ov,"売買価格"))}`:"なし";
 }
-const CUSTS=["北海道スタイル"];/* 請求先の固定候補（マスダさん指定） */
-function renderLists(){const o=a=>[...new Set(a.map(v=>String(v||"").trim()).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join("");$("#makers").innerHTML=o(live().map(r=>r["メーカー"]));$("#custs").innerHTML=o([...CUSTS,...live().map(r=>r["請求先"]),...bills.filter(b=>String(b["削除"]).toUpperCase()!=="TRUE").map(b=>b["請求先名"])])}
+const CUSTS=["北海道スタイル","北海道開拓使"];/* 請求先の固定候補（マスダさん指定） */
+function fillCustSel(v){const el=$("#custSel");if(!el)return;const cur=v!==undefined?String(v||"").trim():el.value;const names=[...new Set([...CUSTS,...live().map(r=>String(r["請求先"]||"").trim())].filter(Boolean))];if(cur&&!names.includes(cur))names.push(cur);el.innerHTML='<option value="">（選んでください）</option>'+names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");el.value=cur}
+function renderLists(){const o=a=>[...new Set(a.map(v=>String(v||"").trim()).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join("");$("#makers").innerHTML=o(live().map(r=>r["メーカー"]));fillCustSel();$("#custs").innerHTML=o([...CUSTS,...live().map(r=>r["請求先"]),...bills.filter(b=>String(b["削除"]).toUpperCase()!=="TRUE").map(b=>b["請求先名"])])}
 function renderLedger(){
   const m=$("#fMonth").value,st=$("#fState").value,q=$("#fQ").value.trim().toLowerCase();
   const list=live().filter(r=>(!m||ym(r["請求日売上"])===m)&&(!st||(st==="billed")===!!normDate(r["請求日売上"]))&&(!q||[r["メーカー"],r["商品"],r["請求先"]].join(" ").toLowerCase().includes(q)));
@@ -302,7 +303,7 @@ const F=$("#f");let editGroup=null;
 function resetForm(){F.reset();LB.innerHTML="";$("#dSub").value="";$("#dTax").value="";$("#dGross").value="";costTouched=false;fixedSell=0;$("#pGp").value="";$("#pGp").placeholder="";lineEdit=false;addLine();setLineEdit(false);editRow=0;editGroup=null;$("#editInfo").textContent="";$("#btnSave").textContent="Driveに保存して記帳";totals()}
 function startEdit(n){const r0=rows.find(x=>x._row===n);if(!r0)return;qCur=null;resetForm();
   const g=live().filter(x=>r0["取引ID"]?x["取引ID"]===r0["取引ID"]:x._row===n).sort((a,b)=>a._row-b._row);const r=g[0];editRow=r._row;editGroup=g;location.hash="#register";LB.innerHTML="";
-  F.kind.value=r["種類"]||"その他";F.maker.value=r["メーカー"];F.invNo.value=r["インボイス番号"]||"";F.dIss.value=normDate(r["発行日"]);F.dRcpt.value=normDate(r["領収日"]);F.docNo.value=r["発行番号"]||"";F.cust.value=r["請求先"];F.dBill.value=normDate(r["請求日売上"]);F.dDue.value=normDate(r["支払期日"]);
+  F.kind.value=r["種類"]||"その他";F.maker.value=r["メーカー"];F.invNo.value=r["インボイス番号"]||"";F.dIss.value=normDate(r["発行日"]);F.dRcpt.value=normDate(r["領収日"]);F.docNo.value=r["発行番号"]||"";fillCustSel(r["請求先"]);F.dBill.value=normDate(r["請求日売上"]);F.dDue.value=normDate(r["支払期日"]);
   const pl=g.length>1&&g.slice(1).some(x=>x["税金"]!=="");
   g.forEach((x,k)=>addLine({_row:x._row,name:x["商品"],qty:num(x["数量"]),unit:x["単位"],price:num(x["単価"]),amount:num(x["金額"]),tax:pl||g.length===1?(x["税金"]===""?null:num(x["税金"])):null,rate:(()=>{const a=num(x["金額"]),t=num(x["税金"]);return !a?10:t/a*100>=9?10:t?8:10})()}));
   $("#dSub").value=sum(g,"金額").toLocaleString("ja-JP");$("#dTax").value=sum(g,"税金")?sum(g,"税金").toLocaleString("ja-JP"):"";$("#dGross").value=sum(g,"税込")?sum(g,"税込").toLocaleString("ja-JP"):"";
