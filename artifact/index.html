@@ -90,7 +90,7 @@ fieldset{border:1px solid var(--pale);border-radius:16px;padding:14px 18px 16px;
     <div class="k"><span>今月の売上（売買価格・税抜）</span><b id="kSales">―</b> <em id="kDiff"></em></div>
     <div class="k"><span id="kFyL">今年度の売上累計</span><b id="kFy">―</b> <em id="kFyGp"></em></div>
     <div class="k"><span>今月の粗利</span><b id="kGp">―</b> <em id="kGpR" class="fuda"></em></div>
-    <div class="k"><span>未請求（仕入先の請求書で、販売先へまだ請求していない）</span><b id="kUnb">―</b> <em id="kUnbN"></em></div>
+    <div class="k"><span>未請求（販売先へまだ請求していないもの）</span><b id="kUnb">―</b> <em id="kUnbN"></em></div>
     <div class="k"><span>支払期日を過ぎた請求</span><b id="kOver">―</b></div>
   </div>
   <nav><a href="#batch">まとめて処理</a><a href="#register">仕入証憑を登録</a><a href="#bill">売上請求書を登録</a><a href="#ledger">取引台帳</a><a href="#report">年度の売上</a><a href="#xfer">管理表へ転記</a></nav>
@@ -717,7 +717,7 @@ function renderReport(){
   <h4>月ごとの売上・粗利（4月から順）</h4><div class="scroll"><table><thead><tr><th>月</th><th class="r">売上</th><th class="r">仕入</th><th class="r">粗利</th><th class="r">粗利率</th><th class="r">証憑</th><th class="r">累計売上</th></tr></thead><tbody>${(()=>{let c=0;return d.ms.map((k,i)=>{const x=d.md[i];c+=x.sell;return `<tr${k===nowM?' class="sub"':""}><td class="num">${esc(k.slice(0,4))}年${+k.slice(5)}月</td><td class="r num">${yen(x.sell)}</td><td class="r num">${yen(x.cost)}</td><td class="r num">${yen(x.gp)}</td><td class="r num">${x.sell?pct(x.gp,x.sell):""}</td><td class="r num">${x.s.length}件</td><td class="r num">${yen(c)}</td></tr>`}).join("")})()}<tr class="sub"><td>年度合計</td><td class="r num">${yen(d.sell)}</td><td class="r num">${yen(d.cost)}</td><td class="r num">${yen(d.gp)}</td><td class="r num">${d.sell?pct(d.gp,d.sell):""}</td><td class="r num">${d.s.length}件</td><td></td></tr></tbody></table></div>
   <h4>請求先別</h4>${tbl("請求先",d.byC)}
   <h4>仕入れ先別</h4>${tbl("仕入れ先",d.byM)}
-  <h4>未請求（仕入先の請求書で、販売先へまだ請求していないもの）</h4><p>${ub.length}件　仕入 ${yen(ub.reduce((t,e)=>t+e.cost,0))}（税抜）　うち売価決定 ${yen(ub.reduce((t,e)=>t+e.sell,0))}・売価未定 ${ub.filter(e=>!e.sell).length}件</p>
+  <h4>未請求（販売先へまだ請求していないもの）</h4><p>${ub.length}件　仕入 ${yen(ub.reduce((t,e)=>t+e.cost,0))}（税抜）　うち売価決定 ${yen(ub.reduce((t,e)=>t+e.sell,0))}・売価未定 ${ub.filter(e=>!e.sell).length}件</p>
   <p class="hint">集計基準：「請求日（売上）」がその年度（4月1日〜翌年3月31日）にあり、売買価格が入っている証憑（取消分を除く）。売上・粗利は税抜。仕入は売価を決めたときの仕入額（売買価格−粗利）。</p>`;
 }
 $("#rFy").addEventListener("change",renderReport);
