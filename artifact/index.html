@@ -209,7 +209,7 @@ fieldset{border:1px solid var(--pale);border-radius:16px;padding:14px 18px 16px;
 <section id="v-report" hidden>
   <div class="about">ピース商会の決算期（4月〜翌年3月）に合わせ、選んだ年度の売上・粗利を4月から順に並べます。<br>集計は請求日（売上）を基準にし、月ごとの表と年度合計、請求先別・仕入れ先別の内訳を出します。<br>まだ請求していない売価の合計も、ここで確かめられます。</div>
   <div class="row"><select id="rFy" style="width:auto" aria-label="年度"></select></div>
-  <h2 id="barsH">売上推移</h2><div class="clg"><span><svg viewBox="0 0 16 14" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M3 13L9 2M8 13L14 3M2 7L5 2" stroke="#22B9A7" stroke-width="1.6"/><path d="M1.5 13.5Q1 7 2 1.2Q8 .6 14.4 1.4Q15 7 14.6 13.5" stroke="#1D2B3A" stroke-width="1.4"/></g></svg>売上（売買価格・税抜）</span><span><svg viewBox="0 0 16 14" aria-hidden="true"><path d="M1 9Q5 4.5 8 7.5T15 5" fill="none" stroke="#1656A5" stroke-width="2" stroke-linecap="round"/><circle cx="8" cy="7.3" r="2.4" fill="#1656A5"/></svg>粗利額</span></div>
+  <h2 id="barsH">売上推移</h2><div class="clg"><span><svg viewBox="0 0 16 14" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M3 13L9 2M8 13L14 3M2 7L5 2" stroke="#22B9A7" stroke-width="1.6"/><path d="M1.5 13.5Q1 7 2 1.2Q8 .6 14.4 1.4Q15 7 14.6 13.5" stroke="#22B9A7" stroke-width="1.4"/></g></svg>売上（売買価格・税抜）</span><span><svg viewBox="0 0 16 14" aria-hidden="true"><path d="M1 9Q5 4.5 8 7.5T15 5" fill="none" stroke="#1656A5" stroke-width="2" stroke-linecap="round"/><circle cx="8" cy="7.3" r="2.4" fill="#1656A5"/></svg>粗利額</span></div>
   <div class="bars" id="bars"></div>
   <div class="rep" id="rep" style="margin-top:24px"></div>
 </section>
@@ -653,8 +653,8 @@ function sketchBar(x,y,w,h,seed,cur){
   const j=(v,a)=>v+rnd()*a,P=(x1,y1,x2,y2,a)=>{const mx=(x1+x2)/2+rnd()*a*1.6,my=(y1+y2)/2+rnd()*a*1.6;return `M${j(x1,a)},${j(y1,a)} Q${mx},${my} ${j(x2,a)},${j(y2,a)}`};
   const side=(a)=>[P(x,y+h,x,y,a),P(x,y,x+w,y,a),P(x+w,y,x+w,y+h,a)].join(" ");
   let hs="";const g=8;for(let k=-h;k<w;k+=g){const x1=Math.max(x,x+k),y1=k<0?y-k:y,x2=Math.min(x+w,x+k+h),y2=k+h>w?y+(w-k):y+h;if(x2-x1<1)continue;hs+=`<path d="${P(x1+0.8,y1+0.8,x2-0.8,y2-0.8,2.2)}"/>`}
-  const ink=cur?"var(--blue)":"var(--ink)";
-  return `<g fill="none" stroke-linecap="round"><g stroke="var(--teal)" stroke-width="2" opacity=".85">${hs}</g><g stroke="${ink}" stroke-width="${cur?2.4:1.8}"><path d="${side(3.2)}"/><path d="${side(4)}" opacity=".55"/></g></g>`;
+  const ink="var(--teal)";
+  return `<g fill="none" stroke-linecap="round"><g stroke="var(--teal)" stroke-width="2" opacity=".85">${hs}</g><g stroke="${ink}" stroke-width="${cur?3:2}"><path d="${side(3.2)}"/><path d="${side(4)}" opacity=".55"/></g></g>`;
 }
 /* 手描き風の折れ線と点：区間ごとにゆらした曲線を2回なぞる */
 function sketchLine(pts,seed){
