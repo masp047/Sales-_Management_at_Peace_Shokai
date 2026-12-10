@@ -86,10 +86,25 @@ fieldset{border:1px solid var(--pale);border-radius:16px;padding:14px 18px 16px;
     <div class="k"><span>未請求（売買価格あり・請求日なし）</span><b id="kUnb">―</b> <em id="kUnbN"></em></div>
     <div class="k"><span>支払期日を過ぎた請求</span><b id="kOver">―</b></div>
   </div>
-  <nav><a href="#register">仕入証憑を登録</a><a href="#bill">売上請求書を登録</a><a href="#ledger">取引台帳</a><a href="#report">月次売上報告</a></nav>
+  <nav><a href="#batch">まとめて処理</a><a href="#register">仕入証憑を登録</a><a href="#bill">売上請求書を登録</a><a href="#ledger">取引台帳</a><a href="#report">月次売上報告</a></nav>
 </div></header>
 
 <main class="band"><div class="wrap">
+<section id="v-batch" hidden>
+  <div class="intake">
+    <div class="drop" id="qDrop" tabindex="0" role="button" aria-label="フォルダを選ぶ"><span>＋ 証憑の入ったフォルダを選ぶ（ここにファイルをまとめて置くこともできます）</span></div>
+    <button type="button" id="qPickFiles">ファイルを選ぶ</button>
+    <button class="pri" type="button" id="qRead" disabled>Claudeで全部読み取る</button>
+  </div>
+  <input type="file" id="qDir" webkitdirectory directory multiple hidden>
+  <input type="file" id="qFiles" accept="image/*,application/pdf" multiple hidden>
+  <p class="hint">Claudeが1枚ずつ読んで、仕入請求書・仕入納品書・仕入見積書・領収書・売上請求書・その他に分けます。分類と処理は表で直せます。PDFは3ページ目まで読みます。</p>
+  <div class="msg" id="msgQ" role="status"></div>
+  <div class="scroll"><table class="stack" id="qTbl" style="min-width:1100px"><thead><tr><th>ファイル</th><th>分類</th><th>日付</th><th>相手先</th><th class="r">税込合計</th><th class="r">明細</th><th>処理</th><th>状態</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div class="row" style="margin-top:14px"><button class="pri" type="button" id="qRun" disabled>「記帳」と「原本保存のみ」をまとめて実行</button><button type="button" id="qClear">一覧を空にする</button></div>
+  <p class="hint">処理の意味：<b>登録画面で開く</b>＝読み取り結果を入れた登録画面を開き、粗利率の入力や仕入行の紐付けをしてから保存。<b>記帳</b>＝そのまま台帳に記録（仕入は粗利率が空のまま、売上請求書は仕入行の紐付けなし）。<b>原本保存のみ</b>＝Driveに保存するだけで台帳には記録しない。</p>
+</section>
+
 <section id="v-register">
   <div class="intake">
     <div class="drop" id="drop" tabindex="0" role="button" aria-label="証憑ファイルを選ぶ"><span id="dropIn">＋ 証憑をここに置く（画像・PDF、クリックで選択）</span></div>
@@ -196,7 +211,7 @@ let bills=[],bFile=null,bImg=null;
 let mcp=null,sample=null,rows=[],editRow=0,curFile=null,curImg=null;
 
 /* routing */
-const VIEWS=["register","bill","ledger","report"];
+const VIEWS=["register","batch","bill","ledger","report"];
 const route=()=>{const h=(location.hash||"#register").slice(1),v=VIEWS.includes(h)?h:"register";VIEWS.forEach(s=>$("#v-"+s).hidden=s!==v);document.querySelectorAll("nav a").forEach(a=>{if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});if(v==="report")renderReport()};
 addEventListener("hashchange",route);
 
@@ -266,7 +281,7 @@ $("#btnGpAll").onclick=()=>{const g=$("#gpAll").value.trim();if(g==="")return;fo
 
 const F=$("#f");
 function resetForm(){F.reset();LB.innerHTML="";docTotal=0;addLine();editRow=0;$("#editInfo").textContent="";$("#btnSave").textContent="Driveに保存して記帳";$("#btnAdd").disabled=false}
-function startEdit(n){const r=rows.find(x=>x._row===n);if(!r)return;resetForm();editRow=n;location.hash="#register";LB.innerHTML="";
+function startEdit(n){const r=rows.find(x=>x._row===n);if(!r)return;qCur=null;resetForm();editRow=n;location.hash="#register";LB.innerHTML="";
   F.kind.value=r["種類"]||"その他";F.maker.value=r["メーカー"];F.dEst.value=normDate(r["見積日"]);F.dDel.value=normDate(r["納品日"]);F.dInv.value=normDate(r["請求日仕入"]);F.cust.value=r["請求先"];F.dBill.value=normDate(r["請求日売上"]);F.dDue.value=normDate(r["支払期日"]);
   const tr=addLine({name:r["商品"],qty:num(r["数量"]),unit:r["単位"],price:num(r["単価"]),rate:(()=>{const a=num(r["金額"]),t=num(r["税金"]);return !a?10:t/a*100>=9?10:t?8:0})(),gp:"",gpNow:num(r["粗利率"]),sell:num(r["売買価格"])});
   $("#btnAdd").disabled=true;
@@ -296,16 +311,18 @@ async function take(f){
     const iu=URL.createObjectURL(curImg);$("#dropIn").innerHTML=`<span style="display:flex;align-items:center;gap:10px"><img id="thumb" alt="証憑の縮小表示（クリックで拡大）" src="${iu}"><span>${esc(f.name)}（${Math.ceil(f.size/1024)}KB）　画像クリックで拡大</span></span>`;$("#pv").innerHTML=`<img alt="証憑のプレビュー" src="${iu}">`;$("#pv").hidden=true;$("#btnRead").disabled=!sample;say("#msgReg",sample?"「Claudeで読み取る」で明細を下書きします。":"読み取り機能が使えない表示です。手入力で登録できます。")}
   catch(e){$("#dropIn").textContent=`${f.name}（プレビューできませんでした。手入力で登録できます）`;curImg=null}
 }
+function fillReg(j){
+    if([...F.kind.options].some(o=>o.value===j.kind))F.kind.value=j.kind;
+    F.maker.value=j.maker||"";F.dEst.value=normDate(j.estimate_date);F.dDel.value=normDate(j.delivery_date);F.dInv.value=normDate(j.invoice_date);
+    LB.innerHTML="";(j.items&&j.items.length?j.items:[{}]).forEach(x=>addLine({name:x.name,qty:x.qty,unit:x.unit,price:x.price,rate:[10,8,0].includes(+x.rate)?+x.rate:10}));
+    docTotal=num(j.total_with_tax);totals();
+}
 $("#btnRead").onclick=async()=>{
   if(!sample||!curImg)return;const b=$("#btnRead");b.disabled=true;say("#msgReg","読み取り中…");
   const prompt=`あなたは日本の経理担当です。画像はピース商会がメーカー（仕入先）から受け取った証憑です。次の形のJSONだけを返してください。説明文は不要です。
 {"kind":"請求書|納品書|見積書|領収書|その他","estimate_date":"見積日 YYYY-MM-DD または空","delivery_date":"納品日 YYYY-MM-DD または空","invoice_date":"請求日・発行日 YYYY-MM-DD または空","maker":"発行元メーカー名（ピース商会ではない側）","items":[{"name":"商品名","qty":数量,"unit":"単位（個・本・kg・式など）","price":単価（税抜）,"rate":10か8か0}],"total_with_tax":証憑の税込合計の整数,"note":"値引き・送料・税込単価・読めない箇所などの注意点。なければ空"}
 単価が税込表示なら税抜に直し、noteにその旨を書いてください。送料や値引きも1行の明細として入れてください（値引きは単価を負の数）。読み取れない項目は空文字か0にしてください。`;
-  try{const r=await sample(prompt,{images:[curImg],modelTier:"default"});const t=r.text.slice(r.text.indexOf("{"),r.text.lastIndexOf("}")+1);const j=JSON.parse(t);
-    if([...F.kind.options].some(o=>o.value===j.kind))F.kind.value=j.kind;
-    F.maker.value=j.maker||"";F.dEst.value=normDate(j.estimate_date);F.dDel.value=normDate(j.delivery_date);F.dInv.value=normDate(j.invoice_date);
-    LB.innerHTML="";(j.items&&j.items.length?j.items:[{}]).forEach(x=>addLine({name:x.name,qty:x.qty,unit:x.unit,price:x.price,rate:[10,8,0].includes(+x.rate)?+x.rate:10}));
-    docTotal=num(j.total_with_tax);totals();
+  try{const r=await sample(prompt,{images:[curImg],modelTier:"default"});const t=r.text.slice(r.text.indexOf("{"),r.text.lastIndexOf("}")+1);const j=JSON.parse(t);fillReg(j);
     say("#msgReg","下書きしました。明細と粗利率を確認して「Driveに保存して記帳」を押してください。"+(j.note?"　注意: "+j.note:""))}
   catch(e){say("#msgReg",e&&e.code==="not_granted"?"読み取りが許可されていません。手入力で登録できます。":"読み取りに失敗しました。もう一度押すか、手入力してください。",true)}
   b.disabled=false};
@@ -339,7 +356,7 @@ F.addEventListener("submit",async e=>{
     say("#msgReg","台帳に記帳中…");
     if(editRow)await mcp.callTool(SHT,"update_values",{spreadsheetId:CFG.sheet,range:`${CFG.tab}!A${editRow}:V${editRow}`,values:[toRow(L[0])]});
     else await mcp.callTool(SHT,"append_values",{spreadsheetId:CFG.sheet,range:`${CFG.tab}!A1`,values:L.map(toRow)});
-    say("#msgReg",`${editRow?"更新":"記帳"}しました（${id}、${F.maker.value}、${L.length}行、売買価格 ${yen(L.reduce((t,x)=>t+x.sell,0))}）。`);
+    qDone("reg");say("#msgReg",`${editRow?"更新":"記帳"}しました（${id}、${F.maker.value}、${L.length}行、売買価格 ${yen(L.reduce((t,x)=>t+x.sell,0))}）。`);
     curFile=null;curImg=null;setDrop();$("#btnRead").disabled=true;resetForm();await loadLedger(true);
   }catch(err){say("#msgReg",errText(err),true)}
   btn.disabled=false;
@@ -380,14 +397,16 @@ async function bTake(f){
   catch(e){$("#bDropIn").textContent=`${f.name}（プレビューできませんでした。手入力で登録できます）`;bImg=null}
 }
 $("#bClear").onclick=()=>{bFile=null;bImg=null;setBDrop();$("#bRead").disabled=true;BF.reset();renderBill();say("#msgBill","")};
+function fillBill(j){
+    BF.no.value=j.invoice_no||"";BF.date.value=normDate(j.date);BF.cust.value=(j.customer||"").trim();BF.amt.value=num(j.amount)?num(j.amount).toLocaleString("ja-JP"):"";BF.due.value=normDate(j.due);
+    for(const i of document.querySelectorAll("#bLines input[data-row]"))i.checked=false;renderBill();
+}
 $("#bRead").onclick=async()=>{
   if(!sample||!bImg)return;const b=$("#bRead");b.disabled=true;say("#msgBill","読み取り中…");
   const prompt=`画像は「ピース商会」が会計ソフト（ツカエル経理）で作成し、取引先に発行した請求書です。次のJSONだけを返してください。説明文は不要です。
 {"invoice_no":"請求書番号","date":"請求日 YYYY-MM-DD","customer":"請求先名（宛名。御中・様は除く）","amount":今回ご請求額（税込）の整数,"due":"お支払期限・支払予定日 YYYY-MM-DD または空","note":"読めない箇所などの注意点。なければ空"}
 読み取れない項目は空文字か0にしてください。`;
-  try{const r=await sample(prompt,{images:[bImg],modelTier:"default"});const t=r.text.slice(r.text.indexOf("{"),r.text.lastIndexOf("}")+1);const j=JSON.parse(t);
-    BF.no.value=j.invoice_no||"";BF.date.value=normDate(j.date);BF.cust.value=(j.customer||"").trim();BF.amt.value=num(j.amount)?num(j.amount).toLocaleString("ja-JP"):"";BF.due.value=normDate(j.due);
-    for(const i of document.querySelectorAll("#bLines input[data-row]"))i.checked=false;renderBill();
+  try{const r=await sample(prompt,{images:[bImg],modelTier:"default"});const t=r.text.slice(r.text.indexOf("{"),r.text.lastIndexOf("}")+1);const j=JSON.parse(t);fillBill(j);
     say("#msgBill","下書きしました。内容と、この請求書に入る仕入行のチェックを確認して登録してください。"+(j.note?"　注意: "+j.note:""))}
   catch(e){say("#msgBill",e&&e.code==="not_granted"?"読み取りが許可されていません。手入力で登録できます。":"読み取りに失敗しました。もう一度押すか、手入力してください。",true)}
   b.disabled=false};
@@ -409,11 +428,89 @@ BF.addEventListener("submit",async e=>{
     say("#msgBill","台帳に登録中…");
     await mcp.callTool(SHT,"append_values",{spreadsheetId:CFG.sheet,range:`${CFG.btab}!A1`,values:[[BF.date.value,BF.cust.value,num(BF.amt.value),BF.due.value,BF.no.value,today(),id,url,sel.map(r=>`${r["取引ID"]}/${r["商品"]}`).join("、"),false]]});
     let ng=0;for(const r of sel){try{await mcp.callTool(SHT,"update_values",{spreadsheetId:CFG.sheet,range:`${CFG.tab}!Q${r._row}:S${r._row}`,values:[[BF.cust.value,BF.date.value,BF.due.value]]})}catch(e){ng++}}
-    say("#msgBill",`登録しました（${BF.cust.value}、${yen(num(BF.amt.value))}、仕入行 ${sel.length}行に請求先・請求日を記入）。`+(ng?`　${ng}行は書き込めませんでした。台帳で確認してください。`:""),!!ng);
+    qDone("bill");say("#msgBill",`登録しました（${BF.cust.value}、${yen(num(BF.amt.value))}、仕入行 ${sel.length}行に請求先・請求日を記入）。`+(ng?`　${ng}行は書き込めませんでした。台帳で確認してください。`:""),!!ng);
     bFile=null;bImg=null;setBDrop();$("#bRead").disabled=true;BF.reset();await loadLedger(true);
   }catch(err){say("#msgBill",errText(err),true)}
   btn.disabled=false;
 });
+
+
+/* まとめて処理 */
+const CATS=["仕入請求書","仕入納品書","仕入見積書","領収書","売上請求書","その他"];
+const ACTS={open:"登録画面で開く",post:"記帳",file:"原本保存のみ",skip:"何もしない"};
+const actsFor=c=>c==="仕入請求書"||c==="売上請求書"?["open","post","file","skip"]:["file","open","skip"];
+const defAct=c=>c==="仕入請求書"||c==="売上請求書"?"open":"file";
+let Q=[],qCur=null,qBusy=false;
+async function pdfToCanvases(file,max){
+  if(!window.pdfjsLib){await loadScript(PDFJS+"pdf.min.js");await loadScript(PDFJS+"pdf.worker.min.js");pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+"pdf.worker.min.js"}
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;const out=[];
+  for(let i=1;i<=Math.min(max,pdf.numPages);i++){const pg=await pdf.getPage(i),vp=pg.getViewport({scale:1.6});const c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;out.push(c)}return out}
+const toJpeg=c=>new Promise(r=>c.toBlob(r,"image/jpeg",.82));
+function addFiles(list){let skip=0;for(const f of list){if(!/^image\/|application\/pdf/.test(f.type)){skip++;continue}if(Q.some(q=>q.file.name===f.name&&q.file.size===f.size))continue;Q.push({file:f,path:f.webkitRelativePath||f.name,status:"待ち",cat:"",act:"",j:null,imgs:null})}
+  say("#msgQ",`${Q.length}件を一覧に入れました。`+(skip?`（画像・PDF以外の ${skip}件は除きました）`:""));renderQ()}
+function qSummary(q){const j=q.j||{};const d=normDate(j.invoice_date||j.date||j.delivery_date||j.estimate_date);return {d,p:j.partner||"",t:num(j.total_with_tax),n:(j.items||[]).length}}
+function renderQ(){
+  $("#qTbl tbody").innerHTML=Q.length?Q.map((q,i)=>{const s=qSummary(q);const busy=["読み取り中","保存中"].includes(q.status);
+    return `<tr><td>${esc(q.path)}</td><td>${q.cat?`<select data-cat="${i}" style="min-height:36px;padding:4px 8px">${CATS.map(c=>`<option ${c===q.cat?"selected":""}>${c}</option>`).join("")}</select>`:""}</td><td class="num">${esc(s.d)}</td><td>${esc(s.p)}</td><td class="r num">${s.t?yen(s.t):""}</td><td class="r num">${s.n?s.n+"行":""}</td><td>${q.cat?`<select data-act="${i}" style="min-height:36px;padding:4px 8px">${actsFor(q.cat).map(a=>`<option value="${a}" ${a===q.act?"selected":""}>${ACTS[a]}</option>`).join("")}</select>`:""}</td><td>${q.status==="保存済"?"<b>保存済</b>":esc(q.status)}${q.err?`<br><span class="hint">${esc(q.err)}</span>`:""}</td><td>${q.cat&&q.act==="open"&&q.status!=="保存済"&&!busy?`<button type="button" data-open="${i}">開く</button>`:""}</td></tr>`}).join(""):'<tr><td colspan="9">フォルダかファイルを選ぶと、ここに並びます。</td></tr>';
+  $("#qRead").disabled=qBusy||!sample||!Q.some(q=>q.status==="待ち"||q.status==="読み取り失敗");
+  $("#qRun").disabled=qBusy||!Q.some(q=>q.cat&&(q.act==="post"||q.act==="file")&&q.status==="読取済");
+}
+$("#qDrop").onclick=()=>$("#qDir").click();$("#qDrop").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("#qDir").click()}};
+$("#qDrop").ondragover=e=>{e.preventDefault();$("#qDrop").classList.add("over")};$("#qDrop").ondragleave=()=>$("#qDrop").classList.remove("over");
+$("#qDrop").ondrop=e=>{e.preventDefault();$("#qDrop").classList.remove("over");addFiles([...e.dataTransfer.files])};
+$("#qPickFiles").onclick=()=>$("#qFiles").click();
+$("#qDir").onchange=e=>{addFiles([...e.target.files]);e.target.value=""};$("#qFiles").onchange=e=>{addFiles([...e.target.files]);e.target.value=""};
+$("#qClear").onclick=()=>{if(qBusy)return;Q=[];say("#msgQ","");renderQ()};
+$("#qTbl").addEventListener("change",e=>{const c=e.target.dataset.cat,a=e.target.dataset.act;if(c!==undefined){const q=Q[+c];q.cat=e.target.value;q.act=defAct(q.cat);renderQ()}if(a!==undefined){Q[+a].act=e.target.value;renderQ()}});
+$("#qTbl").addEventListener("click",e=>{const b=e.target.closest("button[data-open]");if(b)qOpen(+b.dataset.open)});
+const QPROMPT=`あなたは日本の経理担当です。画像は「ピース商会」の経理証憑1通です（複数枚は同じ書類の続きのページ）。
+まず分類してください。
+- 仕入請求書：メーカー・仕入先がピース商会あてに発行した請求書
+- 仕入納品書：仕入先がピース商会あてに発行した納品書
+- 仕入見積書：仕入先がピース商会あてに発行した見積書
+- 領収書：ピース商会あての領収書・レシート
+- 売上請求書：ピース商会が発行者で、取引先あてに出した請求書（会計ソフト「ツカエル経理」で作ったもの）
+- その他：上のどれでもない
+次の形のJSONだけを返してください。説明文は不要です。
+{"category":"上の6つのどれか","partner":"相手先の名称（ピース商会ではない側。御中・様は除く）","doc_no":"書類番号・請求書番号","estimate_date":"見積日 YYYY-MM-DD または空","delivery_date":"納品日 YYYY-MM-DD または空","invoice_date":"請求日・発行日 YYYY-MM-DD または空","due":"支払期限・支払予定日 YYYY-MM-DD または空","total_with_tax":税込合計の整数,"items":[{"name":"商品名","qty":数量,"unit":"単位","price":税抜単価,"rate":10か8か0}],"note":"読めない箇所・税込単価・送料・値引きなどの注意点。なければ空"}
+売上請求書では items は空配列でかまいません。送料や値引きも明細の1行に入れてください（値引きは単価を負の数）。読み取れない項目は空文字か0にしてください。`;
+$("#qRead").onclick=async()=>{
+  if(!sample||qBusy)return;qBusy=true;let n=0;
+  for(const q of Q){if(!(q.status==="待ち"||q.status==="読み取り失敗"))continue;q.status="読み取り中";q.err="";renderQ();
+    try{const cs=q.file.type==="application/pdf"?await pdfToCanvases(q.file,3):[await toCanvas(q.file)];q.imgs=await Promise.all(cs.map(toJpeg));
+      const r=await sample(QPROMPT,{images:q.imgs,modelTier:"default"});const t=r.text.slice(r.text.indexOf("{"),r.text.lastIndexOf("}")+1);q.j=JSON.parse(t);
+      q.cat=CATS.includes(q.j.category)?q.j.category:"その他";q.act=defAct(q.cat);q.status="読取済";if(q.j.note)q.err="注意: "+q.j.note;n++}
+    catch(e){q.status="読み取り失敗";q.err=e&&e.code==="rate_limited"?"混み合っています。少し待ってもう一度。":e&&e.code==="not_granted"?"読み取りが許可されていません。":"もう一度「全部読み取る」を押すと再挑戦します。";if(e&&(e.code==="not_granted"||e.code==="rate_limited")){renderQ();break}}
+    renderQ()}
+  qBusy=false;say("#msgQ",`${n}件を読み取りました。分類と処理を確認してください。`);renderQ()};
+const regKind=c=>({"仕入請求書":"請求書","仕入納品書":"納品書","仕入見積書":"見積書","領収書":"領収書"})[c]||"その他";
+function qOpen(i){const q=Q[i];if(!q||!q.j)return;const j=q.j;qCur={i,kind:q.cat==="売上請求書"?"bill":"reg"};
+  if(qCur.kind==="bill"){bFile=q.file;bImg=q.imgs&&q.imgs[0];const iu=bImg?URL.createObjectURL(bImg):"";$("#bDropIn").innerHTML=iu?`<span style="display:flex;align-items:center;gap:10px"><img id="bThumb" alt="請求書の縮小表示（クリックで拡大）" src="${iu}"><span>${esc(q.path)}　画像クリックで拡大</span></span>`:esc(q.path);$("#bPv").innerHTML=iu?`<img alt="請求書のプレビュー" src="${iu}">`:"";$("#bPv").hidden=true;
+    location.hash="#bill";fillBill({invoice_no:j.doc_no,date:j.invoice_date||j.date,customer:j.partner,amount:j.total_with_tax,due:j.due});say("#msgBill",`まとめて処理の「${q.path}」を開きました。仕入行を選んで登録してください。`)}
+  else{resetForm();curFile=q.file;curImg=q.imgs&&q.imgs[0];const iu=curImg?URL.createObjectURL(curImg):"";$("#dropIn").innerHTML=iu?`<span style="display:flex;align-items:center;gap:10px"><img id="thumb" alt="証憑の縮小表示（クリックで拡大）" src="${iu}"><span>${esc(q.path)}　画像クリックで拡大</span></span>`:esc(q.path);$("#pv").innerHTML=iu?`<img alt="証憑のプレビュー" src="${iu}">`:"";$("#pv").hidden=true;
+    location.hash="#register";fillReg({kind:regKind(q.cat),maker:j.partner,estimate_date:j.estimate_date,delivery_date:j.delivery_date,invoice_date:j.invoice_date,items:j.items,total_with_tax:j.total_with_tax});say("#msgReg",`まとめて処理の「${q.path}」を開きました。粗利率を入れて保存してください。`)}
+}
+function qDone(kind){if(qCur&&qCur.kind===kind&&Q[qCur.i]){Q[qCur.i].status="保存済";Q[qCur.i].err="";qCur=null;renderQ();const next=Q.findIndex(q=>q.act==="open"&&q.status==="読取済");say("#msgQ",next>=0?`保存しました。次の「登録画面で開く」は「${Q[next].path}」です。`:"保存しました。");setTimeout(()=>{location.hash="#batch"},900)}}
+async function qUpload(q,folder,title){const ext=(q.file.name.match(/\.[A-Za-z0-9]+$/)||[q.file.type==="application/pdf"?".pdf":".jpg"])[0].toLowerCase();
+  const lt=await mcp.listTools().catch(()=>({}));const content=lt.fileArgs?{$file:{data:q.file,name:"evidence"+ext,type:q.file.type}}:(q.file.size<700000?await b64(q.file):null);
+  if(!content)throw{message:"ファイルが大きすぎて送れません（700KBまで）。"};
+  const r=await mcp.callTool(DRV,"create_file",{title:title+ext,parentId:folder,base64Content:content,contentMimeType:q.file.type,disableConversionToGoogleType:true});
+  const p=r.payload&&(r.payload.content||r.payload)||{};return p.viewUrl||p.webViewLink||(p.id?`https://drive.google.com/file/d/${p.id}/view`:"")}
+$("#qRun").onclick=async()=>{
+  if(!mcp||qBusy)return;qBusy=true;let ok=0,ng=0;
+  for(const q of Q){if(!(q.status==="読取済"&&(q.act==="post"||q.act==="file")))continue;q.status="保存中";q.err="";renderQ();const j=q.j,s=qSummary(q);
+    try{const d0=s.d||today(),sales=q.cat==="売上請求書";
+      if(q.act==="file"){await qUpload(q,sales?CFG.folderSales:CFG.folderCost,`${d0.replace(/-/g,"")}_${safe(s.p)}_${s.t}_${q.cat}_E${Math.random().toString(36).slice(2,6).toUpperCase()}`)}
+      else if(sales){const id=`S${d0.replace(/-/g,"")}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;const url=await qUpload(q,CFG.folderSales,`${d0.replace(/-/g,"")}_${safe(s.p)}_${s.t}_請求書${j.doc_no?"_"+safe(j.doc_no):""}_${id}`);
+        await mcp.callTool(SHT,"append_values",{spreadsheetId:CFG.sheet,range:`${CFG.btab}!A1`,values:[[normDate(j.invoice_date)||d0,s.p,s.t,normDate(j.due),j.doc_no||"",today(),id,url,"",false]]})}
+      else{const id=`P${d0.replace(/-/g,"")}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;const url=await qUpload(q,CFG.folderCost,`${d0.replace(/-/g,"")}_${safe(s.p)}_${s.t}_${regKind(q.cat)}_${id}`);
+        const items=(j.items&&j.items.length?j.items:[{name:"（明細なし）",qty:0,price:0,rate:10}]);
+        const vals=items.map(x=>{const qty=num(x.qty),price=num(x.price),amt=Math.round(qty*price),rate=[10,8,0].includes(+x.rate)?+x.rate:10,tax=Math.floor(amt*rate/100);return [today(),regKind(q.cat),normDate(j.estimate_date),normDate(j.delivery_date),normDate(j.invoice_date),s.p,x.name||"",qty,x.unit||"",price,amt,tax,amt+tax,"","","","","","",id,url,false]});
+        await mcp.callTool(SHT,"append_values",{spreadsheetId:CFG.sheet,range:`${CFG.tab}!A1`,values:vals})}
+      q.status="保存済";ok++}
+    catch(e){q.status="読取済";q.err="保存できませんでした: "+errText(e)+"（台帳とDriveを確かめてから再実行してください）";ng++}
+    renderQ()}
+  qBusy=false;say("#msgQ",`${ok}件を保存しました。`+(ng?`${ng}件は保存できませんでした。`:""),!!ng);renderQ();loadLedger(true)};
 
 /* report */
 const prevM=m=>{let[y,mo]=m.split("-").map(Number);mo--;if(!mo){mo=12;y--}return `${y}-${pad(mo)}`};
@@ -450,9 +547,9 @@ $("#btnDoc").onclick=async()=>{
   catch(e){say("#msgRep",errText(e),true)}b.disabled=false};
 
 /* boot */
-resetForm();route();renderAll();
+resetForm();route();renderAll();renderQ();
 claude.use("mcp").then(m=>{mcp=m;if(!m){$("#conn").textContent="この表示ではGoogleに接続できません。claude.aiで開いてください。";return}loadLedger(false)});
-claude.use("sample").then(s=>{sample=s;if(s&&curImg)$("#btnRead").disabled=false;if(s&&bImg)$("#bRead").disabled=false});
+claude.use("sample").then(s=>{sample=s;if(s&&curImg)$("#btnRead").disabled=false;if(s&&bImg)$("#bRead").disabled=false;renderQ()});
 }
 </script>
 </body>
