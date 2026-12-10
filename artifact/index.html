@@ -6,7 +6,7 @@
 <title>ピース商会 売上管理</title>
 <meta name="claude:search" content="メーカーからの仕入請求書・納品書などの証憑を読み取り、商品ごとの数量・単価・税額を記帳し、粗利率から売買価格を決めて請求先・請求日を管理する売上管理ツール。原本はGoogleドライブに保存し、取引台帳スプレッドシートと月次の売上・粗利報告を作る。白地に青緑を基調にした、やさしい配色の帳簿アプリ。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+1:wght@400;700&family=Potta+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+1:wght@400;700&family=WDXL+Lubrifont+JP+N&display=swap" rel="stylesheet">
 <style>
 /*
 配色：マスダさん指定の「クール」3色（水色 #87E5ED／青緑 #22B9A7／青 #1656A5）。書体は M PLUS 1（12/10 マスダさん指定）。
@@ -20,7 +20,7 @@ b,strong,th,legend,h1,h2,h3,h4{font-weight:700}
 .band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 header.band{background:var(--xpale);padding-bottom:0}
-header h1{font-family:"Potta One","M PLUS 1",sans-serif;font-weight:400;letter-spacing:.02em}
+header h1{font-family:"WDXL Lubrifont JP N","M PLUS 1",sans-serif;font-weight:400;letter-spacing:.02em;font-size:clamp(36px,5.4vw,51px)!important}
 h1{font-size:clamp(24px,3.6vw,34px);line-height:1.2;margin:0 0 6px;text-wrap:balance}
 .sub{color:var(--mut);margin:0 0 18px;font-size:14px}
 .legend{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
@@ -89,9 +89,9 @@ button,input,select,textarea,optgroup{font-family:inherit}
 /* レスポンシブ：スマホ等ではタブをハンバーガーメニューに */
 .tbar{display:flex;align-items:center;justify-content:space-between;gap:12px}.hamb,.curtab,.navbk{display:none}
 @media(max-width:760px){
-  header.band{padding-top:76px}
+  header.band{padding-top:88px}
   .tbar{position:fixed;top:0;left:0;right:0;z-index:60;background:var(--xpale);padding:10px max(4vw,16px);border-bottom:1px solid var(--pale)}
-  h1{font-size:21px;margin:0}
+  header h1{font-size:31.5px!important;margin:0;line-height:1.15}
   .hamb{display:flex;flex-direction:column;justify-content:center;gap:5px;width:46px;height:46px;min-height:46px;padding:0 11px;border-radius:12px;border:1px solid var(--pale);background:var(--card)}
   .hamb span{display:block;height:2.5px;border-radius:2px;background:var(--blue);transition:transform .2s,opacity .2s}
   .hamb[aria-expanded=true] span:nth-child(1){transform:translateY(7.5px) rotate(45deg)}.hamb[aria-expanded=true] span:nth-child(2){opacity:0}.hamb[aria-expanded=true] span:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
