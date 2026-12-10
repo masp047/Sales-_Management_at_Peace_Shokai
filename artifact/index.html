@@ -90,10 +90,10 @@ fieldset{border:1px solid var(--pale);border-radius:16px;padding:14px 18px 16px;
   <h1>ピース商会 売上管理</h1>
   <p class="sub">仕入の証憑と売上の請求書を読み取って記帳し、粗利率から売買価格を決めます。<span id="conn">接続を確認中…</span></p>
   <div class="legend">
-    <div class="k"><span>今月の売上（売買価格・税抜）</span><b id="kSales">―</b> <em id="kDiff"></em></div>
-    <div class="k"><span id="kFyL">今年度の売上累計</span><b id="kFy">―</b> <em id="kFyGp"></em></div>
+    <div class="k"><span>今月の売上（税別）</span><b id="kSales">―</b> <em id="kDiff"></em></div>
+    <div class="k"><span id="kFyL">本年度の売上累計（4月〜）</span><b id="kFy">―</b> <em id="kFyGp"></em></div>
     <div class="k"><span>今月の粗利</span><b id="kGp">―</b> <em id="kGpR" class="fuda"></em></div>
-    <div class="k"><span>未請求（販売先へまだ請求していないもの）</span><b id="kUnb">―</b> <em id="kUnbN"></em></div>
+    <div class="k"><span>未請求</span><b id="kUnb">―</b> <em id="kUnbN"></em></div>
     <div class="k"><span>支払期日を過ぎた請求</span><b id="kOver">―</b></div>
   </div>
   <nav><a href="#batch">まとめて処理</a><a href="#register">仕入証憑を登録</a><a href="#bill">売上請求書を登録</a><a href="#ledger">取引台帳</a><a href="#report">年度の売上</a><a href="#xfer">月次の売上報告書へ転記</a></nav>
@@ -316,7 +316,7 @@ function renderKpi(){
   const s=S(cur),g=G(cur),ps=S(prev);
   $("#kSales").textContent=yen(s);$("#kDiff").textContent=ps?`前月比 ${Math.round(s/ps*100)}%`:"";
   const Y=fyOf(m),fa=B.filter(e=>fyOf(ym(e.bill))===Y&&ym(e.bill)<=m),fs=S(fa),fg=G(fa);
-  $("#kFyL").textContent=`${Y}年度の売上累計（4月〜）`;$("#kFy").textContent=yen(fs);$("#kFyGp").textContent=fs?`粗利 ${yen(fg)}（${pct(fg,fs)}）`:"";
+  $("#kFyL").textContent="本年度の売上累計（4月〜）";$("#kFy").textContent=yen(fs);$("#kFyGp").textContent=fs?`粗利 ${yen(fg)}（${pct(fg,fs)}）`:"";
   $("#kGp").textContent=yen(g);$("#kGpR").textContent=s?`粗利率 ${pct(g,s)}`:"";
   const ub=unbilledE();const uc=ub.reduce((t,e)=>t+e.cost,0),us=S(ub),un=ub.filter(e=>!e.sell).length;$("#kUnb").textContent=`${ub.length}件`;$("#kUnbN").textContent=ub.length?`仕入 ${yen(uc)}${us?`・売価決定 ${yen(us)}`:""}${un?`・売価未定 ${un}件`:""}`:"";
   const ov=B.filter(e=>e.due&&e.due<today());$("#kOver").textContent=ov.length?`${ov.length}件 ${yen(S(ov))}`:"なし";
