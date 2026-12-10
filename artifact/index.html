@@ -45,7 +45,7 @@ button{font:700 15px inherit;font-family:inherit;min-height:44px;padding:0 20px;
 button:hover{border-color:var(--mid)}
 button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
 button.pri:hover{background:#124a8d}
-button:disabled{opacity:.5;cursor:wait}
+button:disabled{opacity:.5;cursor:not-allowed}body.busy,body.busy *{cursor:progress!important}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .msg{font-size:14px;padding:10px 14px;border-radius:12px;background:var(--xpale);margin:10px 0}
 .msg.err{background:var(--card);border:2px solid var(--ink);font-weight:700}
@@ -574,7 +574,8 @@ const QPROMPT=`あなたは日本の経理担当です。画像は「ピース�
 {"category":"上の7つのどれか","doc_title":"書類に印字された表題。なければ空","partner":"相手先の名称（ピース商会ではない側。御中・様は除く）","doc_no":"書類番号・請求書番号","invoice_reg_no":"適格請求書発行事業者の登録番号（Tで始まる13桁の数字）。書類に印字されている場合だけ写す。印字がなければ空。電話番号・発行番号・取引先コードなどを入れない。推測しない","issue_date":"発行日（請求日・納品日など書類の日付） YYYY-MM-DD または空","receipt_date":"領収日 YYYY-MM-DD または空","due":"支払期限・支払予定日 YYYY-MM-DD または空","subtotal":税抜合計の整数,"tax_total":消費税額の合計の整数,"tax_by_rate":{"10":10%対象の消費税額,"8":8%対象の消費税額（該当なしは省く）},"total_with_tax":税込合計の整数,"items":[{"name":"商品名","qty":数量,"unit":"単位","price":単価（記載どおり）,"amount":その行の金額（記載どおり）,"tax":その行の消費税額（行ごとに記載がある場合だけ。なければ空文字）,"rate":10か8か0}],"note":"読めない箇所・税込単価・送料・値引きなどの注意点。なければ空"}
 売上請求書では items は空配列でかまいません。送料や値引きも明細の1行に入れてください（値引きは単価を負の数）。数字は計算せず、書類に書かれているとおりに写してください。読み取れない項目は空文字か0にしてください。`;
 $("#qRead").onclick=async()=>{
-  if(!sample||qBusy)return;qBusy=true;let n=0;
+  if(!sample||qBusy)return;qBusy=true;let n=0;document.body.classList.add("busy");
+  try{
   for(const q of Q){if(!(q.status==="待ち"||q.status==="読み取り失敗"))continue;q.status="読み取り中";q.err="";renderQ();
     try{const cs=q.file.type==="application/pdf"?await pdfToCanvases(q.file,3):[await toCanvas(q.file)];q.imgs=await Promise.all(cs.map(toJpeg));
       const r=await sample(QPROMPT,{images:q.imgs,modelTier:"default"});const t=r.text.slice(r.text.indexOf("{"),r.text.lastIndexOf("}")+1);q.j=JSON.parse(t);
@@ -586,7 +587,8 @@ $("#qRead").onclick=async()=>{
       n++}
     catch(e){q.status="読み取り失敗";q.err=e&&e.code==="rate_limited"?"混み合っています。少し待ってもう一度。":e&&e.code==="not_granted"?"読み取りが許可されていません。":"もう一度「全部読み取る」を押すと再挑戦します。";if(e&&(e.code==="not_granted"||e.code==="rate_limited")){renderQ();break}}
     renderQ()}
-  qBusy=false;say("#msgQ",`${n}件を読み取りました。処理を確認してください。`);renderQ();
+  }finally{qBusy=false;document.body.classList.remove("busy")}
+  say("#msgQ",`${n}件を読み取りました。処理を確認してください。`);renderQ();
   {const d=Q.filter(q=>q.dup&&q.dup.length);const el=$("#dupQ");if(d.length){el.innerHTML=`<b>⚠ 同件の可能性があります</b>　${d.length}件の証憑が、台帳や一覧の中の証憑と同じ取引らしく見えます。保存したあと「取引台帳」で確かめ、不要なほうは「修正」から取り消してください。<ul>${d.map(q=>`<li>${esc(q.path)}</li>`).join("")}</ul>`;el.hidden=false}else el.hidden=true}};
 const regKind=c=>({"仕入請求書":"請求書","仕入納品書":"納品書","仕入見積書":"見積書","領収書":"領収書","レシート":"レシート"})[c]||"その他";
 function qOpen(i){const q=Q[i];if(!q||!q.j)return;const j=q.j;qCur={i,kind:q.cat==="売上請求書"?"bill":"reg"};
@@ -602,8 +604,9 @@ async function qUpload(q,folder,title){const ext=(q.file.name.match(/\.[A-Za-z0-
   const r=await mcp.callTool(DRV,"create_file",{title:title+ext,parentId:folder,base64Content:content,contentMimeType:q.file.type,disableConversionToGoogleType:true});
   const p=r.payload&&(r.payload.content||r.payload)||{};return p.viewUrl||p.webViewLink||(p.id?`https://drive.google.com/file/d/${p.id}/view`:"")}
 $("#qRun").onclick=async()=>{
-  if(!mcp||qBusy)return;qBusy=true;let ok=0,ng=0;
-  for(const q of Q){if(!(q.status==="読取済"&&(q.act==="post"||q.act==="file")))continue;q.status="保存中";q.err="";renderQ();const j=q.j,s=qSummary(q);
+  if(!mcp||qBusy)return;qBusy=true;let ok=0,ng=0;document.body.classList.add("busy");const todo=Q.filter(q=>q.status==="読取済"&&(q.act==="post"||q.act==="file")).length;let k=0;
+  try{
+  for(const q of Q){if(!(q.status==="読取済"&&(q.act==="post"||q.act==="file")))continue;q.status="保存中";q.err="";k++;say("#msgQ",`保存中… ${k}/${todo}件目`);renderQ();const j=q.j,s=qSummary(q);
     try{const d0=s.d||today(),sales=q.cat==="売上請求書";
       if(q.act==="file"){await qUpload(q,sales?CFG.folderSales:CFG.folderTodo,sales?`${d0.replace(/-/g,"")}_${safe(s.p)}_${s.t}_${q.cat}`:fname("未処理",d0,s.p,s.t))}
       else if(sales){const id=`S${d0.replace(/-/g,"")}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;const url=await qUpload(q,CFG.folderSales,`${d0.replace(/-/g,"")}_${safe(s.p)}_${s.t}_請求書${j.doc_no?"_"+safe(j.doc_no):""}_${id}`);
@@ -616,7 +619,8 @@ $("#qRun").onclick=async()=>{
       q.status="保存済";ok++}
     catch(e){q.status="読取済";q.err="保存できませんでした: "+errText(e)+"（台帳とDriveを確かめてから再実行してください）";ng++}
     renderQ()}
-  qBusy=false;say("#msgQ",`${ok}件を保存しました。`+(ng?`${ng}件は保存できませんでした。`:""),!!ng);renderQ();loadLedger(true)};
+  }finally{qBusy=false;document.body.classList.remove("busy")}
+  say("#msgQ",`${ok}件を保存しました。`+(ng?`${ng}件は保存できませんでした。`:""),!!ng);renderQ();loadLedger(true)};
 
 /* report */
 const prevM=m=>{let[y,mo]=m.split("-").map(Number);mo--;if(!mo){mo=12;y--}return `${y}-${pad(mo)}`};
