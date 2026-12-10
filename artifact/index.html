@@ -248,7 +248,8 @@ function renderKpi(){
   const ub=live().filter(r=>!normDate(r["請求日売上"])&&num(r["売買価格"]));$("#kUnb").textContent=yen(sum(ub,"売買価格"));$("#kUnbN").textContent=ub.length?`${ub.length}件`:"";
   const ov=billed().filter(r=>normDate(r["支払期日"])&&normDate(r["支払期日"])<today());$("#kOver").textContent=ov.length?`${ov.length}件 ${yen(sum(ov,"売買価格"))}`:"なし";
 }
-function renderLists(){const u=k=>[...new Set(live().map(r=>r[k]).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join("");$("#makers").innerHTML=u("メーカー");$("#custs").innerHTML=u("請求先")}
+const CUSTS=["北海道スタイル"];/* 請求先の固定候補（マスダさん指定） */
+function renderLists(){const o=a=>[...new Set(a.map(v=>String(v||"").trim()).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join("");$("#makers").innerHTML=o(live().map(r=>r["メーカー"]));$("#custs").innerHTML=o([...CUSTS,...live().map(r=>r["請求先"]),...bills.filter(b=>String(b["削除"]).toUpperCase()!=="TRUE").map(b=>b["請求先名"])])}
 function renderLedger(){
   const m=$("#fMonth").value,st=$("#fState").value,q=$("#fQ").value.trim().toLowerCase();
   const list=live().filter(r=>(!m||ym(r["請求日売上"])===m)&&(!st||(st==="billed")===!!normDate(r["請求日売上"]))&&(!q||[r["メーカー"],r["商品"],r["請求先"]].join(" ").toLowerCase().includes(q)));
@@ -585,6 +586,7 @@ resetForm();route();renderAll();renderQ();
 claude.use("mcp").then(m=>{mcp=m;if(!m){$("#conn").textContent="この表示ではGoogleに接続できません。claude.aiで開いてください。";return}loadLedger(false)});
 claude.use("sample").then(s=>{sample=s;if(s&&curImg)$("#btnRead").disabled=false;if(s&&bImg)$("#bRead").disabled=false;renderQ()});
 }
+try{renderLists()}catch(e){}
 </script>
 </body>
 </html>
