@@ -6,15 +6,15 @@
 <title>ピース商会 売上管理</title>
 <meta name="claude:search" content="メーカーからの仕入請求書・納品書などの証憑を読み取り、商品ごとの数量・単価・税額を記帳し、粗利率から売買価格を決めて請求先・請求日を管理する売上管理ツール。原本はGoogleドライブに保存し、取引台帳スプレッドシートと月次の売上・粗利報告を作る。白地に青緑を基調にした、やさしい配色の帳簿アプリ。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /*
-配色：マスダさん指定の「クール」3色（水色 #87E5ED／青緑 #22B9A7／青 #1656A5）。書体は BIZ UDPGothic。
+配色：マスダさん指定の「クール」3色（水色 #87E5ED／青緑 #22B9A7／青 #1656A5）。書体は Noto Sans JP（12/10 マスダさん指定）。
 主役は青（ボタン・当月・リンク）、青緑は札とフォーカス、水色は棒と淡い面。影・グラデーションなし。
 */
 :root{color-scheme:light;--bg:#FAFCFD;--ink:#1D2B3A;--mut:#5E6B78;--blue:#1656A5;--teal:#22B9A7;--cyan:#87E5ED;--mid:#1656A5;--pale:#BDEFF3;--xpale:#E9F9FB;--gray:#DDE3E8;--gbar:#87E5ED;--acc:#22B9A7;--card:#FFFFFF}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "BIZ UDPGothic","Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;overflow-x:clip}
 .num,.k b{font-variant-numeric:tabular-nums}
 b,strong,th,legend,h1,h2,h3,h4{font-weight:700}
 .band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
@@ -84,10 +84,33 @@ fieldset{border:1px solid var(--pale);border-radius:16px;padding:14px 18px 16px;
 @media(max-width:800px){.g5{grid-template-columns:repeat(2,minmax(0,1fr))!important}.legend{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .5s ease}}
+button,input,select,textarea,optgroup{font-family:inherit}
+/* レスポンシブ：スマホ等ではタブをハンバーガーメニューに */
+.tbar{display:flex;align-items:center;justify-content:space-between;gap:12px}.hamb,.curtab,.navbk{display:none}
+@media(max-width:760px){
+  header.band{padding-top:76px}
+  .tbar{position:fixed;top:0;left:0;right:0;z-index:60;background:var(--xpale);padding:10px max(4vw,16px);border-bottom:1px solid var(--pale)}
+  h1{font-size:21px;margin:0}
+  .hamb{display:flex;flex-direction:column;justify-content:center;gap:5px;width:46px;height:46px;min-height:46px;padding:0 11px;border-radius:12px;border:1px solid var(--pale);background:var(--card)}
+  .hamb span{display:block;height:2.5px;border-radius:2px;background:var(--blue);transition:transform .2s,opacity .2s}
+  .hamb[aria-expanded=true] span:nth-child(1){transform:translateY(7.5px) rotate(45deg)}.hamb[aria-expanded=true] span:nth-child(2){opacity:0}.hamb[aria-expanded=true] span:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
+  .curtab{display:block;margin:10px 0 0;font-size:14px;font-weight:700;color:var(--blue)}.curtab::before{content:"表示中：";color:var(--mut);font-weight:400}
+  .sub{font-size:13px;margin:6px 0 12px}
+  .legend{gap:8px}.legend .k:last-child{grid-column:1/-1}
+  .k{padding:10px 12px}.k span{font-size:12px;min-height:2.9em}.k b{font-size:20px;white-space:normal}.k em{font-size:12px}
+  nav{display:none;position:fixed;top:0;right:0;bottom:0;z-index:55;width:min(82vw,330px);margin:0;padding:78px 12px 16px;flex-direction:column;flex-wrap:nowrap;gap:4px;background:var(--card);border-left:1px solid var(--gray);overflow-y:auto}
+  nav.open{display:flex}
+  nav a{border-radius:10px;padding:14px 16px;font-size:16px}
+  nav a[aria-current=page]{background:var(--xpale);box-shadow:inset 4px 0 0 var(--blue)}
+  .navbk.open{display:block;position:fixed;inset:0;z-index:50;background:rgba(29,43,58,.35)}
+  header.band .wrap{padding-bottom:14px}
+  .row>button,.row>select{flex:1 1 auto}
+}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <header class="band"><div class="wrap">
-  <h1>ピース商会 売上管理</h1>
+  <div class="tbar"><h1>ピース商会 売上管理</h1><button type="button" class="hamb" id="navBtn" aria-label="メニューを開く" aria-expanded="false" aria-controls="mainNav"><span></span><span></span><span></span></button></div>
+  <p class="curtab" id="curTab"></p>
   <p class="sub">仕入の証憑と売上の請求書を読み取って記帳し、粗利率から売買価格を決めます。<span id="conn">接続を確認中…</span></p>
   <div class="legend">
     <div class="k"><span>今月の売上（税別）</span><b id="kSales">―</b> <em id="kDiff"></em></div>
@@ -96,7 +119,8 @@ fieldset{border:1px solid var(--pale);border-radius:16px;padding:14px 18px 16px;
     <div class="k"><span>未請求</span><b id="kUnb">―</b> <em id="kUnbN"></em></div>
     <div class="k"><span>支払期日を過ぎた請求</span><b id="kOver">―</b></div>
   </div>
-  <nav><a href="#batch">まとめて処理</a><a href="#register">仕入証憑を登録</a><a href="#bill">売上請求書を登録</a><a href="#ledger">取引台帳</a><a href="#report">年度の売上</a><a href="#xfer">月次の売上報告書へ転記</a></nav>
+  <div class="navbk" id="navBk"></div>
+  <nav id="mainNav" aria-label="画面の切り替え"><a href="#batch">まとめて処理</a><a href="#register">仕入証憑を登録</a><a href="#bill">売上請求書を登録</a><a href="#ledger">取引台帳</a><a href="#report">年度の売上</a><a href="#xfer">月次の売上報告書へ転記</a></nav>
 </div></header>
 
 <main class="band"><div class="wrap">
@@ -285,8 +309,15 @@ let mcp=null,sample=null,rows=[],editRow=0,curFile=null,curImg=null;
 
 /* routing */
 const VIEWS=["register","batch","bill","ledger","report","xfer","admin"];
-const route=()=>{const h=(location.hash||"#register").slice(1),v=VIEWS.includes(h)?h:"register";VIEWS.forEach(s=>$("#v-"+s).hidden=s!==v);document.querySelectorAll("nav a").forEach(a=>{if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});if(v==="report")renderReport();if(v==="xfer")xfInit();if(v==="admin")renderMaster()};
+const route=()=>{const h=(location.hash||"#register").slice(1),v=VIEWS.includes(h)?h:"register";VIEWS.forEach(s=>$("#v-"+s).hidden=s!==v);document.querySelectorAll("nav a").forEach(a=>{if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});{const a=document.querySelector(`nav a[href="#${v}"]`);$("#curTab").textContent=a?a.textContent:(v==="admin"?"管理者機能":"")}if(v==="report")renderReport();if(v==="xfer")xfInit();if(v==="admin")renderMaster()};
 addEventListener("hashchange",route);
+/* ハンバーガーメニュー */
+const navSet=o=>{$("#mainNav").classList.toggle("open",o);$("#navBk").classList.toggle("open",o);const b=$("#navBtn");b.setAttribute("aria-expanded",o);b.setAttribute("aria-label",o?"メニューを閉じる":"メニューを開く");document.body.style.overflow=o?"hidden":""};
+$("#navBtn").onclick=()=>navSet(!$("#mainNav").classList.contains("open"));
+$("#navBk").onclick=()=>navSet(false);
+$("#mainNav").addEventListener("click",e=>{if(e.target.closest("a"))navSet(false)});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#mainNav").classList.contains("open")){navSet(false);$("#navBtn").focus()}});
+matchMedia("(min-width:761px)").addEventListener("change",m=>{if(m.matches)navSet(false)});
 
 /* ledger */
 const parseRows=p=>{const o=p&&(p.content||p);const vals=(o&&o.values)||[];return vals.slice(1).map((r,i)=>{const x={};K.forEach((c,j)=>x[c]=r[j]??"");x._row=i+2;return x}).filter(x=>x["取引ID"]||x["商品"])};
