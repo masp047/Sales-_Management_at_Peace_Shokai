@@ -32,10 +32,13 @@ nav a{padding:10px 18px;border-radius:6px 6px 0 0;color:var(--ink);text-decorati
 nav a[aria-current=page]{background:var(--bg)}
 section[hidden]{display:none}
 .grid2{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:24px}
-.drop{border:2px dashed var(--brown);border-radius:8px;min-height:300px;display:grid;place-items:center;text-align:center;padding:16px;background:var(--card);cursor:pointer;position:relative}
-.drop.over{background:var(--sea)}
-.drop img{max-width:100%;max-height:520px;display:block;margin:auto;box-shadow:0 2px 10px #0003}
-.drop p{margin:4px 0;color:var(--mut)}
+.drop{flex:1 1 320px;border:1px dashed var(--line);border-radius:6px;min-height:52px;display:flex;align-items:center;gap:12px;padding:6px 14px;background:transparent;cursor:pointer;font-size:13px;color:var(--mut)}
+.drop:hover{border-color:var(--brown)}
+.drop.over{background:var(--sea);border-color:var(--brown)}
+.drop img{height:40px;width:auto;box-shadow:0 1px 4px #0003;cursor:zoom-in}
+#pv{margin:8px 0 0}#pv img{max-width:100%;max-height:70vh;display:block;box-shadow:0 2px 10px #0003}
+.intake{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.drop p{margin:0}
 form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
 label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 label.w{grid-column:1/-1}
@@ -89,15 +92,13 @@ fieldset{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin
 
 <main class="band"><div class="wrap">
 <section id="v-register">
-  <div class="grid2">
-    <div>
-      <div class="drop" id="drop" tabindex="0" role="button" aria-label="証憑ファイルを選ぶ">
-        <div id="dropIn"><p><b>ここにメーカーの請求書・納品書・見積書を置く</b></p><p>画像（JPG・PNG）かPDF。クリックで選択もできます。</p></div>
-      </div>
-      <input type="file" id="file" accept="image/*,application/pdf" hidden>
-      <div class="row" style="margin-top:10px"><button id="btnRead" disabled>Claudeで読み取る</button><button id="btnClear" type="button">クリア</button></div>
-      <p class="hint">証憑がない取引は、右に直接入力して登録できます。</p>
-    </div>
+  <div class="intake">
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="証憑ファイルを選ぶ"><span id="dropIn">＋ 証憑をここに置く（画像・PDF、クリックで選択）</span></div>
+    <button id="btnRead" disabled>Claudeで読み取る</button><button id="btnClear" type="button">クリア</button>
+  </div>
+  <input type="file" id="file" accept="image/*,application/pdf" hidden>
+  <div id="pv" hidden></div>
+  <div>
     <form id="f" autocomplete="off" style="display:block">
       <fieldset><legend>仕入（証憑の内容）</legend><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px">
         <label>証憑の種類<select name="kind"><option>請求書</option><option>納品書</option><option>見積書</option><option>領収書</option><option>その他</option></select></label>
@@ -238,11 +239,12 @@ function startEdit(n){const r=rows.find(x=>x._row===n);if(!r)return;resetForm();
   $("#editInfo").innerHTML=`${esc(r["取引ID"])} の1行を修正中。粗利率を入れ直すと売買価格を計算し直します。<button type="button" id="btnDel">取消（削除フラグ）</button> <button type="button" id="btnCancel">やめる</button>`;$("#btnSave").textContent="台帳を更新";
   $("#btnDel").onclick=async()=>{try{await mcp.callTool(SHT,"update_values",{spreadsheetId:CFG.sheet,range:`${CFG.tab}!V${n}`,values:[[true]]});say("#msgReg","取消にしました。行は台帳に残ります。");resetForm();loadLedger(true)}catch(e){say("#msgReg",errText(e),true)}};
   $("#btnCancel").onclick=()=>{resetForm();say("#msgReg","")};}
-$("#btnClear").onclick=()=>{curFile=null;curImg=null;$("#dropIn").innerHTML='<p><b>ここにメーカーの請求書・納品書・見積書を置く</b></p><p>画像（JPG・PNG）かPDF。クリックで選択もできます。</p>';$("#btnRead").disabled=true;resetForm();say("#msgReg","")};
+$("#btnClear").onclick=()=>{curFile=null;curImg=null;setDrop();$("#btnRead").disabled=true;resetForm();say("#msgReg","")};
 
 /* file intake */
 const drop=$("#drop");
-drop.onclick=()=>$("#file").click();drop.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("#file").click()}};
+const setDrop=()=>{$("#dropIn").textContent="＋ 証憑をここに置く（画像・PDF、クリックで選択）";$("#pv").hidden=true;$("#pv").innerHTML=""};
+drop.onclick=e=>{if(e.target.id==="thumb"){$("#pv").hidden=!$("#pv").hidden;return}$("#file").click()};drop.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("#file").click()}};
 drop.ondragover=e=>{e.preventDefault();drop.classList.add("over")};drop.ondragleave=()=>drop.classList.remove("over");
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove("over");const f=e.dataTransfer.files[0];if(f)take(f)};
 $("#file").onchange=e=>{const f=e.target.files[0];if(f)take(f);e.target.value=""};
@@ -257,8 +259,8 @@ async function take(f){
   if(!/^image\/|application\/pdf/.test(f.type)){say("#msgReg","画像かPDFを選んでください。",true);return}
   curFile=f;say("#msgReg","");
   try{const c=f.type==="application/pdf"?await pdfToCanvas(f):await toCanvas(f);curImg=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));
-    $("#dropIn").innerHTML=`<img alt="証憑のプレビュー" src="${URL.createObjectURL(curImg)}"><p>${esc(f.name)}（${Math.ceil(f.size/1024)}KB）</p>`;$("#btnRead").disabled=!sample;say("#msgReg",sample?"「Claudeで読み取る」で明細を下書きします。":"読み取り機能が使えない表示です。手入力で登録できます。")}
-  catch(e){$("#dropIn").innerHTML=`<p>${esc(f.name)}</p><p>プレビューできませんでした。手入力で登録できます。</p>`;curImg=null}
+    const iu=URL.createObjectURL(curImg);$("#dropIn").innerHTML=`<span style="display:flex;align-items:center;gap:10px"><img id="thumb" alt="証憑の縮小表示（クリックで拡大）" src="${iu}"><span>${esc(f.name)}（${Math.ceil(f.size/1024)}KB）　画像クリックで拡大</span></span>`;$("#pv").innerHTML=`<img alt="証憑のプレビュー" src="${iu}">`;$("#pv").hidden=true;$("#btnRead").disabled=!sample;say("#msgReg",sample?"「Claudeで読み取る」で明細を下書きします。":"読み取り機能が使えない表示です。手入力で登録できます。")}
+  catch(e){$("#dropIn").textContent=`${f.name}（プレビューできませんでした。手入力で登録できます）`;curImg=null}
 }
 $("#btnRead").onclick=async()=>{
   if(!sample||!curImg)return;const b=$("#btnRead");b.disabled=true;say("#msgReg","読み取り中…");
@@ -304,7 +306,7 @@ F.addEventListener("submit",async e=>{
     if(editRow)await mcp.callTool(SHT,"update_values",{spreadsheetId:CFG.sheet,range:`${CFG.tab}!A${editRow}:V${editRow}`,values:[toRow(L[0])]});
     else await mcp.callTool(SHT,"append_values",{spreadsheetId:CFG.sheet,range:`${CFG.tab}!A1`,values:L.map(toRow)});
     say("#msgReg",`${editRow?"更新":"記帳"}しました（${id}、${F.maker.value}、${L.length}行、売買価格 ${yen(L.reduce((t,x)=>t+x.sell,0))}）。`);
-    curFile=null;curImg=null;$("#dropIn").innerHTML='<p><b>次の証憑をここに置く</b></p><p>画像（JPG・PNG）かPDF。</p>';$("#btnRead").disabled=true;resetForm();await loadLedger(true);
+    curFile=null;curImg=null;setDrop();$("#btnRead").disabled=true;resetForm();await loadLedger(true);
   }catch(err){say("#msgReg",errText(err),true)}
   btn.disabled=false;
 });
