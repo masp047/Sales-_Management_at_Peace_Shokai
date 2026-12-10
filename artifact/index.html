@@ -270,14 +270,21 @@ async function loadLedger(fresh){
 const live=()=>rows.filter(r=>String(r["削除"]).toUpperCase()!=="TRUE");
 const billed=()=>live().filter(r=>normDate(r["請求日売上"])&&num(r["売買価格"]));
 const sum=(a,k)=>a.reduce((t,r)=>t+num(r[k]),0);
+/* 集計は証憑（取引ID）単位で行う。売価・粗利は証憑の1行目にだけ記録されるため、行単位で数えると件数や仕入額がずれる */
+function evid(list){const m=new Map();list.forEach(r=>{const k=r["取引ID"]||"row"+r._row;if(!m.has(k))m.set(k,[]);m.get(k).push(r)});
+  return [...m.entries()].map(([id,g])=>{const r=g[0],sell=sum(g,"売買価格"),gp=sum(g,"粗利額"),pick=k=>normDate((g.find(x=>normDate(x[k]))||{})[k]);
+    return {id,g,r,sell,gp,cost:sell?sell-gp:sum(g,"金額"),bill:pick("請求日売上"),due:pick("支払期日"),cust:String(r["請求先"]||"").trim(),maker:String(r["メーカー"]||"").trim()}})}
+const billedE=()=>evid(live()).filter(e=>e.bill&&e.sell);
+const unbilledE=()=>evid(live()).filter(e=>!e.bill&&e.sell);
 function renderAll(){renderKpi();renderLedger();renderBill();renderLists();renderPick();if(!$("#v-report").hidden)renderReport()}
 function renderKpi(){
-  const m=today().slice(0,7),cur=billed().filter(r=>ym(r["請求日売上"])===m),prev=billed().filter(r=>ym(r["請求日売上"])===prevM(m));
-  const s=sum(cur,"売買価格"),g=sum(cur,"粗利額"),ps=sum(prev,"売買価格");
+  const m=today().slice(0,7),B=billedE(),cur=B.filter(e=>ym(e.bill)===m),prev=B.filter(e=>ym(e.bill)===prevM(m));
+  const S=a=>a.reduce((t,e)=>t+e.sell,0),G=a=>a.reduce((t,e)=>t+e.gp,0);
+  const s=S(cur),g=G(cur),ps=S(prev);
   $("#kSales").textContent=yen(s);$("#kDiff").textContent=ps?`前月比 ${Math.round(s/ps*100)}%`:"";
   $("#kGp").textContent=yen(g);$("#kGpR").textContent=s?`粗利率 ${pct(g,s)}`:"";
-  const ub=live().filter(r=>!normDate(r["請求日売上"])&&num(r["売買価格"]));$("#kUnb").textContent=yen(sum(ub,"売買価格"));$("#kUnbN").textContent=ub.length?`${ub.length}件`:"";
-  const ov=billed().filter(r=>normDate(r["支払期日"])&&normDate(r["支払期日"])<today());$("#kOver").textContent=ov.length?`${ov.length}件 ${yen(sum(ov,"売買価格"))}`:"なし";
+  const ub=unbilledE();$("#kUnb").textContent=yen(S(ub));$("#kUnbN").textContent=ub.length?`${ub.length}件`:"";
+  const ov=B.filter(e=>e.due&&e.due<today());$("#kOver").textContent=ov.length?`${ov.length}件 ${yen(S(ov))}`:"なし";
 }
 const CUSTS=["北海道スタイル","北海道開拓使"];/* 請求先の固定候補（マスダさん指定） */
 function fillCustSel(v){const el=$("#custSel");if(!el)return;const cur=v!==undefined?String(v||"").trim():el.value;const names=[...new Set([...CUSTS,...live().map(r=>String(r["請求先"]||"").trim())].filter(Boolean))];if(cur&&!names.includes(cur))names.push(cur);el.innerHTML='<option value="">（選んでください）</option>'+names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");el.value=cur}
@@ -347,7 +354,7 @@ function startEdit(n){const r0=rows.find(x=>x._row===n);if(!r0)return;qCur=null;
   const g=live().filter(x=>r0["取引ID"]?x["取引ID"]===r0["取引ID"]:x._row===n).sort((a,b)=>a._row-b._row);const r=g[0];editRow=r._row;editGroup=g;location.hash="#register";LB.innerHTML="";
   F.kind.value=r["種類"]||"その他";F.maker.value=r["メーカー"];F.invNo.value=r["インボイス番号"]||"";F.dIss.value=normDate(r["発行日"]);F.dRcpt.value=normDate(r["領収日"]);F.docNo.value=r["発行番号"]||"";fillCustSel(r["請求先"]);F.dBill.value=normDate(r["請求日売上"]);F.dDue.value=normDate(r["支払期日"]);
   const pl=g.length>1&&g.slice(1).some(x=>x["税金"]!=="");
-  g.forEach((x,k)=>addLine({_row:x._row,name:x["商品"],qty:num(x["数量"]),unit:x["単位"],price:num(x["単価"]),amount:num(x["金額"]),tax:pl||g.length===1?(x["税金"]===""?null:num(x["税金"])):null,rate:(()=>{const a=num(x["金額"]),t=num(x["税金"]);return !a?10:t/a*100>=9?10:t?8:10})()}));
+  g.forEach((x,k)=>addLine({_row:x._row,name:x["商品"],qty:num(x["数量"]),unit:x["単位"],price:num(x["単価"]),amount:num(x["金額"]),tax:pl||g.length===1?(x["税金"]===""?null:num(x["税金"])):null,rate:(()=>{const a=pl||g.length===1?num(x["金額"]):sum(g,"金額"),t=pl||g.length===1?num(x["税金"]):sum(g,"税金");if(!a||!t)return 10;const q=t/a;return q>=0.09?10:q>=0.07?8:q<0.01?0:10})()}));
   $("#dSub").value=sum(g,"金額").toLocaleString("ja-JP");$("#dTax").value=sum(g,"税金")?sum(g,"税金").toLocaleString("ja-JP"):"";$("#dGross").value=sum(g,"税込")?sum(g,"税込").toLocaleString("ja-JP"):"";
   const sell=sum(g,"売買価格"),gpa=sum(g,"粗利額");if(sell){fixedSell=sell;costTouched=true;$("#pCost").value=(sell-gpa).toLocaleString("ja-JP");$("#pGp").placeholder=`現在${Math.round(gpa/sell*1000)/10}%`}totals();
   $("#editInfo").innerHTML=`${esc(r["取引ID"])}（${g.length}行）を修正中。${/^https:\/\//.test(String(r["証憑URL"]))?`<a href="${esc(r["証憑URL"])}" target="_blank" rel="noopener">原本を開く</a>　`:""}粗利率を入れ直すと売価を計算し直します。<button type="button" id="btnDel">取消（削除フラグ）</button> <button type="button" id="btnCancel">やめる</button>`;$("#btnSave").textContent="台帳を更新";
@@ -451,12 +458,13 @@ F.addEventListener("submit",async e=>{
 /* 売上請求書（ツカエル経理） */
 const BF=$("#bf");
 const liveBills=()=>bills.filter(b=>String(b["削除"]).toUpperCase()!=="TRUE");
-const rateOf=r=>{const a=num(r["金額"]),t=num(r["税金"]);return !a?0.1:t/a>=0.09?0.1:t?0.08:0};
+/* 証憑全体の税率（記載の消費税合計÷税抜合計）。税の記載がなければ10%とみなす */
+const rateG=g=>{const a=sum(g,"金額"),t=sum(g,"税金");return a&&t?t/a:0.1};
 const unbilledGroups=()=>{const m=new Map();live().forEach(r=>{const k=r["取引ID"]||"row"+r._row;if(!m.has(k))m.set(k,[]);m.get(k).push(r)});return [...m.values()].filter(g=>sum(g,"売買価格")&&!g.some(r=>normDate(r["請求日売上"])))};
 function renderBill(){
   const cust=BF.cust.value.trim(),keep=new Set([...document.querySelectorAll("#bLines input[data-gid]:checked")].map(i=>i.dataset.gid));
   const list=unbilledGroups();
-  $("#bLines tbody").innerHTML=list.length?list.map(g=>{const r=g[0],gid=r["取引ID"]||"row"+r._row,sell=sum(g,"売買価格"),inc=sell+Math.floor(sell*rateOf(r));const on=keep.has(gid)||(!!cust&&String(r["請求先"]).trim()===cust);
+  $("#bLines tbody").innerHTML=list.length?list.map(g=>{const r=g[0],gid=r["取引ID"]||"row"+r._row,sell=sum(g,"売買価格"),inc=sell+Math.floor(sell*rateG(g));const on=keep.has(gid)||(!!cust&&String(r["請求先"]).trim()===cust);
     return `<tr><td><input type="checkbox" data-gid="${esc(gid)}" data-inc="${inc}" data-sell="${sell}" ${on?"checked":""} style="width:22px;min-height:22px" aria-label="この証憑を含める"></td><td class="num">${esc(normDate(r["発行日"]||r["領収日"]))}</td><td>${esc(r["メーカー"])}</td><td>${esc(r["商品"])}${g.length>1?` ほか${g.length-1}件`:""}</td><td class="r num">${g.length}行</td><td class="r num">${yen(sell)}</td><td class="r num">${yen(inc)}</td><td>${esc(r["請求先"])}</td></tr>`}).join(""):'<tr><td colspan="8">未請求の証憑はありません（売価が入っていて、請求日（売上）が空の証憑が対象です）。</td></tr>';
   bTotals();
   const lb=liveBills().sort((a,b)=>normDate(b["請求日"]).localeCompare(normDate(a["請求日"])));
@@ -609,9 +617,10 @@ $("#qRun").onclick=async()=>{
 /* report */
 const prevM=m=>{let[y,mo]=m.split("-").map(Number);mo--;if(!mo){mo=12;y--}return `${y}-${pad(mo)}`};
 function monthData(m){
-  const s=billed().filter(r=>ym(r["請求日売上"])===m);
-  const grp=k=>{const o={};s.forEach(r=>{const n=r[k]||"（未設定）";o[n]=o[n]||{sell:0,gp:0,cost:0};o[n].sell+=num(r["売買価格"]);o[n].gp+=num(r["粗利額"]);o[n].cost+=num(r["金額"])});return Object.entries(o).sort((a,b)=>b[1].sell-a[1].sell)};
-  return {s,sell:sum(s,"売買価格"),cost:sum(s,"金額"),gp:sum(s,"粗利額"),byC:grp("請求先"),byM:grp("メーカー")};
+  const s=billedE().filter(e=>ym(e.bill)===m);
+  const grp=k=>{const o={};s.forEach(e=>{const n=e[k]||"（未設定）";o[n]=o[n]||{sell:0,gp:0,cost:0};o[n].sell+=e.sell;o[n].gp+=e.gp;o[n].cost+=e.cost});return Object.entries(o).sort((a,b)=>b[1].sell-a[1].sell)};
+  const T=k=>s.reduce((t,e)=>t+e[k],0);
+  return {s,sell:T("sell"),cost:T("cost"),gp:T("gp"),byC:grp("cust"),byM:grp("maker")};
 }
 const tbl=(head,list)=>`<div class="scroll"><table><thead><tr><th>${head}</th><th class="r">売上</th><th class="r">仕入</th><th class="r">粗利</th><th class="r">粗利率</th></tr></thead><tbody>${list.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="r num">${yen(v.sell)}</td><td class="r num">${yen(v.cost)}</td><td class="r num">${yen(v.gp)}</td><td class="r num">${pct(v.gp,v.sell)}</td></tr>`).join("")||'<tr><td colspan="5">この月の請求はありません。</td></tr>'}</tbody></table></div>`;
 function renderReport(){
@@ -620,15 +629,15 @@ function renderReport(){
   const ds=months.map(monthData),mx=Math.max(1,...ds.map(d=>d.sell));
   $("#bars").innerHTML=months.map((k,i)=>`<div class="bar ${k===m?"cur":""}"><span class="num">${esc(k.replace("-","/"))}</span><span><i style="width:${(ds[i].sell/mx*100).toFixed(1)}%"></i></span><span class="num">${yen(ds[i].sell)}</span></div>`).join("");
   const d=monthData(m),p=monthData(prevM(m)),[Y,M]=m.split("-");
-  const ub=live().filter(r=>!normDate(r["請求日売上"])&&num(r["売買価格"]));
+  const ub=unbilledE();
   $("#rep").innerHTML=`<h3 style="margin-top:0">${Y}年${+M}月 売上報告</h3>
-  <p><b>売上（売買価格・税抜）${yen(d.sell)}</b>　${p.sell?`前月比 ${Math.round(d.sell/p.sell*100)}%（前月 ${yen(p.sell)}）`:"前月の請求はありません"}<br>仕入 ${yen(d.cost)}　粗利 ${yen(d.gp)}　粗利率 ${pct(d.gp,d.sell)}　明細 ${d.s.length}行</p>
+  <p><b>売上（売買価格・税抜）${yen(d.sell)}</b>　${p.sell?`前月比 ${Math.round(d.sell/p.sell*100)}%（前月 ${yen(p.sell)}）`:"前月の請求はありません"}<br>仕入 ${yen(d.cost)}　粗利 ${yen(d.gp)}　粗利率 ${pct(d.gp,d.sell)}　証憑 ${d.s.length}件</p>
   ${(()=>{const bl=liveBills().filter(b=>ym(b["請求日"])===m);return `<p>発行した請求書（ツカエル経理） ${bl.length}件　請求額合計（税込） <b>${yen(bl.reduce((t,b)=>t+num(b["請求額"]),0))}</b></p>`})()}
   <h4>請求先別</h4>${tbl("請求先",d.byC)}
   <h4>メーカー別</h4>${tbl("メーカー",d.byM)}
-  <h4>明細</h4><div class="scroll"><table><thead><tr><th>請求日</th><th>請求先</th><th>商品</th><th class="r">数量</th><th class="r">売買価格</th><th class="r">粗利</th><th>支払期日</th></tr></thead><tbody>${d.s.sort((a,b)=>normDate(a["請求日売上"]).localeCompare(normDate(b["請求日売上"]))).map(r=>`<tr><td class="num">${esc(normDate(r["請求日売上"]))}</td><td>${esc(r["請求先"])}</td><td>${esc(r["商品"])}</td><td class="r num">${esc(r["数量"])} ${esc(r["単位"])}</td><td class="r num">${yen(num(r["売買価格"]))}</td><td class="r num">${yen(num(r["粗利額"]))}</td><td class="num">${esc(normDate(r["支払期日"]))}</td></tr>`).join("")||'<tr><td colspan="7">―</td></tr>'}</tbody></table></div>
-  <h4>未請求（売買価格は決まっていて請求日が空の行）</h4><p>${ub.length}行　${yen(sum(ub,"売買価格"))}</p>
-  <p class="hint">集計基準：「請求日（売上）」がその月にあり、売買価格が入っている行（取消分を除く）。売上・粗利は税抜。作成 ${esc(today())}</p>`;
+  <h4>明細（証憑ごと）</h4><div class="scroll"><table><thead><tr><th>請求日</th><th>請求先</th><th>メーカー</th><th>商品</th><th class="r">仕入</th><th class="r">売買価格</th><th class="r">粗利</th><th>支払期日</th></tr></thead><tbody>${d.s.slice().sort((a,b)=>a.bill.localeCompare(b.bill)).map(e=>`<tr><td class="num">${esc(e.bill)}</td><td>${esc(e.cust)}</td><td>${esc(e.maker)}</td><td>${esc(e.r["商品"])}${e.g.length>1?` ほか${e.g.length-1}件`:""}</td><td class="r num">${yen(e.cost)}</td><td class="r num">${yen(e.sell)}</td><td class="r num">${yen(e.gp)}</td><td class="num">${esc(e.due)}</td></tr>`).join("")||'<tr><td colspan="8">―</td></tr>'}</tbody></table></div>
+  <h4>未請求（売買価格は決まっていて請求日（売上）が空の証憑）</h4><p>${ub.length}件　${yen(ub.reduce((t,e)=>t+e.sell,0))}</p>
+  <p class="hint">集計基準：「請求日（売上）」がその月にあり、売買価格が入っている証憑（取消分を除く）。売上・粗利は税抜。仕入は売価を決めたときの仕入額（売買価格−粗利）。作成 ${esc(today())}</p>`;
 }
 $("#rMonth").addEventListener("change",renderReport);
 $("#btnCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("#rep").innerText);say("#msgRep","コピーしました。")}catch{say("#msgRep","コピーできませんでした。本文を選択してコピーしてください。",true)}};
@@ -642,7 +651,7 @@ $("#btnDoc").onclick=async()=>{
 
 /* boot */
 resetForm();route();renderAll();renderQ();
-claude.use("mcp").then(m=>{mcp=m;if(!m){$("#conn").textContent="この表示ではGoogleに接続できません。claude.aiで開いてください。";return}loadLedger(false)});
+claude.use("mcp").then(m=>{mcp=m;if(!m){$("#conn").textContent="この表示ではGoogleに接続できません。claude.aiで開いてください。";return}loadLedger(true)});
 claude.use("sample").then(s=>{sample=s;if(s&&curImg)$("#btnRead").disabled=false;if(s&&bImg)$("#bRead").disabled=false;renderQ()});
 }
 try{renderLists();renderPick()}catch(e){}
