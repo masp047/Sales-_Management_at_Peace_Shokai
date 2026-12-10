@@ -207,7 +207,8 @@ const K=["登録日","種類","見積日","納品日","請求日仕入","メー�
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const yen=n=>(n<0?"-¥":"¥")+Math.abs(Math.round(n||0)).toLocaleString("ja-JP");
-const num=v=>{const n=Number(String(v??"").replace(/[^\d.-]/g,""));return isFinite(n)?n:0};
+const half=v=>String(v??"").replace(/[０-９．－]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[ー−]/g,"-").replace(/[％%]/g,"");
+const num=v=>{const n=Number(half(v).replace(/[^\d.-]/g,""));return isFinite(n)?n:0};
 const pad=n=>String(n).padStart(2,"0");
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
 const normDate=v=>{const m=String(v||"").match(/(\d{4})[\/\-年.](\d{1,2})[\/\-月.](\d{1,2})/);return m?`${m[1]}-${pad(m[2])}-${pad(m[3])}`:""};
@@ -287,7 +288,7 @@ function priceVal(){const c=num($("#pCost").value),gi=$("#pGp").value.trim(),g=n
   return {cost:c,sell,gpa:sell?sell-c:0,gpr:sell?Math.round((sell-c)/sell*1000)/10:""}}
 function price(){const p=priceVal();$("#pSell").textContent=p.sell?yen(p.sell):"―";$("#pGpa").textContent=p.sell?yen(p.gpa):"―";$("#pGpr").textContent=p.sell?p.gpr+"%":"―"}
 $("#pCost").addEventListener("input",()=>{costTouched=true;price()});$("#pCost").addEventListener("change",()=>{const v=num($("#pCost").value);$("#pCost").value=v?v.toLocaleString("ja-JP"):""});
-$("#pGp").addEventListener("input",price);
+for(const ev of ["input","change","keyup","compositionend"])$("#pGp").addEventListener(ev,price);
 $("#pReset").onclick=()=>{costTouched=false;totals()};
 LB.addEventListener("change",e=>{const tr=e.target.closest("tr");if(tr)calcLine(tr)});
 LB.addEventListener("click",e=>{if(e.target.closest("[data-del]")){e.target.closest("tr").remove();if(!LB.rows.length)addLine();totals()}});
