@@ -9,11 +9,10 @@
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /*
-トンマナ：masp047-sp01（配色97・BIZ UDPGothic）。やさしい帳簿。
-色：地 #FAFAFA／文字 #232122／注記 #6B7280／濃 #232122／中 #7BA4A8／淡 #C9DBDD／極淡 #E8F0F1／灰 #DDDEDE・#C4C5C5／強調 #A5C05B（1か所）。
-影・グラデーションなし。中と強調の面には暗い文字。濃は背景に使わない。
+配色：マスダさん指定の「クール」3色（水色 #87E5ED／青緑 #22B9A7／青 #1656A5）。書体は BIZ UDPGothic。
+主役は青（ボタン・当月・リンク）、青緑は札とフォーカス、水色は棒と淡い面。影・グラデーションなし。
 */
-:root{color-scheme:light;--bg:#FAFAFA;--ink:#232122;--mut:#6B7280;--mid:#7BA4A8;--pale:#C9DBDD;--xpale:#E8F0F1;--gray:#DDDEDE;--gbar:#C4C5C5;--acc:#A5C05B;--card:#FFFFFF}
+:root{color-scheme:light;--bg:#FAFCFD;--ink:#1D2B3A;--mut:#5E6B78;--blue:#1656A5;--teal:#22B9A7;--cyan:#87E5ED;--mid:#1656A5;--pale:#BDEFF3;--xpale:#E9F9FB;--gray:#DDE3E8;--gbar:#87E5ED;--acc:#22B9A7;--card:#FFFFFF}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "BIZ UDPGothic","Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;overflow-x:clip}
 .num,.k b{font-variant-numeric:tabular-nums}
@@ -25,11 +24,11 @@ h1{font-size:clamp(24px,3.6vw,34px);line-height:1.2;margin:0 0 6px;text-wrap:bal
 .sub{color:var(--mut);margin:0 0 18px;font-size:14px}
 .legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .k{background:var(--card);padding:14px 18px;border-radius:14px;border:1px solid var(--pale)}.k span{display:block;font-size:13px;color:var(--mut)}.k b{font-size:clamp(20px,2.4vw,26px);white-space:nowrap}.k em{font-style:normal;font-size:13px;color:var(--mut)}
-.k em.fuda{display:inline-block;background:var(--acc);color:var(--ink);font-weight:700;border-radius:999px;padding:1px 10px;margin-left:4px}
+.k em.fuda{display:inline-block;background:var(--teal);color:#0F2A2A;font-weight:700;border-radius:999px;padding:1px 10px;margin-left:4px}
 .k em.fuda:empty{display:none}
 nav{display:flex;gap:6px;margin-top:20px;flex-wrap:wrap}
 nav a{padding:10px 20px;border-radius:14px 14px 0 0;color:var(--mut);text-decoration:none;font-weight:700;min-height:44px}
-nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+nav a[aria-current=page]{background:var(--bg);color:var(--blue);box-shadow:inset 0 3px 0 var(--blue)}
 section[hidden]{display:none}
 .drop{flex:1 1 320px;border:1px dashed var(--gbar);border-radius:12px;min-height:52px;display:flex;align-items:center;gap:12px;padding:6px 16px;background:transparent;cursor:pointer;font-size:13px;color:var(--mut)}
 .drop:hover{border-color:var(--mid)}
@@ -39,11 +38,12 @@ section[hidden]{display:none}
 .intake{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
 label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 input,select,textarea{font:16px/1.4 inherit;font-family:inherit;padding:10px 12px;border:1px solid var(--gray);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px;width:100%}
-input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,.drop:focus-visible{outline:3px solid var(--mid);outline-offset:2px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,.drop:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 input.num{text-align:right}
 button{font:700 15px inherit;font-family:inherit;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--gbar);background:var(--card);color:var(--ink);cursor:pointer}
 button:hover{border-color:var(--mid)}
-button.pri{background:var(--mid);border-color:var(--mid);color:var(--ink)}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+button.pri:hover{background:#124a8d}
 button:disabled{opacity:.5;cursor:wait}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .msg{font-size:14px;padding:10px 14px;border-radius:12px;background:var(--xpale);margin:10px 0}
@@ -56,9 +56,9 @@ th,td{padding:9px 10px;border-bottom:1px solid var(--gray);text-align:left;verti
 th{font-size:13px;color:var(--mut);white-space:nowrap;background:var(--card)}
 td.r,th.r{text-align:right;white-space:nowrap}
 .tag{display:inline-block;padding:1px 10px;border-radius:999px;font-size:12px;border:1px solid var(--gbar);color:var(--mut);white-space:nowrap}
-.tag.u{border-color:var(--ink);color:var(--ink);font-weight:700}
-td a{color:var(--ink);text-decoration-color:var(--mid);text-underline-offset:3px}
-tr.sub td{background:var(--xpale);font-weight:700;color:var(--ink);border-bottom:1px solid var(--mid)}
+.tag.u{border-color:var(--blue);color:var(--blue);font-weight:700}
+td a{color:var(--blue);text-decoration-color:var(--teal);text-underline-offset:3px}
+tr.sub td{background:var(--xpale);font-weight:700;color:var(--ink);border-bottom:2px solid var(--teal)}
 #tbl{min-width:1320px}#tbl td.num,#tbl button{white-space:nowrap}#tbl button{min-height:36px;padding:0 14px;font-size:13px}@media(max-width:600px){#tbl{min-width:0}}
 .bars{display:grid;gap:8px}
 .bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 8em;gap:10px;align-items:center;font-size:14px}
