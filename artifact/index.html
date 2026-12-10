@@ -101,7 +101,7 @@ fieldset{border:1px solid var(--pale);border-radius:16px;padding:14px 18px 16px;
   </div>
   <input type="file" id="qDir" webkitdirectory directory multiple hidden>
   <input type="file" id="qFiles" accept="image/*,application/pdf" multiple hidden>
-  <p class="hint">Claudeが1枚ずつ読んで、仕入請求書・仕入納品書・仕入見積書・領収書・レシート・売上請求書・その他に分けます。分類と処理は表で直せます。PDFは3ページ目まで読みます。</p>
+  <p class="hint">Claudeが1枚ずつ読んで、仕入請求書・仕入納品書・仕入見積書・領収書・レシート・売上請求書・その他に分けます。処理は表で選べます。PDFは3ページ目まで読みます。</p>
   <div class="alert" id="dupQ" role="alert" hidden></div>
   <div class="msg" id="msgQ" role="status"></div>
   <div class="scroll"><table class="stack" id="qTbl" style="min-width:1100px"><thead><tr><th>ファイル</th><th>分類</th><th>日付</th><th>相手先</th><th class="r">税込合計</th><th class="r">明細</th><th>処理</th><th>状態</th><th></th></tr></thead><tbody></tbody></table></div>
@@ -547,7 +547,7 @@ function addFiles(list){let skip=0;for(const f of list){if(!/^image\/|applicatio
 function qSummary(q){const j=q.j||{};const d=normDate(j.issue_date||j.invoice_date||j.date||j.receipt_date);return {d,p:j.partner||"",t:num(j.total_with_tax),n:(j.items||[]).length}}
 function renderQ(){
   $("#qTbl tbody").innerHTML=Q.length?Q.map((q,i)=>{const s=qSummary(q);const busy=["読み取り中","保存中"].includes(q.status);
-    return `<tr><td title="${esc(q.path)}">${esc(q.path)}</td><td>${q.cat?`<select data-cat="${i}" style="min-height:36px;padding:4px 8px">${CATS.map(c=>`<option ${c===q.cat?"selected":""}>${c}</option>`).join("")}</select>`:""}</td><td class="num">${esc(s.d)}</td><td>${esc(s.p)}</td><td class="r num">${s.t?yen(s.t):""}</td><td class="r num">${s.n?s.n+"行":""}</td><td>${q.cat?`<select data-act="${i}" style="min-height:36px;padding:4px 8px">${actsFor(q.cat).map(a=>`<option value="${a}" ${a===q.act?"selected":""}>${ACTS[a]}</option>`).join("")}</select>`:""}</td><td>${q.status==="保存済"?"<b>保存済</b>":esc(q.status)}${q.err?`<br><span class="hint">${esc(q.err)}</span>`:""}</td><td>${q.cat&&q.act==="open"&&q.status!=="保存済"&&!busy?`<button type="button" data-open="${i}">開く</button>`:""}</td></tr>`}).join(""):'<tr><td colspan="9">フォルダかファイルを選ぶと、ここに並びます。</td></tr>';
+    return `<tr><td title="${esc(q.path)}">${esc(q.path)}</td><td>${esc(q.cat||"")}</td><td class="num">${esc(s.d)}</td><td>${esc(s.p)}</td><td class="r num">${s.t?yen(s.t):""}</td><td class="r num">${s.n?s.n+"行":""}</td><td>${q.cat?`<select data-act="${i}" style="min-height:36px;padding:4px 8px">${actsFor(q.cat).map(a=>`<option value="${a}" ${a===q.act?"selected":""}>${ACTS[a]}</option>`).join("")}</select>`:""}</td><td>${q.status==="保存済"?"<b>保存済</b>":esc(q.status)}${q.err?`<br><span class="hint">${esc(q.err)}</span>`:""}</td><td>${q.cat&&q.act==="open"&&q.status!=="保存済"&&!busy?`<button type="button" data-open="${i}">開く</button>`:""}</td></tr>`}).join(""):'<tr><td colspan="9">フォルダかファイルを選ぶと、ここに並びます。</td></tr>';
   $("#qRead").disabled=qBusy||!sample||!Q.some(q=>q.status==="待ち"||q.status==="読み取り失敗");
   $("#qRun").disabled=qBusy||!Q.some(q=>q.cat&&(q.act==="post"||q.act==="file")&&q.status==="読取済");
 }
@@ -584,7 +584,7 @@ $("#qRead").onclick=async()=>{
       n++}
     catch(e){q.status="読み取り失敗";q.err=e&&e.code==="rate_limited"?"混み合っています。少し待ってもう一度。":e&&e.code==="not_granted"?"読み取りが許可されていません。":"もう一度「全部読み取る」を押すと再挑戦します。";if(e&&(e.code==="not_granted"||e.code==="rate_limited")){renderQ();break}}
     renderQ()}
-  qBusy=false;say("#msgQ",`${n}件を読み取りました。分類と処理を確認してください。`);renderQ();
+  qBusy=false;say("#msgQ",`${n}件を読み取りました。処理を確認してください。`);renderQ();
   {const d=Q.filter(q=>q.dup&&q.dup.length);const el=$("#dupQ");if(d.length){el.innerHTML=`<b>⚠ 同件の可能性があります</b>　${d.length}件の証憑が、台帳や一覧の中の証憑と同じ取引らしく見えます。表の「状態」欄を見て、片方は「原本保存のみ」か「何もしない」にしてください。<ul>${d.map(q=>`<li>${esc(q.path)}</li>`).join("")}</ul>`;el.hidden=false}else el.hidden=true}};
 const regKind=c=>({"仕入請求書":"請求書","仕入納品書":"納品書","仕入見積書":"見積書","領収書":"領収書","レシート":"レシート"})[c]||"その他";
 function qOpen(i){const q=Q[i];if(!q||!q.j)return;const j=q.j;qCur={i,kind:q.cat==="売上請求書"?"bill":"reg"};
