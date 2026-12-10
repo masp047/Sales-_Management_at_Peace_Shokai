@@ -57,7 +57,7 @@ th,td{padding:9px 10px;border-bottom:1px solid var(--gray);text-align:left;verti
 th{font-size:13px;color:var(--mut);white-space:nowrap;background:var(--card)}
 td.r,th.r{text-align:right;white-space:nowrap}
 .tag{display:inline-block;padding:1px 10px;border-radius:999px;font-size:12px;border:1px solid var(--gbar);color:var(--mut);white-space:nowrap}
-.tag.u{border-color:var(--blue);color:var(--blue);font-weight:700}
+.kbadge{display:inline-block;margin-left:10px;padding:2px 12px;border-radius:999px;background:var(--teal);color:var(--ink);font-size:13px;font-weight:700;vertical-align:middle}.tag.u{border-color:var(--blue);color:var(--blue);font-weight:700}
 td a{color:var(--blue);text-decoration-color:var(--teal);text-underline-offset:3px}
 tr.sub td{background:var(--xpale);font-weight:700;color:var(--ink);border-bottom:2px solid var(--teal)}
 #tbl{min-width:1320px}#tbl td.num,#tbl button{white-space:nowrap}#tbl button{min-height:36px;padding:0 14px;font-size:13px}@media(max-width:600px){#tbl{min-width:0}}
@@ -100,7 +100,7 @@ fieldset{border:1px solid var(--pale);border-radius:16px;padding:14px 18px 16px;
   </div>
   <input type="file" id="qDir" webkitdirectory directory multiple hidden>
   <input type="file" id="qFiles" accept="image/*,application/pdf" multiple hidden>
-  <p class="hint">Claudeが1枚ずつ読んで、仕入請求書・仕入納品書・仕入見積書・領収書・売上請求書・その他に分けます。分類と処理は表で直せます。PDFは3ページ目まで読みます。</p>
+  <p class="hint">Claudeが1枚ずつ読んで、仕入請求書・仕入納品書・仕入見積書・領収書・レシート・売上請求書・その他に分けます。分類と処理は表で直せます。PDFは3ページ目まで読みます。</p>
   <div class="msg" id="msgQ" role="status"></div>
   <div class="scroll"><table class="stack" id="qTbl" style="min-width:1100px"><thead><tr><th>ファイル</th><th>分類</th><th>日付</th><th>相手先</th><th class="r">税込合計</th><th class="r">明細</th><th>処理</th><th>状態</th><th></th></tr></thead><tbody></tbody></table></div>
   <div class="row" style="margin-top:14px"><button class="pri" type="button" id="qRun" disabled>「記帳」と「原本保存のみ」をまとめて実行</button><button type="button" id="qClear">一覧を空にする</button></div>
@@ -115,8 +115,8 @@ fieldset{border:1px solid var(--pale);border-radius:16px;padding:14px 18px 16px;
   <input type="file" id="file" accept="image/*,application/pdf" hidden>
   <div>
     <form id="f" autocomplete="off" style="display:block">
-      <fieldset><legend>仕入（証憑の内容）</legend><div class="g5" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px">
-        <label>証憑の種類<select name="kind"><option>請求書</option><option>納品書</option><option>見積書</option><option>領収書</option><option>その他</option></select></label>
+      <fieldset><legend>仕入（証憑の内容）<span id="kindBadge" class="kbadge" hidden></span></legend><div class="g5" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px">
+        <label>証憑の種類<select name="kind"><option>請求書</option><option>納品書</option><option>見積書</option><option>領収書</option><option>レシート</option><option>その他</option></select></label>
         <label style="grid-column:span 3">請求元メーカー<input name="maker" required list="makers"></label>
         <label>インボイス番号<input name="invNo" placeholder="T＋13桁" autocomplete="off"></label>
         <label>発行日<input type="date" name="dIss"></label>
@@ -300,7 +300,7 @@ $("#btnAdd").onclick=()=>addLine();
 $("#btnLineEdit").onclick=()=>setLineEdit(!lineEdit);
 
 const F=$("#f");let editGroup=null;
-function resetForm(){F.reset();LB.innerHTML="";$("#dSub").value="";$("#dTax").value="";$("#dGross").value="";costTouched=false;fixedSell=0;$("#pGp").value="";$("#pGp").placeholder="";lineEdit=false;addLine();setLineEdit(false);editRow=0;editGroup=null;$("#editInfo").textContent="";$("#btnSave").textContent="Driveに保存して記帳";totals()}
+function resetForm(){F.reset();$("#kindBadge").hidden=true;LB.innerHTML="";$("#dSub").value="";$("#dTax").value="";$("#dGross").value="";costTouched=false;fixedSell=0;$("#pGp").value="";$("#pGp").placeholder="";lineEdit=false;addLine();setLineEdit(false);editRow=0;editGroup=null;$("#editInfo").textContent="";$("#btnSave").textContent="Driveに保存して記帳";totals()}
 function startEdit(n){const r0=rows.find(x=>x._row===n);if(!r0)return;qCur=null;resetForm();
   const g=live().filter(x=>r0["取引ID"]?x["取引ID"]===r0["取引ID"]:x._row===n).sort((a,b)=>a._row-b._row);const r=g[0];editRow=r._row;editGroup=g;location.hash="#register";LB.innerHTML="";
   F.kind.value=r["種類"]||"その他";F.maker.value=r["メーカー"];F.invNo.value=r["インボイス番号"]||"";F.dIss.value=normDate(r["発行日"]);F.dRcpt.value=normDate(r["領収日"]);F.docNo.value=r["発行番号"]||"";fillCustSel(r["請求先"]);F.dBill.value=normDate(r["請求日売上"]);F.dDue.value=normDate(r["支払期日"]);
@@ -342,6 +342,7 @@ async function take(f){
 }
 function fillReg(j){costTouched=false;fixedSell=0;const fm=n=>n===""||n===undefined||n===null?"":num(n).toLocaleString("ja-JP");$("#dSub").value=fm(j.subtotal);$("#dTax").value=fm(j.tax_total);$("#dGross").value=fm(j.total_with_tax);
     if([...F.kind.options].some(o=>o.value===j.kind))F.kind.value=j.kind;
+    {const kb=$("#kindBadge"),kd=j.kind||"",tt=String(j.doc_title||"").trim();kb.textContent=kd?`読み取り結果：${kd}${tt&&tt!==kd?`（表題「${tt}」）`:""}`:"";kb.hidden=!kd}
     F.maker.value=j.maker||"";F.invNo.value=j.invoice_reg_no||"";F.dIss.value=normDate(j.issue_date||j.invoice_date);F.dRcpt.value=normDate(j.receipt_date);F.docNo.value=j.doc_no||"";
     LB.innerHTML="";(j.items&&j.items.length?j.items:[{}]).forEach(x=>addLine({name:x.name,qty:x.qty,unit:x.unit,price:x.price,amount:x.amount,tax:x.tax,rate:[10,8,0].includes(+x.rate)?+x.rate:10}));
     totals();
@@ -349,7 +350,7 @@ function fillReg(j){costTouched=false;fixedSell=0;const fm=n=>n===""||n===undefi
 $("#btnRead").onclick=async()=>{
   if(!sample||!curImg)return;const b=$("#btnRead");b.disabled=true;say("#msgReg","読み取り中…");
   const prompt=`あなたは日本の経理担当です。画像はピース商会がメーカー（仕入先）から受け取った証憑です。次の形のJSONだけを返してください。説明文は不要です。
-{"kind":"請求書|納品書|見積書|領収書|その他","invoice_reg_no":"適格請求書発行事業者の登録番号（T＋13桁）。なければ空","issue_date":"発行日（請求日・納品日など書類の日付） YYYY-MM-DD または空","receipt_date":"領収日（領収書の受領日・入金日） YYYY-MM-DD または空","doc_no":"領収書・請求書等の発行番号（書類番号）。なければ空","maker":"発行元メーカー名（ピース商会ではない側）","items":[{"name":"商品名","qty":数量,"unit":"単位（個・本・kg・式など）","price":単価（記載どおり）,"amount":その行の金額（記載どおり）,"tax":その行の消費税額（行ごとに記載がある場合だけ。なければ空文字）,"rate":10か8か0}],"subtotal":証憑に書かれた税抜合計の整数,"tax_total":証憑に書かれた消費税額の合計の整数,"tax_by_rate":{"10":10%対象の消費税額の整数,"8":8%対象の消費税額の整数（該当なしの税率は省く）},"total_with_tax":証憑の税込合計の整数,"note":"値引き・送料・税込単価・読めない箇所などの注意点。なければ空"}
+{"kind":"請求書|納品書|見積書|領収書|レシート|その他（レシート＝レジで出る買物の控え）","doc_title":"書類に印字された表題（例：御請求書、納品書、領収証）。なければ空","invoice_reg_no":"適格請求書発行事業者の登録番号（T＋13桁）。なければ空","issue_date":"発行日（請求日・納品日など書類の日付） YYYY-MM-DD または空","receipt_date":"領収日（領収書の受領日・入金日） YYYY-MM-DD または空","doc_no":"領収書・請求書等の発行番号（書類番号）。なければ空","maker":"発行元メーカー名（ピース商会ではない側）","items":[{"name":"商品名","qty":数量,"unit":"単位（個・本・kg・式など）","price":単価（記載どおり）,"amount":その行の金額（記載どおり）,"tax":その行の消費税額（行ごとに記載がある場合だけ。なければ空文字）,"rate":10か8か0}],"subtotal":証憑に書かれた税抜合計の整数,"tax_total":証憑に書かれた消費税額の合計の整数,"tax_by_rate":{"10":10%対象の消費税額の整数,"8":8%対象の消費税額の整数（該当なしの税率は省く）},"total_with_tax":証憑の税込合計の整数,"note":"値引き・送料・税込単価・読めない箇所などの注意点。なければ空"}
 数字は計算せず、書類に書かれているとおりに写してください。税込表示の単価・金額ならnoteにその旨を書いてください。送料や値引きも1行の明細として入れてください（値引きは単価を負の数）。読み取れない項目は空文字か0にしてください。`;
   try{const r=await sample(prompt,{images:[curImg],modelTier:"default"});const t=r.text.slice(r.text.indexOf("{"),r.text.lastIndexOf("}")+1);const j=JSON.parse(t);fillReg(j);
     say("#msgReg","下書きしました。明細と粗利率を確認して「Driveに保存して記帳」を押してください。"+(j.note?"　注意: "+j.note:""))}
@@ -471,7 +472,7 @@ BF.addEventListener("submit",async e=>{
 
 
 /* まとめて処理 */
-const CATS=["仕入請求書","仕入納品書","仕入見積書","領収書","売上請求書","その他"];
+const CATS=["仕入請求書","仕入納品書","仕入見積書","領収書","レシート","売上請求書","その他"];
 const ACTS={open:"登録画面で開く",post:"記帳",file:"原本保存のみ",skip:"何もしない"};
 const actsFor=c=>c==="仕入請求書"||c==="売上請求書"?["open","post","file","skip"]:["file","open","skip"];
 const defAct=c=>c==="仕入請求書"||c==="売上請求書"?"open":"file";
@@ -503,11 +504,12 @@ const QPROMPT=`あなたは日本の経理担当です。画像は「ピース�
 - 仕入請求書：メーカー・仕入先がピース商会あてに発行した請求書
 - 仕入納品書：仕入先がピース商会あてに発行した納品書
 - 仕入見積書：仕入先がピース商会あてに発行した見積書
-- 領収書：ピース商会あての領収書・レシート
+- 領収書：ピース商会あての領収書・領収証
+- レシート：店のレジで出る買物の控え
 - 売上請求書：ピース商会が発行者で、取引先あてに出した請求書（会計ソフト「ツカエル経理」で作ったもの）
 - その他：上のどれでもない
 次の形のJSONだけを返してください。説明文は不要です。
-{"category":"上の6つのどれか","partner":"相手先の名称（ピース商会ではない側。御中・様は除く）","doc_no":"書類番号・請求書番号","invoice_reg_no":"適格請求書発行事業者の登録番号（T＋13桁）。なければ空","issue_date":"発行日（請求日・納品日など書類の日付） YYYY-MM-DD または空","receipt_date":"領収日 YYYY-MM-DD または空","due":"支払期限・支払予定日 YYYY-MM-DD または空","subtotal":税抜合計の整数,"tax_total":消費税額の合計の整数,"tax_by_rate":{"10":10%対象の消費税額,"8":8%対象の消費税額（該当なしは省く）},"total_with_tax":税込合計の整数,"items":[{"name":"商品名","qty":数量,"unit":"単位","price":単価（記載どおり）,"amount":その行の金額（記載どおり）,"tax":その行の消費税額（行ごとに記載がある場合だけ。なければ空文字）,"rate":10か8か0}],"note":"読めない箇所・税込単価・送料・値引きなどの注意点。なければ空"}
+{"category":"上の7つのどれか","doc_title":"書類に印字された表題。なければ空","partner":"相手先の名称（ピース商会ではない側。御中・様は除く）","doc_no":"書類番号・請求書番号","invoice_reg_no":"適格請求書発行事業者の登録番号（T＋13桁）。なければ空","issue_date":"発行日（請求日・納品日など書類の日付） YYYY-MM-DD または空","receipt_date":"領収日 YYYY-MM-DD または空","due":"支払期限・支払予定日 YYYY-MM-DD または空","subtotal":税抜合計の整数,"tax_total":消費税額の合計の整数,"tax_by_rate":{"10":10%対象の消費税額,"8":8%対象の消費税額（該当なしは省く）},"total_with_tax":税込合計の整数,"items":[{"name":"商品名","qty":数量,"unit":"単位","price":単価（記載どおり）,"amount":その行の金額（記載どおり）,"tax":その行の消費税額（行ごとに記載がある場合だけ。なければ空文字）,"rate":10か8か0}],"note":"読めない箇所・税込単価・送料・値引きなどの注意点。なければ空"}
 売上請求書では items は空配列でかまいません。送料や値引きも明細の1行に入れてください（値引きは単価を負の数）。数字は計算せず、書類に書かれているとおりに写してください。読み取れない項目は空文字か0にしてください。`;
 $("#qRead").onclick=async()=>{
   if(!sample||qBusy)return;qBusy=true;let n=0;
@@ -518,12 +520,12 @@ $("#qRead").onclick=async()=>{
     catch(e){q.status="読み取り失敗";q.err=e&&e.code==="rate_limited"?"混み合っています。少し待ってもう一度。":e&&e.code==="not_granted"?"読み取りが許可されていません。":"もう一度「全部読み取る」を押すと再挑戦します。";if(e&&(e.code==="not_granted"||e.code==="rate_limited")){renderQ();break}}
     renderQ()}
   qBusy=false;say("#msgQ",`${n}件を読み取りました。分類と処理を確認してください。`);renderQ()};
-const regKind=c=>({"仕入請求書":"請求書","仕入納品書":"納品書","仕入見積書":"見積書","領収書":"領収書"})[c]||"その他";
+const regKind=c=>({"仕入請求書":"請求書","仕入納品書":"納品書","仕入見積書":"見積書","領収書":"領収書","レシート":"レシート"})[c]||"その他";
 function qOpen(i){const q=Q[i];if(!q||!q.j)return;const j=q.j;qCur={i,kind:q.cat==="売上請求書"?"bill":"reg"};
   if(qCur.kind==="bill"){bFile=q.file;bImg=q.imgs&&q.imgs[0];const iu=bImg?URL.createObjectURL(bImg):"";$("#bDropIn").innerHTML=iu?`<span style="display:flex;align-items:center;gap:10px"><img id="bThumb" alt="請求書の縮小表示（クリックで拡大）" src="${iu}"><span>${esc(q.path)}　画像を押すと元データを表示</span></span>`:esc(q.path);$("#bPv").innerHTML="";delete $("#bPv").dataset.loaded;$("#bPv").hidden=true;
     location.hash="#bill";fillBill({invoice_no:j.doc_no,date:j.issue_date||j.invoice_date||j.date,customer:j.partner,amount:j.total_with_tax,due:j.due});say("#msgBill",`まとめて処理の「${q.path}」を開きました。仕入行を選んで登録してください。`)}
   else{resetForm();curFile=q.file;curImg=q.imgs&&q.imgs[0];const iu=curImg?URL.createObjectURL(curImg):"";$("#dropIn").innerHTML=iu?`<span style="display:flex;align-items:center;gap:10px"><img id="thumb" alt="証憑の縮小表示（クリックで拡大）" src="${iu}"><span>${esc(q.path)}　画像を押すと元データを表示</span></span>`:esc(q.path);$("#pv").innerHTML="";delete $("#pv").dataset.loaded;$("#pv").hidden=true;
-    location.hash="#register";fillReg({kind:regKind(q.cat),maker:j.partner,invoice_reg_no:j.invoice_reg_no,issue_date:j.issue_date,receipt_date:j.receipt_date,doc_no:j.doc_no,items:j.items,total_with_tax:j.total_with_tax,subtotal:j.subtotal,tax_total:j.tax_total,tax_by_rate:j.tax_by_rate});say("#msgReg",`まとめて処理の「${q.path}」を開きました。粗利率を入れて保存してください。`)}
+    location.hash="#register";fillReg({kind:regKind(q.cat),doc_title:j.doc_title,maker:j.partner,invoice_reg_no:j.invoice_reg_no,issue_date:j.issue_date,receipt_date:j.receipt_date,doc_no:j.doc_no,items:j.items,total_with_tax:j.total_with_tax,subtotal:j.subtotal,tax_total:j.tax_total,tax_by_rate:j.tax_by_rate});say("#msgReg",`まとめて処理の「${q.path}」を開きました。粗利率を入れて保存してください。`)}
 }
 function qDone(kind){if(qCur&&qCur.kind===kind&&Q[qCur.i]){Q[qCur.i].status="保存済";Q[qCur.i].err="";qCur=null;renderQ();const next=Q.findIndex(q=>q.act==="open"&&q.status==="読取済");say("#msgQ",next>=0?`保存しました。次の「登録画面で開く」は「${Q[next].path}」です。`:"保存しました。");setTimeout(()=>{location.hash="#batch"},900)}}
 async function qUpload(q,folder,title){const ext=(q.file.name.match(/\.[A-Za-z0-9]+$/)||[q.file.type==="application/pdf"?".pdf":".jpg"])[0].toLowerCase();
