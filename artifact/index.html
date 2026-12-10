@@ -128,7 +128,7 @@ fieldset{border:1px solid var(--pale);border-radius:16px;padding:14px 18px 16px;
       <fieldset><legend>仕入（証憑の内容）<span id="kindBadge" class="kbadge" hidden></span></legend><div class="g5" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px">
         <label>証憑の種類<select name="kind"><option>請求書</option><option>納品書</option><option>見積書</option><option>領収書</option><option>レシート</option><option>その他</option></select></label>
         <label style="grid-column:span 3">請求元メーカー<input name="maker" required list="makers"></label>
-        <label>インボイス番号<input name="invNo" placeholder="T＋13桁" autocomplete="off"></label>
+        <label>インボイス番号<input name="invNo" placeholder="T＋13桁（記載がなければ ―）" autocomplete="off"></label>
         <label>発行日<input type="date" name="dIss"></label>
         <label>領収日<input type="date" name="dRcpt"></label>
         <label>領収書・請求書等の発行番号<input name="docNo" autocomplete="off"></label>
@@ -245,6 +245,8 @@ const num=v=>{const n=Number(half(v).replace(/[^\d.-]/g,""));return isFinite(n)?
 const pad=n=>String(n).padStart(2,"0");
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
 const normDate=v=>{const m=String(v||"").match(/(\d{4})[\/\-年.](\d{1,2})[\/\-月.](\d{1,2})/);return m?`${m[1]}-${pad(m[2])}-${pad(m[3])}`:""};
+/* インボイス番号：T＋13桁だけを採る。記載がなければ「―」 */
+const invNo=v=>{const t=String(v||"").normalize("NFKC").replace(/[\s\-ー－]/g,"").toUpperCase();return /^T\d{13}$/.test(t)?t:"―"};
 const ym=d=>normDate(d).slice(0,7);
 const pct=(a,b)=>b?(a/b*100).toFixed(1)+"%":"―";
 const say=(el,t,err)=>{const m=$(el);m.textContent=t||"";m.classList.toggle("err",!!err)};
@@ -352,7 +354,7 @@ $("#pkQ").addEventListener("input",renderPick);
 $("#pkSel").addEventListener("change",e=>{const n=+e.target.value;if(!n)return;startEdit(n);e.target.value="";say("#msgReg","保存済みの証憑を開きました。粗利率と請求先を入れて「台帳を更新」を押してください。");document.querySelector("legend").scrollIntoView({behavior:"smooth",block:"start"})});
 function startEdit(n){const r0=rows.find(x=>x._row===n);if(!r0)return;qCur=null;resetForm();
   const g=live().filter(x=>r0["取引ID"]?x["取引ID"]===r0["取引ID"]:x._row===n).sort((a,b)=>a._row-b._row);const r=g[0];editRow=r._row;editGroup=g;location.hash="#register";LB.innerHTML="";
-  F.kind.value=r["種類"]||"その他";F.maker.value=r["メーカー"];F.invNo.value=r["インボイス番号"]||"";F.dIss.value=normDate(r["発行日"]);F.dRcpt.value=normDate(r["領収日"]);F.docNo.value=r["発行番号"]||"";fillCustSel(r["請求先"]);F.dBill.value=normDate(r["請求日売上"]);F.dDue.value=normDate(r["支払期日"]);
+  F.kind.value=r["種類"]||"その他";F.maker.value=r["メーカー"];F.invNo.value=invNo(r["インボイス番号"]);F.dIss.value=normDate(r["発行日"]);F.dRcpt.value=normDate(r["領収日"]);F.docNo.value=r["発行番号"]||"";fillCustSel(r["請求先"]);F.dBill.value=normDate(r["請求日売上"]);F.dDue.value=normDate(r["支払期日"]);
   const pl=g.length>1&&g.slice(1).some(x=>x["税金"]!=="");
   g.forEach((x,k)=>addLine({_row:x._row,name:x["商品"],qty:num(x["数量"]),unit:x["単位"],price:num(x["単価"]),amount:num(x["金額"]),tax:pl||g.length===1?(x["税金"]===""?null:num(x["税金"])):null,rate:(()=>{const a=pl||g.length===1?num(x["金額"]):sum(g,"金額"),t=pl||g.length===1?num(x["税金"]):sum(g,"税金");if(!a||!t)return 10;const q=t/a;return q>=0.09?10:q>=0.07?8:q<0.01?0:10})()}));
   $("#dSub").value=sum(g,"金額").toLocaleString("ja-JP");$("#dTax").value=sum(g,"税金")?sum(g,"税金").toLocaleString("ja-JP"):"";$("#dGross").value=sum(g,"税込")?sum(g,"税込").toLocaleString("ja-JP"):"";
@@ -392,14 +394,14 @@ async function take(f){
 function fillReg(j){costTouched=false;fixedSell=0;const fm=n=>n===""||n===undefined||n===null?"":num(n).toLocaleString("ja-JP");$("#dSub").value=fm(j.subtotal);$("#dTax").value=fm(j.tax_total);$("#dGross").value=fm(j.total_with_tax);
     if([...F.kind.options].some(o=>o.value===j.kind))F.kind.value=j.kind;
     {const kb=$("#kindBadge"),kd=j.kind||"",tt=String(j.doc_title||"").trim();kb.textContent=kd?`読み取り結果：${kd}${tt&&tt!==kd?`（表題「${tt}」）`:""}`:"";kb.hidden=!kd}
-    F.maker.value=j.maker||"";F.invNo.value=j.invoice_reg_no||"";F.dIss.value=normDate(j.issue_date||j.invoice_date);F.dRcpt.value=normDate(j.receipt_date);F.docNo.value=j.doc_no||"";
+    F.maker.value=j.maker||"";F.invNo.value=invNo(j.invoice_reg_no);F.dIss.value=normDate(j.issue_date||j.invoice_date);F.dRcpt.value=normDate(j.receipt_date);F.docNo.value=j.doc_no||"";
     LB.innerHTML="";(j.items&&j.items.length?j.items:[{}]).forEach(x=>addLine({name:x.name,qty:x.qty,unit:x.unit,price:x.price,amount:x.amount,tax:x.tax,rate:[10,8,0].includes(+x.rate)?+x.rate:10}));
     totals();
 }
 $("#btnRead").onclick=async()=>{
   if(!sample||!curImg)return;const b=$("#btnRead");b.disabled=true;say("#msgReg","読み取り中…");
   const prompt=`あなたは日本の経理担当です。画像はピース商会がメーカー（仕入先）から受け取った証憑です。次の形のJSONだけを返してください。説明文は不要です。
-{"kind":"請求書|納品書|見積書|領収書|レシート|その他（レシート＝レジで出る買物の控え）","doc_title":"書類に印字された表題（例：御請求書、納品書、領収証）。なければ空","invoice_reg_no":"適格請求書発行事業者の登録番号（T＋13桁）。なければ空","issue_date":"発行日（請求日・納品日など書類の日付） YYYY-MM-DD または空","receipt_date":"領収日（領収書の受領日・入金日） YYYY-MM-DD または空","doc_no":"領収書・請求書等の発行番号（書類番号）。なければ空","maker":"発行元メーカー名（ピース商会ではない側）","items":[{"name":"商品名","qty":数量,"unit":"単位（個・本・kg・式など）","price":単価（記載どおり）,"amount":その行の金額（記載どおり）,"tax":その行の消費税額（行ごとに記載がある場合だけ。なければ空文字）,"rate":10か8か0}],"subtotal":証憑に書かれた税抜合計の整数,"tax_total":証憑に書かれた消費税額の合計の整数,"tax_by_rate":{"10":10%対象の消費税額の整数,"8":8%対象の消費税額の整数（該当なしの税率は省く）},"total_with_tax":証憑の税込合計の整数,"note":"値引き・送料・税込単価・読めない箇所などの注意点。なければ空"}
+{"kind":"請求書|納品書|見積書|領収書|レシート|その他（レシート＝レジで出る買物の控え）","doc_title":"書類に印字された表題（例：御請求書、納品書、領収証）。なければ空","invoice_reg_no":"適格請求書発行事業者の登録番号（Tで始まる13桁の数字）。書類に印字されている場合だけ写す。印字がなければ空。電話番号・発行番号・取引先コードなどを入れない。推測しない","issue_date":"発行日（請求日・納品日など書類の日付） YYYY-MM-DD または空","receipt_date":"領収日（領収書の受領日・入金日） YYYY-MM-DD または空","doc_no":"領収書・請求書等の発行番号（書類番号）。なければ空","maker":"発行元メーカー名（ピース商会ではない側）","items":[{"name":"商品名","qty":数量,"unit":"単位（個・本・kg・式など）","price":単価（記載どおり）,"amount":その行の金額（記載どおり）,"tax":その行の消費税額（行ごとに記載がある場合だけ。なければ空文字）,"rate":10か8か0}],"subtotal":証憑に書かれた税抜合計の整数,"tax_total":証憑に書かれた消費税額の合計の整数,"tax_by_rate":{"10":10%対象の消費税額の整数,"8":8%対象の消費税額の整数（該当なしの税率は省く）},"total_with_tax":証憑の税込合計の整数,"note":"値引き・送料・税込単価・読めない箇所などの注意点。なければ空"}
 数字は計算せず、書類に書かれているとおりに写してください。税込表示の単価・金額ならnoteにその旨を書いてください。送料や値引きも1行の明細として入れてください（値引きは単価を負の数）。読み取れない項目は空文字か0にしてください。`;
   try{const r=await sample(prompt,{images:[curImg],modelTier:"default"});const t=r.text.slice(r.text.indexOf("{"),r.text.lastIndexOf("}")+1);const j=JSON.parse(t);fillReg(j);showDup("#dupReg",dupCost({maker:j.maker,total:j.total_with_tax,sub:j.subtotal,docNo:j.doc_no}),"証憑");
     say("#msgReg","下書きしました。明細と粗利率を確認して「Driveに保存して記帳」を押してください。"+(j.note?"　注意: "+j.note:""))}
@@ -441,7 +443,7 @@ F.addEventListener("submit",async e=>{
       try{await mcp.callTool(DRV,"update_file",{fileId:driveId(url),parentId:CFG.folderDone,title:fname("処理済",today(),F.maker.value,gross)+(ext0||"")})}catch(e){renameNg=true}}
     const reg=old?normDate(old["登録日"])||today():today();
     /* 売価・粗利は証憑単位。1行目にまとめて記録し、2行目以降は空にする */
-    const toRow=(x,i)=>[reg,F.kind.value,F.invNo.value.trim(),F.dIss.value,F.dRcpt.value,F.docNo.value.trim(),F.maker.value,x.name,x.qty,x.unit,x.price,x.amt,perLine?(x.tax??""):(i===0?(D.tax??""):""),perLine?(x.tax!==null?x.amt+x.tax:""):(i===0?(D.gross??""):""),i===0&&P.sell?P.gpr:"",i===0&&P.sell?P.gpa:"",i===0&&P.sell?P.sell:"",F.cust.value,F.dBill.value,F.dDue.value,id,url,false];
+    const toRow=(x,i)=>[reg,F.kind.value,(F.invNo.value.trim()||"―"),F.dIss.value,F.dRcpt.value,F.docNo.value.trim(),F.maker.value,x.name,x.qty,x.unit,x.price,x.amt,perLine?(x.tax??""):(i===0?(D.tax??""):""),perLine?(x.tax!==null?x.amt+x.tax:""):(i===0?(D.gross??""):""),i===0&&P.sell?P.gpr:"",i===0&&P.sell?P.gpa:"",i===0&&P.sell?P.sell:"",F.cust.value,F.dBill.value,F.dDue.value,id,url,false];
     say("#msgReg","台帳に記帳中…");
     if(editGroup){const used=new Set();const add=[];
       for(let i=0;i<L.length;i++){const x=L[i];const n=x._row&&editGroup.some(g=>g._row===x._row)?x._row:0;if(n){used.add(n);await mcp.callTool(SHT,"update_values",{spreadsheetId:CFG.sheet,range:`${CFG.tab}!A${n}:W${n}`,values:[toRow(x,i)]})}else add.push(toRow(x,i))}
@@ -567,7 +569,7 @@ const QPROMPT=`あなたは日本の経理担当です。画像は「ピース�
 - 売上請求書：ピース商会が発行者で、取引先あてに出した請求書（会計ソフト「ツカエル経理」で作ったもの）
 - その他：上のどれでもない
 次の形のJSONだけを返してください。説明文は不要です。
-{"category":"上の7つのどれか","doc_title":"書類に印字された表題。なければ空","partner":"相手先の名称（ピース商会ではない側。御中・様は除く）","doc_no":"書類番号・請求書番号","invoice_reg_no":"適格請求書発行事業者の登録番号（T＋13桁）。なければ空","issue_date":"発行日（請求日・納品日など書類の日付） YYYY-MM-DD または空","receipt_date":"領収日 YYYY-MM-DD または空","due":"支払期限・支払予定日 YYYY-MM-DD または空","subtotal":税抜合計の整数,"tax_total":消費税額の合計の整数,"tax_by_rate":{"10":10%対象の消費税額,"8":8%対象の消費税額（該当なしは省く）},"total_with_tax":税込合計の整数,"items":[{"name":"商品名","qty":数量,"unit":"単位","price":単価（記載どおり）,"amount":その行の金額（記載どおり）,"tax":その行の消費税額（行ごとに記載がある場合だけ。なければ空文字）,"rate":10か8か0}],"note":"読めない箇所・税込単価・送料・値引きなどの注意点。なければ空"}
+{"category":"上の7つのどれか","doc_title":"書類に印字された表題。なければ空","partner":"相手先の名称（ピース商会ではない側。御中・様は除く）","doc_no":"書類番号・請求書番号","invoice_reg_no":"適格請求書発行事業者の登録番号（Tで始まる13桁の数字）。書類に印字されている場合だけ写す。印字がなければ空。電話番号・発行番号・取引先コードなどを入れない。推測しない","issue_date":"発行日（請求日・納品日など書類の日付） YYYY-MM-DD または空","receipt_date":"領収日 YYYY-MM-DD または空","due":"支払期限・支払予定日 YYYY-MM-DD または空","subtotal":税抜合計の整数,"tax_total":消費税額の合計の整数,"tax_by_rate":{"10":10%対象の消費税額,"8":8%対象の消費税額（該当なしは省く）},"total_with_tax":税込合計の整数,"items":[{"name":"商品名","qty":数量,"unit":"単位","price":単価（記載どおり）,"amount":その行の金額（記載どおり）,"tax":その行の消費税額（行ごとに記載がある場合だけ。なければ空文字）,"rate":10か8か0}],"note":"読めない箇所・税込単価・送料・値引きなどの注意点。なければ空"}
 売上請求書では items は空配列でかまいません。送料や値引きも明細の1行に入れてください（値引きは単価を負の数）。数字は計算せず、書類に書かれているとおりに写してください。読み取れない項目は空文字か0にしてください。`;
 $("#qRead").onclick=async()=>{
   if(!sample||qBusy)return;qBusy=true;let n=0;
@@ -607,7 +609,7 @@ $("#qRun").onclick=async()=>{
       else{const id=`P${d0.replace(/-/g,"")}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;const url=await qUpload(q,CFG.folderTodo,fname("未処理",d0,s.p,s.t));
         const items=(j.items&&j.items.length?j.items:[{name:"（明細なし）",qty:0,price:0,rate:10}]);
         const ls=items.map(x=>({x,qty:num(x.qty),price:num(x.price),amt:num(x.amount),tax:(x.tax===""||x.tax===undefined||x.tax===null)?null:num(x.tax)}));const pl=ls.some(l=>l.tax!==null);const has=v=>v!==""&&v!==undefined&&v!==null;
-        const vals=ls.map((l,k)=>[today(),regKind(q.cat),j.invoice_reg_no||"",normDate(j.issue_date),normDate(j.receipt_date),j.doc_no||"",s.p,l.x.name||"",l.qty,l.x.unit||"",l.price,l.amt,pl?(l.tax??""):(k===0&&has(j.tax_total)?num(j.tax_total):""),pl?(l.tax!==null?l.amt+l.tax:""):(k===0&&has(j.total_with_tax)?num(j.total_with_tax):""),"","","","","","",id,url,false]);
+        const vals=ls.map((l,k)=>[today(),regKind(q.cat),invNo(j.invoice_reg_no),normDate(j.issue_date),normDate(j.receipt_date),j.doc_no||"",s.p,l.x.name||"",l.qty,l.x.unit||"",l.price,l.amt,pl?(l.tax??""):(k===0&&has(j.tax_total)?num(j.tax_total):""),pl?(l.tax!==null?l.amt+l.tax:""):(k===0&&has(j.total_with_tax)?num(j.total_with_tax):""),"","","","","","",id,url,false]);
         await mcp.callTool(SHT,"append_values",{spreadsheetId:CFG.sheet,range:`${CFG.tab}!A1`,values:vals})}
       q.status="保存済";ok++}
     catch(e){q.status="読取済";q.err="保存できませんでした: "+errText(e)+"（台帳とDriveを確かめてから再実行してください）";ng++}
