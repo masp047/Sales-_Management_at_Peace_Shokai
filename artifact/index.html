@@ -72,21 +72,21 @@ h2{font-size:20px;margin:30px 0 12px}
 .tot{display:flex;gap:18px;flex-wrap:wrap;justify-content:flex-end;font-size:15px;margin:10px 0}
 fieldset{border:1px solid var(--pale);border-radius:16px;padding:14px 18px 16px;margin:0 0 16px;background:var(--card)}legend{padding:0 8px}
 .full{grid-column:1/-1}
-@media(max-width:800px){.legend{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.g5{grid-template-columns:repeat(2,minmax(0,1fr))!important}.legend{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .5s ease}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <header class="band"><div class="wrap">
   <h1>ピース商会 売上管理</h1>
-  <p class="sub">仕入の証憑を読み取って記帳し、粗利率から売買価格を決めます。<span id="conn">接続を確認中…</span></p>
+  <p class="sub">仕入の証憑と売上の請求書を読み取って記帳し、粗利率から売買価格を決めます。<span id="conn">接続を確認中…</span></p>
   <div class="legend">
     <div class="k"><span>今月の売上（売買価格・税抜）</span><b id="kSales">―</b> <em id="kDiff"></em></div>
     <div class="k"><span>今月の粗利</span><b id="kGp">―</b> <em id="kGpR" class="fuda"></em></div>
     <div class="k"><span>未請求（売買価格あり・請求日なし）</span><b id="kUnb">―</b> <em id="kUnbN"></em></div>
     <div class="k"><span>支払期日を過ぎた請求</span><b id="kOver">―</b></div>
   </div>
-  <nav><a href="#register">証憑を登録</a><a href="#ledger">取引台帳</a><a href="#report">月次売上報告</a></nav>
+  <nav><a href="#register">仕入証憑を登録</a><a href="#bill">売上請求書を登録</a><a href="#ledger">取引台帳</a><a href="#report">月次売上報告</a></nav>
 </div></header>
 
 <main class="band"><div class="wrap">
@@ -124,6 +124,33 @@ fieldset{border:1px solid var(--pale);border-radius:16px;padding:14px 18px 16px;
   <div class="msg" id="msgReg" role="status"></div>
 </section>
 
+<section id="v-bill" hidden>
+  <div class="intake">
+    <div class="drop" id="bDrop" tabindex="0" role="button" aria-label="請求書ファイルを選ぶ"><span id="bDropIn">＋ ツカエル経理で作った請求書をここに置く（PDF・画像、クリックで選択）</span></div>
+    <button id="bRead" disabled>Claudeで読み取る</button><button id="bClear" type="button">クリア</button>
+  </div>
+  <input type="file" id="bFile" accept="image/*,application/pdf" hidden>
+  <div id="bPv" hidden></div>
+  <form id="bf" autocomplete="off">
+    <fieldset><legend>請求書の内容</legend><div class="g5" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 14px">
+      <label>請求書番号<input name="no"></label>
+      <label>請求日<input type="date" name="date" required></label>
+      <label>請求先名<input name="cust" required list="custs"></label>
+      <label>請求額（税込）<input class="num" name="amt" inputmode="numeric" required></label>
+      <label>支払予定日<input type="date" name="due"></label>
+    </div></fieldset>
+    <fieldset><legend>この請求書に入る仕入行（未請求の行）</legend>
+      <p class="hint">チェックした行に、請求先・請求日（売上）・支払期日を書き込みます。読み取った請求先名と同じ請求先の行は、最初からチェックが入ります。</p>
+      <div class="scroll"><table class="items" id="bLines" style="min-width:820px"><thead><tr><th></th><th>請求日（仕入）</th><th>メーカー</th><th>商品</th><th class="r">数量</th><th class="r">売買価格</th><th class="r">税込見込</th><th>請求先（現在）</th></tr></thead><tbody></tbody></table></div>
+      <div class="tot" id="bTot"></div><p class="hint" id="bChk"></p>
+    </fieldset>
+    <div class="row"><button class="pri" id="bSave" type="submit">Driveに保存して登録</button></div>
+  </form>
+  <div class="msg" id="msgBill" role="status"></div>
+  <h2>登録した売上請求書</h2>
+  <div class="scroll"><table class="stack" id="bTbl"><thead><tr><th>請求書番号</th><th>請求日</th><th>請求先名</th><th class="r">請求額</th><th>支払予定日</th><th class="r">紐付けた行</th><th>証憑</th></tr></thead><tbody></tbody></table></div>
+</section>
+
 <section id="v-ledger" hidden>
   <div class="filters">
     <input type="month" id="fMonth" aria-label="請求日（売上）の月">
@@ -149,7 +176,8 @@ fieldset{border:1px solid var(--pale);border-radius:16px;padding:14px 18px 16px;
 
 <script>
 {
-const CFG={folderSales:"1jpivCXU8Wr3bD04jyy67LVuT1nz_HMoW",folderCost:"1voJ5Abh-z_OoF7jFjdMl_rVaaK7F9njp",folderReport:"1VJVUbsTOXNz8_EQUXPTUvdvdpyJeWT4y",sheet:"15fRTvyg62NSZfOMwjtiGQJrVMXDS56XZwfIjnPjofkw",tab:"取引台帳"};
+const CFG={folderSales:"1jpivCXU8Wr3bD04jyy67LVuT1nz_HMoW",folderCost:"1voJ5Abh-z_OoF7jFjdMl_rVaaK7F9njp",folderReport:"1VJVUbsTOXNz8_EQUXPTUvdvdpyJeWT4y",sheet:"15fRTvyg62NSZfOMwjtiGQJrVMXDS56XZwfIjnPjofkw",tab:"取引台帳",btab:"売上請求書"};
+const BK=["請求日","請求先名","請求額","支払予定日","請求書番号","登録日","請求書ID","証憑URL","紐付け","削除"];
 const DRV="Google Drive",SHT="Google Sheets";
 const K=["登録日","種類","見積日","納品日","請求日仕入","メーカー","商品","数量","単位","単価","金額","税金","税込","粗利率","粗利額","売買価格","請求先","請求日売上","支払期日","取引ID","証憑URL","削除"];
 const $=s=>document.querySelector(s);
@@ -164,10 +192,11 @@ const pct=(a,b)=>b?(a/b*100).toFixed(1)+"%":"―";
 const say=(el,t,err)=>{const m=$(el);m.textContent=t||"";m.classList.toggle("err",!!err)};
 const errText=e=>{const c=e&&e.code;if(c==="needs_reauth")return `${e.server||"コネクタ"}の再接続が必要です（claude.ai 設定 → コネクタ）。`;if(c==="server_not_connected")return `${e.server||"コネクタ"}が未接続です（claude.ai 設定 → コネクタで追加）。`;if(c==="not_in_manifest"||c==="approval_required")return "このページでのコネクタ利用が許可されていません。許可してからもう一度押してください。";if(c==="server_unavailable"||c==="upstream_error")return "Google側に一時的に届きませんでした。台帳を再読込して、反映されていないか確かめてから再実行してください。";return (e&&e.message)||String(e)};
 
+let bills=[],bFile=null,bImg=null;
 let mcp=null,sample=null,rows=[],editRow=0,curFile=null,curImg=null;
 
 /* routing */
-const VIEWS=["register","ledger","report"];
+const VIEWS=["register","bill","ledger","report"];
 const route=()=>{const h=(location.hash||"#register").slice(1),v=VIEWS.includes(h)?h:"register";VIEWS.forEach(s=>$("#v-"+s).hidden=s!==v);document.querySelectorAll("nav a").forEach(a=>{if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});if(v==="report")renderReport()};
 addEventListener("hashchange",route);
 
@@ -175,14 +204,15 @@ addEventListener("hashchange",route);
 const parseRows=p=>{const o=p&&(p.content||p);const vals=(o&&o.values)||[];return vals.slice(1).map((r,i)=>{const x={};K.forEach((c,j)=>x[c]=r[j]??"");x._row=i+2;return x}).filter(x=>x["取引ID"]||x["商品"])};
 async function loadLedger(fresh){
   if(!mcp)return;say("#msgLed","台帳を読み込み中…");
-  try{const r=await mcp.callTool(SHT,"get_values",{spreadsheetId:CFG.sheet,range:`${CFG.tab}!A1:V`},{cache:fresh?{refresh:true,gcTime:300000}:{staleTime:15000,gcTime:300000}});rows=parseRows(r.payload);say("#msgLed","");$("#conn").textContent="Google Driveの台帳と接続済み。"}
+  try{const r=await mcp.callTool(SHT,"get_values",{spreadsheetId:CFG.sheet,range:`${CFG.tab}!A1:V`},{cache:fresh?{refresh:true,gcTime:300000}:{staleTime:15000,gcTime:300000}});rows=parseRows(r.payload);say("#msgLed","");
+    try{const rb=await mcp.callTool(SHT,"get_values",{spreadsheetId:CFG.sheet,range:`${CFG.btab}!A1:J`},{cache:fresh?{refresh:true,gcTime:300000}:{staleTime:15000,gcTime:300000}});const o=rb.payload&&(rb.payload.content||rb.payload);bills=((o&&o.values)||[]).slice(1).map((r,i)=>{const x={};BK.forEach((c,j)=>x[c]=r[j]??"");x._row=i+2;return x}).filter(x=>x["請求日"]||x["請求先名"])}catch(e){say("#msgBill",errText(e),true)}$("#conn").textContent="Google Driveの台帳と接続済み。"}
   catch(e){say("#msgLed",errText(e),true);$("#conn").textContent="台帳に接続できていません。"}
   renderAll();
 }
 const live=()=>rows.filter(r=>String(r["削除"]).toUpperCase()!=="TRUE");
 const billed=()=>live().filter(r=>normDate(r["請求日売上"])&&num(r["売買価格"]));
 const sum=(a,k)=>a.reduce((t,r)=>t+num(r[k]),0);
-function renderAll(){renderKpi();renderLedger();renderLists();if(!$("#v-report").hidden)renderReport()}
+function renderAll(){renderKpi();renderLedger();renderBill();renderLists();if(!$("#v-report").hidden)renderReport()}
 function renderKpi(){
   const m=today().slice(0,7),cur=billed().filter(r=>ym(r["請求日売上"])===m),prev=billed().filter(r=>ym(r["請求日売上"])===prevM(m));
   const s=sum(cur,"売買価格"),g=sum(cur,"粗利額"),ps=sum(prev,"売買価格");
@@ -315,6 +345,76 @@ F.addEventListener("submit",async e=>{
   btn.disabled=false;
 });
 
+
+/* 売上請求書（ツカエル経理） */
+const BF=$("#bf");
+const liveBills=()=>bills.filter(b=>String(b["削除"]).toUpperCase()!=="TRUE");
+const rateOf=r=>{const a=num(r["金額"]),t=num(r["税金"]);return !a?0.1:t/a>=0.09?0.1:t?0.08:0};
+const unbilledRows=()=>live().filter(r=>num(r["売買価格"])&&!normDate(r["請求日売上"]));
+function renderBill(){
+  const cust=BF.cust.value.trim(),keep=new Set([...document.querySelectorAll("#bLines input[data-row]:checked")].map(i=>+i.dataset.row));
+  const list=unbilledRows();
+  $("#bLines tbody").innerHTML=list.length?list.map(r=>{const on=keep.has(r._row)||(!!cust&&r["請求先"]&&r["請求先"].trim()===cust);const inc=num(r["売買価格"])+Math.floor(num(r["売買価格"])*rateOf(r));
+    return `<tr><td><input type="checkbox" data-row="${r._row}" data-inc="${inc}" data-sell="${num(r["売買価格"])}" ${on?"checked":""} style="width:22px;min-height:22px" aria-label="この行を含める"></td><td class="num">${esc(normDate(r["請求日仕入"]))}</td><td>${esc(r["メーカー"])}</td><td>${esc(r["商品"])}</td><td class="r num">${esc(r["数量"])} ${esc(r["単位"])}</td><td class="r num">${yen(num(r["売買価格"]))}</td><td class="r num">${yen(inc)}</td><td>${esc(r["請求先"])}</td></tr>`}).join(""):'<tr><td colspan="8">未請求の行はありません（売買価格が入っていて、請求日（売上）が空の行が対象です）。</td></tr>';
+  bTotals();
+  const lb=liveBills().sort((a,b)=>normDate(b["請求日"]).localeCompare(normDate(a["請求日"])));
+  $("#bTbl tbody").innerHTML=lb.length?lb.map(b=>{const u=String(b["証憑URL"]);const n=String(b["紐付け"]||"").split("、").filter(Boolean).length;return `<tr><td>${esc(b["請求書番号"])}</td><td class="num">${esc(normDate(b["請求日"]))}</td><td>${esc(b["請求先名"])}</td><td class="r num">${yen(num(b["請求額"]))}</td><td class="num">${esc(normDate(b["支払予定日"]))}</td><td class="r num">${n}行</td><td>${u.startsWith("https://")?`<a href="${esc(u)}" target="_blank" rel="noopener">開く</a>`:""}</td></tr>`}).join(""):'<tr><td colspan="7">まだ登録がありません。</td></tr>';
+}
+function bTotals(){const c=[...document.querySelectorAll("#bLines input[data-row]:checked")];const sell=c.reduce((t,i)=>t+num(i.dataset.sell),0),inc=c.reduce((t,i)=>t+num(i.dataset.inc),0),amt=num(BF.amt.value);
+  $("#bTot").innerHTML=`<span>選んだ行 <b>${c.length}</b></span><span>売買価格（税抜） <b>${yen(sell)}</b></span><span>税込見込 <b>${yen(inc)}</b></span>`;
+  $("#bChk").textContent=amt&&c.length?(Math.abs(amt-inc)<=c.length?`請求額 ${yen(amt)} と一致しています。`:`請求額 ${yen(amt)} と税込見込 ${yen(inc)} に ${yen(amt-inc)} の差があります。行の選び方や端数を確認してください。`):""}
+$("#bLines").addEventListener("change",bTotals);
+BF.amt.addEventListener("change",()=>{BF.amt.value=num(BF.amt.value)?num(BF.amt.value).toLocaleString("ja-JP"):"";bTotals()});
+BF.cust.addEventListener("change",()=>{for(const i of document.querySelectorAll("#bLines input[data-row]"))i.checked=false;renderBill()});
+const bDrop=$("#bDrop");
+const setBDrop=()=>{$("#bDropIn").textContent="＋ ツカエル経理で作った請求書をここに置く（PDF・画像、クリックで選択）";$("#bPv").hidden=true;$("#bPv").innerHTML=""};
+bDrop.onclick=e=>{if(e.target.id==="bThumb"){$("#bPv").hidden=!$("#bPv").hidden;return}$("#bFile").click()};bDrop.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("#bFile").click()}};
+bDrop.ondragover=e=>{e.preventDefault();bDrop.classList.add("over")};bDrop.ondragleave=()=>bDrop.classList.remove("over");
+bDrop.ondrop=e=>{e.preventDefault();bDrop.classList.remove("over");const f=e.dataTransfer.files[0];if(f)bTake(f)};
+$("#bFile").onchange=e=>{const f=e.target.files[0];if(f)bTake(f);e.target.value=""};
+async function bTake(f){
+  if(!/^image\/|application\/pdf/.test(f.type)){say("#msgBill","画像かPDFを選んでください。",true);return}
+  bFile=f;say("#msgBill","");
+  try{const c=f.type==="application/pdf"?await pdfToCanvas(f):await toCanvas(f);bImg=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));const iu=URL.createObjectURL(bImg);
+    $("#bDropIn").innerHTML=`<span style="display:flex;align-items:center;gap:10px"><img id="bThumb" alt="請求書の縮小表示（クリックで拡大）" src="${iu}"><span>${esc(f.name)}（${Math.ceil(f.size/1024)}KB）　画像クリックで拡大</span></span>`;$("#bPv").innerHTML=`<img alt="請求書のプレビュー" src="${iu}">`;$("#bPv").hidden=true;$("#bRead").disabled=!sample;say("#msgBill",sample?"「Claudeで読み取る」で入力欄を下書きします。":"読み取り機能が使えない表示です。手入力で登録できます。")}
+  catch(e){$("#bDropIn").textContent=`${f.name}（プレビューできませんでした。手入力で登録できます）`;bImg=null}
+}
+$("#bClear").onclick=()=>{bFile=null;bImg=null;setBDrop();$("#bRead").disabled=true;BF.reset();renderBill();say("#msgBill","")};
+$("#bRead").onclick=async()=>{
+  if(!sample||!bImg)return;const b=$("#bRead");b.disabled=true;say("#msgBill","読み取り中…");
+  const prompt=`画像は「ピース商会」が会計ソフト（ツカエル経理）で作成し、取引先に発行した請求書です。次のJSONだけを返してください。説明文は不要です。
+{"invoice_no":"請求書番号","date":"請求日 YYYY-MM-DD","customer":"請求先名（宛名。御中・様は除く）","amount":今回ご請求額（税込）の整数,"due":"お支払期限・支払予定日 YYYY-MM-DD または空","note":"読めない箇所などの注意点。なければ空"}
+読み取れない項目は空文字か0にしてください。`;
+  try{const r=await sample(prompt,{images:[bImg],modelTier:"default"});const t=r.text.slice(r.text.indexOf("{"),r.text.lastIndexOf("}")+1);const j=JSON.parse(t);
+    BF.no.value=j.invoice_no||"";BF.date.value=normDate(j.date);BF.cust.value=(j.customer||"").trim();BF.amt.value=num(j.amount)?num(j.amount).toLocaleString("ja-JP"):"";BF.due.value=normDate(j.due);
+    for(const i of document.querySelectorAll("#bLines input[data-row]"))i.checked=false;renderBill();
+    say("#msgBill","下書きしました。内容と、この請求書に入る仕入行のチェックを確認して登録してください。"+(j.note?"　注意: "+j.note:""))}
+  catch(e){say("#msgBill",e&&e.code==="not_granted"?"読み取りが許可されていません。手入力で登録できます。":"読み取りに失敗しました。もう一度押すか、手入力してください。",true)}
+  b.disabled=false};
+BF.addEventListener("submit",async e=>{
+  e.preventDefault();if(!mcp){say("#msgBill","コネクタが使えない表示です。claude.aiでこのページを開いてください。",true);return}
+  if(!BF.reportValidity())return;
+  const btn=$("#bSave");btn.disabled=true;
+  try{
+    const id=`S${BF.date.value.replace(/-/g,"")}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;let url="";
+    if(bFile){say("#msgBill","請求書をDriveに保存中…");
+      const ext=(bFile.name.match(/\.[A-Za-z0-9]+$/)||[bFile.type==="application/pdf"?".pdf":".jpg"])[0].toLowerCase();
+      const title=`${BF.date.value.replace(/-/g,"")}_${safe(BF.cust.value)}_${num(BF.amt.value)}_請求書${BF.no.value?"_"+safe(BF.no.value):""}_${id}${ext}`;
+      const lt=await mcp.listTools().catch(()=>({}));
+      const content=lt.fileArgs?{$file:{data:bFile,name:"invoice"+ext,type:bFile.type}}:(bFile.size<700000?await b64(bFile):null);
+      if(!content)throw{message:"ファイルが大きすぎて、この表示からは送れません（700KBまで）。"};
+      const r=await mcp.callTool(DRV,"create_file",{title,parentId:CFG.folderSales,base64Content:content,contentMimeType:bFile.type,disableConversionToGoogleType:true});
+      const p=r.payload&&(r.payload.content||r.payload)||{};url=p.viewUrl||p.webViewLink||(p.id?`https://drive.google.com/file/d/${p.id}/view`:"")}
+    const sel=[...document.querySelectorAll("#bLines input[data-row]:checked")].map(i=>rows.find(r=>r._row===+i.dataset.row)).filter(Boolean);
+    say("#msgBill","台帳に登録中…");
+    await mcp.callTool(SHT,"append_values",{spreadsheetId:CFG.sheet,range:`${CFG.btab}!A1`,values:[[BF.date.value,BF.cust.value,num(BF.amt.value),BF.due.value,BF.no.value,today(),id,url,sel.map(r=>`${r["取引ID"]}/${r["商品"]}`).join("、"),false]]});
+    let ng=0;for(const r of sel){try{await mcp.callTool(SHT,"update_values",{spreadsheetId:CFG.sheet,range:`${CFG.tab}!Q${r._row}:S${r._row}`,values:[[BF.cust.value,BF.date.value,BF.due.value]]})}catch(e){ng++}}
+    say("#msgBill",`登録しました（${BF.cust.value}、${yen(num(BF.amt.value))}、仕入行 ${sel.length}行に請求先・請求日を記入）。`+(ng?`　${ng}行は書き込めませんでした。台帳で確認してください。`:""),!!ng);
+    bFile=null;bImg=null;setBDrop();$("#bRead").disabled=true;BF.reset();await loadLedger(true);
+  }catch(err){say("#msgBill",errText(err),true)}
+  btn.disabled=false;
+});
+
 /* report */
 const prevM=m=>{let[y,mo]=m.split("-").map(Number);mo--;if(!mo){mo=12;y--}return `${y}-${pad(mo)}`};
 function monthData(m){
@@ -332,6 +432,7 @@ function renderReport(){
   const ub=live().filter(r=>!normDate(r["請求日売上"])&&num(r["売買価格"]));
   $("#rep").innerHTML=`<h3 style="margin-top:0">${Y}年${+M}月 売上報告</h3>
   <p><b>売上（売買価格・税抜）${yen(d.sell)}</b>　${p.sell?`前月比 ${Math.round(d.sell/p.sell*100)}%（前月 ${yen(p.sell)}）`:"前月の請求はありません"}<br>仕入 ${yen(d.cost)}　粗利 ${yen(d.gp)}　粗利率 ${pct(d.gp,d.sell)}　明細 ${d.s.length}行</p>
+  ${(()=>{const bl=liveBills().filter(b=>ym(b["請求日"])===m);return `<p>発行した請求書（ツカエル経理） ${bl.length}件　請求額合計（税込） <b>${yen(bl.reduce((t,b)=>t+num(b["請求額"]),0))}</b></p>`})()}
   <h4>請求先別</h4>${tbl("請求先",d.byC)}
   <h4>メーカー別</h4>${tbl("メーカー",d.byM)}
   <h4>明細</h4><div class="scroll"><table><thead><tr><th>請求日</th><th>請求先</th><th>商品</th><th class="r">数量</th><th class="r">売買価格</th><th class="r">粗利</th><th>支払期日</th></tr></thead><tbody>${d.s.sort((a,b)=>normDate(a["請求日売上"]).localeCompare(normDate(b["請求日売上"]))).map(r=>`<tr><td class="num">${esc(normDate(r["請求日売上"]))}</td><td>${esc(r["請求先"])}</td><td>${esc(r["商品"])}</td><td class="r num">${esc(r["数量"])} ${esc(r["単位"])}</td><td class="r num">${yen(num(r["売買価格"]))}</td><td class="r num">${yen(num(r["粗利額"]))}</td><td class="num">${esc(normDate(r["支払期日"]))}</td></tr>`).join("")||'<tr><td colspan="7">―</td></tr>'}</tbody></table></div>
@@ -351,7 +452,7 @@ $("#btnDoc").onclick=async()=>{
 /* boot */
 resetForm();route();renderAll();
 claude.use("mcp").then(m=>{mcp=m;if(!m){$("#conn").textContent="この表示ではGoogleに接続できません。claude.aiで開いてください。";return}loadLedger(false)});
-claude.use("sample").then(s=>{sample=s;if(s&&curImg)$("#btnRead").disabled=false});
+claude.use("sample").then(s=>{sample=s;if(s&&curImg)$("#btnRead").disabled=false;if(s&&bImg)$("#bRead").disabled=false});
 }
 </script>
 </body>
