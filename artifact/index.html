@@ -34,7 +34,8 @@ section[hidden]{display:none}
 .drop:hover{border-color:var(--mid)}
 .drop.over{background:var(--xpale);border-color:var(--mid)}
 .drop img{height:40px;width:auto;border:1px solid var(--gray);border-radius:4px;cursor:zoom-in}
-#pv{margin:8px 0 0}#pv img{max-width:100%;max-height:70vh;display:block;border:1px solid var(--gray);border-radius:8px}
+#pv{margin:0 0 16px;background:var(--card);border:1px solid var(--pale);border-radius:16px;padding:12px}#pv img{width:100%;height:auto;display:block;border:1px solid var(--gray);border-radius:8px;margin:0 0 10px}#pv .pvh{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;font-size:13px;color:var(--mut)}
+#bPv{margin:8px 0 16px}#bPv img{width:100%;height:auto;display:block;border:1px solid var(--gray);border-radius:8px;margin:0 0 10px}
 .intake{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
 label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 input,select,textarea{font:16px/1.4 inherit;font-family:inherit;padding:10px 12px;border:1px solid var(--gray);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px;width:100%}
@@ -112,7 +113,6 @@ fieldset{border:1px solid var(--pale);border-radius:16px;padding:14px 18px 16px;
     <button id="btnRead" disabled>Claudeで読み取る</button><button id="btnClear" type="button">クリア</button>
   </div>
   <input type="file" id="file" accept="image/*,application/pdf" hidden>
-  <div id="pv" hidden></div>
   <div>
     <form id="f" autocomplete="off" style="display:block">
       <fieldset><legend>仕入（証憑の内容）</legend><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px">
@@ -122,6 +122,7 @@ fieldset{border:1px solid var(--pale);border-radius:16px;padding:14px 18px 16px;
         <label>納品日<input type="date" name="dDel"></label>
         <label>請求日（仕入）<input type="date" name="dInv"></label>
       </div></fieldset>
+      <div id="pv" hidden></div>
       <fieldset><legend>商品明細（証憑の内容）</legend>
         <div class="scroll"><table class="items" id="itemsT"><thead><tr><th>商品</th><th>数量</th><th>単位</th><th>単価</th><th>税率</th><th class="r">金額</th><th class="r">消費税（記載があれば）</th><th></th></tr></thead><tbody id="lines"></tbody></table></div>
         <div class="tot" id="docTot"><label>税抜合計<input class="num" id="dSub" inputmode="numeric" style="width:10em"></label><label>消費税<input class="num" id="dTax" inputmode="numeric" style="width:9em"></label><label>税込合計<input class="num" id="dGross" inputmode="numeric" style="width:10em"></label></div>
@@ -311,8 +312,13 @@ $("#btnClear").onclick=()=>{curFile=null;curImg=null;setDrop();$("#btnRead").dis
 
 /* file intake */
 const drop=$("#drop");
-const setDrop=()=>{$("#dropIn").textContent="＋ 証憑をここに置く（画像・PDF、クリックで選択）";$("#pv").hidden=true;$("#pv").innerHTML=""};
-drop.onclick=e=>{if(e.target.id==="thumb"){$("#pv").hidden=!$("#pv").hidden;return}$("#file").click()};drop.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("#file").click()}};
+/* 元データの表示：画像はそのまま、PDFは3ページ目まで画像にして全幅で並べる */
+async function showOriginal(box,file,name){const el=$(box);el.innerHTML=`<div class="pvh"><span>元データ：${esc(name)}</span><button type="button" data-pvclose style="min-height:32px;padding:0 12px;font-size:13px">閉じる</button></div>`;
+  try{if(file.type==="application/pdf"){const cs=await pdfToCanvases(file,3);for(const c of cs){const u=URL.createObjectURL(await toJpeg(c));el.insertAdjacentHTML("beforeend",`<img alt="元データのページ" src="${u}">`)}}
+    else el.insertAdjacentHTML("beforeend",`<img alt="元データ" src="${URL.createObjectURL(file)}">`)}catch(e){el.insertAdjacentHTML("beforeend",'<p class="hint">表示できませんでした。</p>')}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-pvclose]");if(b)b.closest("#pv,#bPv").hidden=true});
+const setDrop=()=>{$("#dropIn").textContent="＋ 証憑をここに置く（画像・PDF、クリックで選択）";$("#pv").hidden=true;$("#pv").innerHTML="";delete $("#pv").dataset.loaded};
+drop.onclick=e=>{if(e.target.id==="thumb"){const pv=$("#pv");if(pv.hidden&&curFile&&!pv.dataset.loaded){pv.dataset.loaded="1";showOriginal("#pv",curFile,curFile.name)}pv.hidden=!pv.hidden;if(!pv.hidden)pv.scrollIntoView({behavior:"smooth",block:"start"});return}$("#file").click()};drop.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("#file").click()}};
 drop.ondragover=e=>{e.preventDefault();drop.classList.add("over")};drop.ondragleave=()=>drop.classList.remove("over");
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove("over");const f=e.dataTransfer.files[0];if(f)take(f)};
 $("#file").onchange=e=>{const f=e.target.files[0];if(f)take(f);e.target.value=""};
@@ -327,7 +333,7 @@ async function take(f){
   if(!/^image\/|application\/pdf/.test(f.type)){say("#msgReg","画像かPDFを選んでください。",true);return}
   curFile=f;say("#msgReg","");
   try{const c=f.type==="application/pdf"?await pdfToCanvas(f):await toCanvas(f);curImg=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));
-    const iu=URL.createObjectURL(curImg);$("#dropIn").innerHTML=`<span style="display:flex;align-items:center;gap:10px"><img id="thumb" alt="証憑の縮小表示（クリックで拡大）" src="${iu}"><span>${esc(f.name)}（${Math.ceil(f.size/1024)}KB）　画像クリックで拡大</span></span>`;$("#pv").innerHTML=`<img alt="証憑のプレビュー" src="${iu}">`;$("#pv").hidden=true;$("#btnRead").disabled=!sample;say("#msgReg",sample?"「Claudeで読み取る」で明細を下書きします。":"読み取り機能が使えない表示です。手入力で登録できます。")}
+    const iu=URL.createObjectURL(curImg);$("#dropIn").innerHTML=`<span style="display:flex;align-items:center;gap:10px"><img id="thumb" alt="証憑の縮小表示（クリックで拡大）" src="${iu}"><span>${esc(f.name)}（${Math.ceil(f.size/1024)}KB）　画像を押すと元データを表示</span></span>`;$("#pv").innerHTML="";delete $("#pv").dataset.loaded;$("#pv").hidden=true;$("#btnRead").disabled=!sample;say("#msgReg",sample?"「Claudeで読み取る」で明細を下書きします。":"読み取り機能が使えない表示です。手入力で登録できます。")}
   catch(e){$("#dropIn").textContent=`${f.name}（プレビューできませんでした。手入力で登録できます）`;curImg=null}
 }
 function fillReg(j){costTouched=false;fixedSell=0;const fm=n=>n===""||n===undefined||n===null?"":num(n).toLocaleString("ja-JP");$("#dSub").value=fm(j.subtotal);$("#dTax").value=fm(j.tax_total);$("#dGross").value=fm(j.total_with_tax);
@@ -408,8 +414,8 @@ $("#bLines").addEventListener("change",bTotals);
 BF.amt.addEventListener("change",()=>{BF.amt.value=num(BF.amt.value)?num(BF.amt.value).toLocaleString("ja-JP"):"";bTotals()});
 BF.cust.addEventListener("change",()=>{for(const i of document.querySelectorAll("#bLines input[data-gid]"))i.checked=false;renderBill()});
 const bDrop=$("#bDrop");
-const setBDrop=()=>{$("#bDropIn").textContent="＋ ツカエル経理で作った請求書をここに置く（PDF・画像、クリックで選択）";$("#bPv").hidden=true;$("#bPv").innerHTML=""};
-bDrop.onclick=e=>{if(e.target.id==="bThumb"){$("#bPv").hidden=!$("#bPv").hidden;return}$("#bFile").click()};bDrop.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("#bFile").click()}};
+const setBDrop=()=>{$("#bDropIn").textContent="＋ ツカエル経理で作った請求書をここに置く（PDF・画像、クリックで選択）";$("#bPv").hidden=true;$("#bPv").innerHTML="";delete $("#bPv").dataset.loaded};
+bDrop.onclick=e=>{if(e.target.id==="bThumb"){const pv=$("#bPv");if(pv.hidden&&bFile&&!pv.dataset.loaded){pv.dataset.loaded="1";showOriginal("#bPv",bFile,bFile.name)}pv.hidden=!pv.hidden;return}$("#bFile").click()};bDrop.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("#bFile").click()}};
 bDrop.ondragover=e=>{e.preventDefault();bDrop.classList.add("over")};bDrop.ondragleave=()=>bDrop.classList.remove("over");
 bDrop.ondrop=e=>{e.preventDefault();bDrop.classList.remove("over");const f=e.dataTransfer.files[0];if(f)bTake(f)};
 $("#bFile").onchange=e=>{const f=e.target.files[0];if(f)bTake(f);e.target.value=""};
@@ -417,7 +423,7 @@ async function bTake(f){
   if(!/^image\/|application\/pdf/.test(f.type)){say("#msgBill","画像かPDFを選んでください。",true);return}
   bFile=f;say("#msgBill","");
   try{const c=f.type==="application/pdf"?await pdfToCanvas(f):await toCanvas(f);bImg=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));const iu=URL.createObjectURL(bImg);
-    $("#bDropIn").innerHTML=`<span style="display:flex;align-items:center;gap:10px"><img id="bThumb" alt="請求書の縮小表示（クリックで拡大）" src="${iu}"><span>${esc(f.name)}（${Math.ceil(f.size/1024)}KB）　画像クリックで拡大</span></span>`;$("#bPv").innerHTML=`<img alt="請求書のプレビュー" src="${iu}">`;$("#bPv").hidden=true;$("#bRead").disabled=!sample;say("#msgBill",sample?"「Claudeで読み取る」で入力欄を下書きします。":"読み取り機能が使えない表示です。手入力で登録できます。")}
+    $("#bDropIn").innerHTML=`<span style="display:flex;align-items:center;gap:10px"><img id="bThumb" alt="請求書の縮小表示（クリックで拡大）" src="${iu}"><span>${esc(f.name)}（${Math.ceil(f.size/1024)}KB）　画像を押すと元データを表示</span></span>`;$("#bPv").innerHTML="";delete $("#bPv").dataset.loaded;$("#bPv").hidden=true;$("#bRead").disabled=!sample;say("#msgBill",sample?"「Claudeで読み取る」で入力欄を下書きします。":"読み取り機能が使えない表示です。手入力で登録できます。")}
   catch(e){$("#bDropIn").textContent=`${f.name}（プレビューできませんでした。手入力で登録できます）`;bImg=null}
 }
 $("#bClear").onclick=()=>{bFile=null;bImg=null;setBDrop();$("#bRead").disabled=true;BF.reset();renderBill();say("#msgBill","")};
@@ -510,9 +516,9 @@ $("#qRead").onclick=async()=>{
   qBusy=false;say("#msgQ",`${n}件を読み取りました。分類と処理を確認してください。`);renderQ()};
 const regKind=c=>({"仕入請求書":"請求書","仕入納品書":"納品書","仕入見積書":"見積書","領収書":"領収書"})[c]||"その他";
 function qOpen(i){const q=Q[i];if(!q||!q.j)return;const j=q.j;qCur={i,kind:q.cat==="売上請求書"?"bill":"reg"};
-  if(qCur.kind==="bill"){bFile=q.file;bImg=q.imgs&&q.imgs[0];const iu=bImg?URL.createObjectURL(bImg):"";$("#bDropIn").innerHTML=iu?`<span style="display:flex;align-items:center;gap:10px"><img id="bThumb" alt="請求書の縮小表示（クリックで拡大）" src="${iu}"><span>${esc(q.path)}　画像クリックで拡大</span></span>`:esc(q.path);$("#bPv").innerHTML=iu?`<img alt="請求書のプレビュー" src="${iu}">`:"";$("#bPv").hidden=true;
+  if(qCur.kind==="bill"){bFile=q.file;bImg=q.imgs&&q.imgs[0];const iu=bImg?URL.createObjectURL(bImg):"";$("#bDropIn").innerHTML=iu?`<span style="display:flex;align-items:center;gap:10px"><img id="bThumb" alt="請求書の縮小表示（クリックで拡大）" src="${iu}"><span>${esc(q.path)}　画像を押すと元データを表示</span></span>`:esc(q.path);$("#bPv").innerHTML="";delete $("#bPv").dataset.loaded;$("#bPv").hidden=true;
     location.hash="#bill";fillBill({invoice_no:j.doc_no,date:j.invoice_date||j.date,customer:j.partner,amount:j.total_with_tax,due:j.due});say("#msgBill",`まとめて処理の「${q.path}」を開きました。仕入行を選んで登録してください。`)}
-  else{resetForm();curFile=q.file;curImg=q.imgs&&q.imgs[0];const iu=curImg?URL.createObjectURL(curImg):"";$("#dropIn").innerHTML=iu?`<span style="display:flex;align-items:center;gap:10px"><img id="thumb" alt="証憑の縮小表示（クリックで拡大）" src="${iu}"><span>${esc(q.path)}　画像クリックで拡大</span></span>`:esc(q.path);$("#pv").innerHTML=iu?`<img alt="証憑のプレビュー" src="${iu}">`:"";$("#pv").hidden=true;
+  else{resetForm();curFile=q.file;curImg=q.imgs&&q.imgs[0];const iu=curImg?URL.createObjectURL(curImg):"";$("#dropIn").innerHTML=iu?`<span style="display:flex;align-items:center;gap:10px"><img id="thumb" alt="証憑の縮小表示（クリックで拡大）" src="${iu}"><span>${esc(q.path)}　画像を押すと元データを表示</span></span>`:esc(q.path);$("#pv").innerHTML="";delete $("#pv").dataset.loaded;$("#pv").hidden=true;
     location.hash="#register";fillReg({kind:regKind(q.cat),maker:j.partner,estimate_date:j.estimate_date,delivery_date:j.delivery_date,invoice_date:j.invoice_date,items:j.items,total_with_tax:j.total_with_tax,subtotal:j.subtotal,tax_total:j.tax_total,tax_by_rate:j.tax_by_rate});say("#msgReg",`まとめて処理の「${q.path}」を開きました。粗利率を入れて保存してください。`)}
 }
 function qDone(kind){if(qCur&&qCur.kind===kind&&Q[qCur.i]){Q[qCur.i].status="保存済";Q[qCur.i].err="";qCur=null;renderQ();const next=Q.findIndex(q=>q.act==="open"&&q.status==="読取済");say("#msgQ",next>=0?`保存しました。次の「登録画面で開く」は「${Q[next].path}」です。`:"保存しました。");setTimeout(()=>{location.hash="#batch"},900)}}
