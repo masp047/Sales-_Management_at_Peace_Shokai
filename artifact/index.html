@@ -34,7 +34,7 @@ section[hidden]{display:none}
 .drop:hover{border-color:var(--mid)}
 .drop.over{background:var(--xpale);border-color:var(--mid)}
 .drop img{height:40px;width:auto;border:1px solid var(--gray);border-radius:4px;cursor:zoom-in}
-#pv{margin:0 0 16px;background:var(--card);border:1px solid var(--pale);border-radius:16px;padding:12px}#pv img{width:100%;height:auto;display:block;border:1px solid var(--gray);border-radius:8px;margin:0 0 10px}#pv .pvh{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;font-size:13px;color:var(--mut)}
+#pv{margin:0 0 16px;background:var(--card);border:1px solid var(--pale);border-radius:16px;padding:12px}#pv img{width:100%;height:auto;display:block;border:1px solid var(--gray);border-radius:8px;margin:0 0 10px}#pv,#bPv{background:var(--card);border:1px solid var(--pale);border-radius:16px;padding:12px}.pvh{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;padding:6px 0;background:var(--card);font-size:13px;color:var(--mut)}.pvclose{min-height:40px;padding:0 18px;font-size:14px;font-weight:700;background:var(--blue);color:#fff;border:0;border-radius:999px;cursor:pointer}.pvfoot{display:flex;justify-content:center;margin:4px 0 0}
 #bPv{margin:8px 0 16px}#bPv img{width:100%;height:auto;display:block;border:1px solid var(--gray);border-radius:8px;margin:0 0 10px}
 .intake{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
 label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
@@ -313,10 +313,11 @@ $("#btnClear").onclick=()=>{curFile=null;curImg=null;setDrop();$("#btnRead").dis
 /* file intake */
 const drop=$("#drop");
 /* 元データの表示：画像はそのまま、PDFは3ページ目まで画像にして全幅で並べる */
-async function showOriginal(box,file,name){const el=$(box);el.innerHTML=`<div class="pvh"><span>元データ：${esc(name)}</span><button type="button" data-pvclose style="min-height:32px;padding:0 12px;font-size:13px">閉じる</button></div>`;
+async function showOriginal(box,file,name){const el=$(box);el.innerHTML=`<div class="pvh"><span>元データ：${esc(name)}</span><button type="button" class="pvclose" data-pvclose>× 画像を閉じる</button></div>`;
   try{if(file.type==="application/pdf"){const cs=await pdfToCanvases(file,3);for(const c of cs){const u=URL.createObjectURL(await toJpeg(c));el.insertAdjacentHTML("beforeend",`<img alt="元データのページ" src="${u}">`)}}
-    else el.insertAdjacentHTML("beforeend",`<img alt="元データ" src="${URL.createObjectURL(file)}">`)}catch(e){el.insertAdjacentHTML("beforeend",'<p class="hint">表示できませんでした。</p>')}}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-pvclose]");if(b)b.closest("#pv,#bPv").hidden=true});
+    else el.insertAdjacentHTML("beforeend",`<img alt="元データ" src="${URL.createObjectURL(file)}">`)}catch(e){el.insertAdjacentHTML("beforeend",'<p class="hint">表示できませんでした。</p>')}
+  el.insertAdjacentHTML("beforeend",'<div class="pvfoot"><button type="button" class="pvclose" data-pvclose>× 画像を閉じる</button></div>')}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-pvclose]");if(!b)return;const pv=b.closest("#pv,#bPv");pv.hidden=true;const d=pv.id==="pv"?$("#drop"):$("#bDrop");if(d)d.scrollIntoView({behavior:"smooth",block:"center"})});
 const setDrop=()=>{$("#dropIn").textContent="＋ 証憑をここに置く（画像・PDF、クリックで選択）";$("#pv").hidden=true;$("#pv").innerHTML="";delete $("#pv").dataset.loaded};
 drop.onclick=e=>{if(e.target.id==="thumb"){const pv=$("#pv");if(pv.hidden&&curFile&&!pv.dataset.loaded){pv.dataset.loaded="1";showOriginal("#pv",curFile,curFile.name)}pv.hidden=!pv.hidden;if(!pv.hidden)pv.scrollIntoView({behavior:"smooth",block:"start"});return}$("#file").click()};drop.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("#file").click()}};
 drop.ondragover=e=>{e.preventDefault();drop.classList.add("over")};drop.ondragleave=()=>drop.classList.remove("over");
