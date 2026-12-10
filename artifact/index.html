@@ -61,6 +61,8 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);white-space:nowrap}
 .tag.s{border-color:var(--brown);color:var(--brown)}.tag.u{background:var(--acc);border-color:var(--acc);color:#fff}
 td a{color:var(--brown)}
+tr.sub td{background:var(--sea);font-weight:700;border-bottom:2px solid var(--ink)}
+#tbl{min-width:1320px}#tbl td.num,#tbl button{white-space:nowrap}tr.sub td{color:var(--ink)}@media(max-width:600px){#tbl{min-width:0}}
 .bars{display:grid;gap:6px}
 .bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 8em;gap:8px;align-items:center;font-size:14px}
 .bar i{display:block;height:18px;background:var(--brown);border-radius:2px}.bar.cur i{background:var(--acc)}
@@ -134,7 +136,7 @@ fieldset{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin
   </div>
   <p class="hint">月の絞り込みは「請求日（売上）」で行います。</p>
   <div class="msg" id="msgLed" role="status"></div>
-  <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>請求日（仕入）</th><th>メーカー</th><th>商品</th><th class="r">数量</th><th class="r">仕入金額</th><th class="r">粗利率</th><th class="r">売買価格</th><th>請求先</th><th>請求日（売上）</th><th>支払期日</th><th>証憑</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>請求日（仕入）</th><th>メーカー</th><th>商品</th><th class="r">数量</th><th class="r">金額</th><th class="r">税金</th><th class="r">税込</th><th class="r">粗利率</th><th class="r">売買価格</th><th class="r">粗利額</th><th>請求先</th><th>請求日（売上）</th><th>支払期日</th><th>証憑</th><th></th></tr></thead><tbody></tbody></table></div>
   <p class="hint" id="ledCount"></p>
 </section>
 
@@ -195,10 +197,15 @@ function renderKpi(){
 function renderLists(){const u=k=>[...new Set(live().map(r=>r[k]).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join("");$("#makers").innerHTML=u("メーカー");$("#custs").innerHTML=u("請求先")}
 function renderLedger(){
   const m=$("#fMonth").value,st=$("#fState").value,q=$("#fQ").value.trim().toLowerCase();
-  const list=live().filter(r=>(!m||ym(r["請求日売上"])===m)&&(!st||(st==="billed")===!!normDate(r["請求日売上"]))&&(!q||[r["メーカー"],r["商品"],r["請求先"]].join(" ").toLowerCase().includes(q))).sort((a,b)=>(normDate(b["請求日仕入"])||normDate(b["登録日"])).localeCompare(normDate(a["請求日仕入"])||normDate(a["登録日"])));
-  $("#tbl tbody").innerHTML=list.length?list.map(r=>{const url=String(r["証憑URL"]);
-    return `<tr><td class="num">${esc(normDate(r["請求日仕入"]))}</td><td>${esc(r["メーカー"])}</td><td>${esc(r["商品"])}</td><td class="r num">${esc(r["数量"])} ${esc(r["単位"])}</td><td class="r num">${yen(num(r["金額"]))}</td><td class="r num">${r["粗利率"]!==""?esc(num(r["粗利率"]))+"%":""}</td><td class="r num">${num(r["売買価格"])?yen(num(r["売買価格"])):""}</td><td>${esc(r["請求先"])||'<span class="tag u">未定</span>'}</td><td class="num">${esc(normDate(r["請求日売上"]))||'<span class="tag">未請求</span>'}</td><td class="num">${esc(normDate(r["支払期日"]))}</td><td>${url.startsWith("https://")?`<a href="${esc(url)}" target="_blank" rel="noopener">開く</a>`:""}</td><td><button data-edit="${r._row}">修正</button></td></tr>`}).join(""):`<tr><td colspan="12">${rows.length?"条件に合う行はありません。":"まだ記帳がありません。「証憑を登録」から始めてください。"}</td></tr>`;
-  $("#ledCount").textContent=`${list.length}行　仕入 ${yen(sum(list,"金額"))}　売買価格 ${yen(sum(list,"売買価格"))}　粗利 ${yen(sum(list,"粗利額"))}`;
+  const list=live().filter(r=>(!m||ym(r["請求日売上"])===m)&&(!st||(st==="billed")===!!normDate(r["請求日売上"]))&&(!q||[r["メーカー"],r["商品"],r["請求先"]].join(" ").toLowerCase().includes(q)));
+  /* 証憑（取引ID）ごとにまとめ、日付の新しい順 */
+  const G=new Map();list.forEach(r=>{const k=r["取引ID"]||"row"+r._row;if(!G.has(k))G.set(k,[]);G.get(k).push(r)});
+  const dt=r=>normDate(r["請求日仕入"])||normDate(r["納品日"])||normDate(r["登録日"]);
+  const groups=[...G.values()].sort((a,b)=>dt(b[0]).localeCompare(dt(a[0])));
+  const line=r=>{const url=String(r["証憑URL"]);return `<tr><td class="num">${esc(dt(r))}</td><td>${esc(r["メーカー"])}</td><td>${esc(r["商品"])}</td><td class="r num">${esc(r["数量"])} ${esc(r["単位"])}</td><td class="r num">${yen(num(r["金額"]))}</td><td class="r num">${yen(num(r["税金"]))}</td><td class="r num">${yen(num(r["税込"]))}</td><td class="r num">${r["粗利率"]!==""?esc(num(r["粗利率"]))+"%":""}</td><td class="r num">${num(r["売買価格"])?yen(num(r["売買価格"])):""}</td><td class="r num">${num(r["粗利額"])?yen(num(r["粗利額"])):""}</td><td>${esc(r["請求先"])||'<span class="tag u">未定</span>'}</td><td class="num">${esc(normDate(r["請求日売上"]))||'<span class="tag">未請求</span>'}</td><td class="num">${esc(normDate(r["支払期日"]))}</td><td>${url.startsWith("https://")?`<a href="${esc(url)}" target="_blank" rel="noopener">開く</a>`:""}</td><td><button data-edit="${r._row}">修正</button></td></tr>`};
+  const subtotal=g=>{const a=sum(g,"金額"),sl=sum(g,"売買価格"),gp=sum(g,"粗利額");return `<tr class="sub"><td colspan="4">証憑計（${g.length}行）${esc(g[0]["種類"])}</td><td class="r num">${yen(a)}</td><td class="r num">${yen(sum(g,"税金"))}</td><td class="r num">${yen(sum(g,"税込"))}</td><td class="r num">${sl?pct(gp,sl):""}</td><td class="r num">${sl?yen(sl):""}</td><td class="r num">${sl?yen(gp):""}</td><td colspan="5"></td></tr>`};
+  $("#tbl tbody").innerHTML=groups.length?groups.map(g=>g.map(line).join("")+subtotal(g)).join(""):`<tr><td colspan="15">${rows.length?"条件に合う行はありません。":"まだ記帳がありません。「証憑を登録」から始めてください。"}</td></tr>`;
+  $("#ledCount").textContent=`証憑 ${groups.length}件・${list.length}行　仕入 ${yen(sum(list,"金額"))}　仕入税込 ${yen(sum(list,"税込"))}　売買価格 ${yen(sum(list,"売買価格"))}　粗利 ${yen(sum(list,"粗利額"))}`;
 }
 ["#fMonth","#fState"].forEach(s=>$(s).addEventListener("change",renderLedger));$("#fQ").addEventListener("input",renderLedger);
 $("#btnReload").onclick=()=>loadLedger(true);
