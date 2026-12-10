@@ -51,12 +51,16 @@ button:disabled{opacity:.5;cursor:not-allowed}body.busy,body.busy *{cursor:progr
 .flink{color:inherit;text-decoration:underline;text-decoration-color:var(--teal);text-underline-offset:3px}.flink:hover{color:var(--blue)}
 .adm-h{display:inline-block;margin:0 0 12px;padding:3px 12px;border-radius:999px;background:var(--blue);color:#fff;font-size:13px;font-weight:700}
 #mTbl input{min-height:38px;padding:6px 10px}#mTbl td:first-child{width:4em}#mTbl td:last-child{white-space:nowrap;width:1%}#mTbl button{min-height:34px;padding:0 10px;font-size:13px}
-.xsteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px;padding:0;list-style:none}.xsteps li{display:flex;gap:10px;align-items:center;padding:12px 14px;border:1px solid var(--gray);border-radius:12px;background:var(--card);font-size:14px;color:var(--mut)}.xsteps b{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--xpale);color:var(--ink);font-size:14px}.xsteps li.on{border-color:var(--blue);color:var(--ink);font-weight:700}.xsteps li.on b{background:var(--blue);color:#fff}.xsteps li.done b{background:var(--teal);color:#fff}
+.xsteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 20px;padding:0;list-style:none}
+.xsteps li{position:relative;display:flex;flex-direction:column-reverse;align-items:center;gap:8px;padding:0 4px;text-align:center;font-size:13px;line-height:1.35;color:#9AA3AD;font-weight:700}
+.xsteps b{position:relative;z-index:1;flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:#A3A9AF;font-size:0;color:transparent}
+.xsteps li:not(:first-child)::before{content:"";position:absolute;bottom:9.5px;right:50%;width:100%;height:3px;background:#A3A9AF}
+.xsteps li.on,.xsteps li.done{color:var(--blue)}.xsteps li.on b,.xsteps li.done b{background:var(--blue)}.xsteps li.on::before,.xsteps li.done::before{background:var(--blue)!important}
+.xsteps li.on b{box-shadow:none;outline:4px solid var(--pale)}
 #xTbl{min-width:1700px}#xTbl td,#xTbl th{white-space:nowrap}
 .xbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding:14px 16px;border:1px solid var(--pale);border-radius:12px;background:var(--xpale)}
-.xsteps.x4{grid-template-columns:repeat(4,minmax(0,1fr))}.xsteps.x5{grid-template-columns:repeat(5,minmax(0,1fr))}.xsteps li{line-height:1.4}
-@media(max-width:900px){.xsteps.x4,.xsteps.x5{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){.xsteps,.xsteps.x4,.xsteps.x5{grid-template-columns:1fr}}
+.xsteps.x4{grid-template-columns:repeat(4,minmax(0,1fr))}.xsteps.x5{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:700px){.xsteps li{font-size:11px}}
 .msg{font-size:14px;padding:10px 14px;border-radius:12px;background:var(--xpale);margin:10px 0}
 .msg.err{background:var(--card);border:2px solid var(--ink);font-weight:700}
 .msg:empty{display:none}
