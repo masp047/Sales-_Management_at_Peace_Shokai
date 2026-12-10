@@ -93,7 +93,7 @@ fieldset{border:1px solid var(--pale);border-radius:16px;padding:14px 18px 16px;
     <div class="k"><span>未請求（販売先へまだ請求していないもの）</span><b id="kUnb">―</b> <em id="kUnbN"></em></div>
     <div class="k"><span>支払期日を過ぎた請求</span><b id="kOver">―</b></div>
   </div>
-  <nav><a href="#batch">まとめて処理</a><a href="#register">仕入証憑を登録</a><a href="#bill">売上請求書を登録</a><a href="#ledger">取引台帳</a><a href="#report">年度の売上</a><a href="#xfer">管理表へ転記</a></nav>
+  <nav><a href="#batch">まとめて処理</a><a href="#register">仕入証憑を登録</a><a href="#bill">売上請求書を登録</a><a href="#ledger">取引台帳</a><a href="#report">年度の売上</a><a href="#xfer">月次の売上報告書へ転記</a></nav>
 </div></header>
 
 <main class="band"><div class="wrap">
@@ -219,12 +219,12 @@ fieldset{border:1px solid var(--pale);border-radius:16px;padding:14px 18px 16px;
 </section>
 </div>
 <section id="v-xfer" hidden>
-  <div class="about">月次の売上を、マスダさんの管理表（Excel）に入れるための画面です。<br>「スプシの内容を表示」で台帳スプレッドシートと同じ内容を画面に出し、マスダさんが確かめます。<br>確かめた後に「管理表に追加」を押すと、Excelの管理表に書き足します（追加の仕組みは準備中）。</div>
-  <ol class="xsteps" id="xSteps"><li class="on"><b>1</b>月を選んで表示</li><li><b>2</b>画面で内容を確かめる</li><li><b>3</b>管理表に追加</li></ol>
+  <div class="about">月次の売上を、月次の売上報告書（Excel）に入れるための画面です。<br>「スプシの内容を表示」で台帳スプレッドシートと同じ内容を画面に出し、マスダさんが確かめます。<br>確かめた後に「売上報告書に追加」を押すと、Excelの売上報告書に書き足します（追加の仕組みは準備中）。</div>
+  <ol class="xsteps" id="xSteps"><li class="on"><b>1</b>月を選んで表示</li><li><b>2</b>画面で内容を確かめる</li><li><b>3</b>売上報告書に追加</li></ol>
   <div class="row"><select id="xMonth" style="width:auto" aria-label="転記する月"></select><button class="pri" id="xShow" type="button">スプシの内容を表示</button></div>
   <div class="msg" id="msgX" role="status"></div>
   <div id="xBody"><p class="hint" style="margin-top:16px">月を選んで「スプシの内容を表示」を押してください。</p></div>
-  <div class="xbar"><label class="row" style="gap:8px;font-size:14px"><input type="checkbox" id="xOk" style="width:20px;min-height:20px" disabled>内容を確かめました</label><span class="row"><span class="hint" id="xNote">追加の仕組みは、後ほどのご説明を受けて作ります。</span><button class="pri" id="xAdd" type="button" disabled>管理表に追加</button></span></div>
+  <div class="xbar"><label class="row" style="gap:8px;font-size:14px"><input type="checkbox" id="xOk" style="width:20px;min-height:20px" disabled>内容を確かめました</label><span class="row"><span class="hint" id="xNote">追加の仕組みは、後ほどのご説明を受けて作ります。</span><button class="pri" id="xAdd" type="button" disabled>売上報告書に追加</button></span></div>
 </section>
 <div id="drw" hidden><div class="dbk" data-dclose></div><aside class="dpn" role="dialog" aria-modal="true" aria-labelledby="dT"><div class="dh"><b id="dT">原本</b><span class="row" style="gap:8px"><a id="dL" href="#" target="_blank" rel="noopener" class="hint">Driveで開く</a><button type="button" class="pvclose" data-dclose>× 閉じる</button></span></div><div id="dB" class="db"></div></aside></div>
 <footer class="foot">© shintatsu 2026 ｜ ピース商会売上管理</footer></main>
@@ -733,10 +733,10 @@ $("#xShow").onclick=()=>{const m=$("#xMonth").value,d=monthData(m),list=d.s.slic
   const need='<span class="tag u">要入力</span>';
   const rowsH=list.map((e,i)=>{const no=invNo(e);return `<tr><td class="r num">${i+1}</td><td class="num">${esc(e.bill)}</td><td>${esc(e.cust)}</td><td>卸売</td><td>${need}</td><td>${esc(e.r["商品"])}${e.g.length>1?` ほか${e.g.length-1}件`:""}</td><td>${esc(shortCo(e.maker))}</td><td></td><td class="r num">1</td><td>式</td><td class="r num">${yen(e.sell)}</td><td class="r num">${yen(e.sell)}</td><td class="r num">${yen(e.cost)}</td><td class="r num">${yen(0)}</td><td class="r num">${yen(e.gp)}</td><td class="r num">${pct(e.gp,e.sell)}</td><td>増田</td><td>${no?"発行済":"未発行"}</td><td>${esc(no)}</td></tr>`}).join("");
   const sumH=`<div class="scroll"><table><thead><tr><th>販売区分</th><th class="r">件数</th><th class="r">売上金額</th><th class="r">仕入原価</th><th class="r">諸経費</th><th class="r">粗利益</th><th class="r">利益率</th></tr></thead><tbody>${["卸売","取次","受託","買取","売却"].map(k=>{const on=k==="卸売"&&list.length;return `<tr><td>${k}</td><td class="r num">${on?list.length:0}</td><td class="r num">${yen(on?d.sell:0)}</td><td class="r num">${yen(on?d.cost:0)}</td><td class="r num">${yen(0)}</td><td class="r num">${yen(on?d.gp:0)}</td><td class="r num">${on?pct(d.gp,d.sell):""}</td></tr>`}).join("")}<tr class="sub"><td>合計</td><td class="r num">${list.length}</td><td class="r num">${yen(d.sell)}</td><td class="r num">${yen(d.cost)}</td><td class="r num">${yen(0)}</td><td class="r num">${yen(d.gp)}</td><td class="r num">${d.sell?pct(d.gp,d.sell):""}</td></tr></tbody></table></div>`;
-  $("#xBody").innerHTML=`<h2>${m.slice(0,4)}年${+m.slice(5)}月　管理表のシート「${m}_ピース商会売上報告書」に入る内容</h2>
+  $("#xBody").innerHTML=`<h2>${m.slice(0,4)}年${+m.slice(5)}月　売上報告書のシート「${m}_ピース商会売上報告書」に入る内容</h2>
   <h3>1．売上概要</h3>${sumH}
   <h3>2．売上詳細（1取引1行）</h3><div class="scroll"><table id="xTbl"><thead><tr>${XCOLS.map(c=>`<th${/数量|単価|金額|原価|経費|粗利|利益率|No/.test(c)?' class="r"':""}>${c}</th>`).join("")}</tr></thead><tbody>${rowsH||`<tr><td colspan="${XCOLS.length}">この月の売上はありません。</td></tr>`}${list.length?`<tr class="sub"><td colspan="11">合計</td><td class="r num">${yen(d.sell)}</td><td class="r num">${yen(d.cost)}</td><td class="r num">${yen(0)}</td><td class="r num">${yen(d.gp)}</td><td class="r num">${pct(d.gp,d.sell)}</td><td colspan="3">未発行：${list.filter(e=>!invNo(e)).length}件</td></tr>`:""}</tbody></table></div>
-  <p class="hint">管理表の決まり：売上日は納品日、請求書ごとに1取引、備考に請求書No.、取次は売上にしない、税込み価格。画面の金額は今は台帳の税抜の値です（税込みへの直し方は仕組みのご説明の後に決めます）。</p>`;
+  <p class="hint">売上報告書の決まり：売上日は納品日、請求書ごとに1取引、備考に請求書No.、取次は売上にしない、税込み価格。画面の金額は今は台帳の税抜の値です（税込みへの直し方は仕組みのご説明の後に決めます）。</p>`;
   $("#xOk").checked=false;$("#xOk").disabled=!list.length;xfStep(list.length?2:1)};
 $("#xOk").onchange=()=>xfStep($("#xOk").checked?3:2);
 $("#xMonth").addEventListener("change",()=>{$("#xBody").innerHTML='<p class="hint" style="margin-top:16px">「スプシの内容を表示」を押してください。</p>';$("#xOk").checked=false;$("#xOk").disabled=true;xfStep(1)});
