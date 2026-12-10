@@ -127,14 +127,15 @@ button,input,select,textarea,optgroup{font-family:inherit}
 <main class="band"><div class="wrap">
 <section id="v-batch" hidden>
   <div class="about">フォルダにたまった証憑をまとめて読み込み、Claudeが請求書・納品書・領収書・レシートなどに分けます。<br>仕入側の証憑は「未処理で保存」で台帳に記帳し、原本をDriveの「証憑_未処理」に保存します。<br>売価はここでは決めません。あとで「仕入証憑を登録」で1件ずつ開いて決めます。</div>
-  <div class="intake">
-    <div class="drop" id="qDrop" tabindex="0" role="button" aria-label="フォルダを選ぶ"><span>＋ 証憑の入ったフォルダを選ぶ（ここにファイルをまとめて置くこともできます）</span></div>
+  <div class="pick in1">
+    <span class="pkl">読み込む証憑をここに置く</span>
+    <div class="drop" id="qDrop" tabindex="0" role="button" aria-label="フォルダを選ぶ"><span>＋ フォルダ・ファイルをここに置く（クリックでフォルダを選択）</span></div>
     <button type="button" id="qPickFiles">ファイルを選ぶ</button>
     <button class="pri" type="button" id="qRead" disabled>Claudeで全部読み取る</button>
   </div>
   <input type="file" id="qDir" webkitdirectory directory multiple hidden>
   <input type="file" id="qFiles" accept="image/*,application/pdf" multiple hidden>
-  <p class="hint">Claudeが1枚ずつ読んで、仕入請求書・仕入納品書・仕入見積書・領収書・レシート・売上請求書・その他に分けます。処理は表で選べます。PDFは3ページ目まで読みます。</p>
+  <p class="hint">Claudeが1枚ずつ読んで、仕入請求書・仕入納品書・仕入見積書・領収書・レシート・売上請求書・その他に分けます。処理は分類に応じて決まります。PDFは3ページ目まで読みます。</p>
   <div class="alert" id="dupQ" role="alert" hidden></div>
   <div class="msg" id="msgQ" role="status"></div>
   <div class="scroll"><table class="stack" id="qTbl" style="min-width:1100px"><thead><tr><th>ファイル</th><th>分類</th><th>日付</th><th>相手先</th><th class="r">税込合計</th><th class="r">明細</th><th>処理</th><th>状態</th><th></th></tr></thead><tbody></tbody></table></div>
@@ -197,13 +198,15 @@ button,input,select,textarea,optgroup{font-family:inherit}
 
 <section id="v-bill" hidden>
   <div class="about">ツカエル経理で作ったピース商会の請求書を読み取り、請求日・請求先・請求額・支払予定日・番号を記録します。<br>この請求書に含めた仕入証憑を選ぶと、その全行に請求先・請求日（売上）・支払期日を書き込みます。<br>仕入と売上がここで結び付き、月次の売上に数えられるようになります。</div>
-  <div class="intake">
-    <div class="drop" id="bDrop" tabindex="0" role="button" aria-label="請求書ファイルを選ぶ"><span id="bDropIn">＋ ツカエル経理で作った請求書をここに置く（PDF・画像、クリックで選択）</span></div>
+  <div class="pick in1">
+    <span class="pkl">読み込む請求書をここに置く</span>
+    <div class="drop" id="bDrop" tabindex="0" role="button" aria-label="請求書ファイルを選ぶ"><span id="bDropIn">＋ 画像・PDFをここに置く（クリックで選択）</span></div>
     <button id="bRead" disabled>Claudeで読み取る</button><button id="bClear" type="button">クリア</button>
   </div>
   <input type="file" id="bFile" accept="image/*,application/pdf" hidden>
   <div class="alert" id="dupBill" role="alert" hidden></div>
   <div id="bPv" hidden></div>
+  <hr class="sep">
   <form id="bf" autocomplete="off">
     <fieldset><legend>請求書の内容</legend><div class="g5" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 14px">
       <label>請求書番号<input name="no"></label>
@@ -547,7 +550,7 @@ $("#bLines").addEventListener("change",bTotals);
 BF.amt.addEventListener("change",()=>{BF.amt.value=num(BF.amt.value)?num(BF.amt.value).toLocaleString("ja-JP"):"";bTotals()});
 BF.cust.addEventListener("change",()=>{for(const i of document.querySelectorAll("#bLines input[data-gid]"))i.checked=false;renderBill()});
 const bDrop=$("#bDrop");
-const setBDrop=()=>{$("#dupBill").hidden=true;$("#bDropIn").textContent="＋ ツカエル経理で作った請求書をここに置く（PDF・画像、クリックで選択）";$("#bPv").hidden=true;$("#bPv").innerHTML="";delete $("#bPv").dataset.loaded};
+const setBDrop=()=>{$("#dupBill").hidden=true;$("#bDropIn").textContent="＋ 画像・PDFをここに置く（クリックで選択）";$("#bPv").hidden=true;$("#bPv").innerHTML="";delete $("#bPv").dataset.loaded};
 bDrop.onclick=e=>{if(e.target.id==="bThumb"){const pv=$("#bPv");if(pv.hidden&&bFile&&!pv.dataset.loaded){pv.dataset.loaded="1";showOriginal("#bPv",bFile,bFile.name)}pv.hidden=!pv.hidden;return}$("#bFile").click()};bDrop.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("#bFile").click()}};
 bDrop.ondragover=e=>{e.preventDefault();bDrop.classList.add("over")};bDrop.ondragleave=()=>bDrop.classList.remove("over");
 bDrop.ondrop=e=>{e.preventDefault();bDrop.classList.remove("over");const f=e.dataTransfer.files[0];if(f)bTake(f)};
