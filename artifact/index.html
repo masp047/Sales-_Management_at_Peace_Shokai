@@ -47,6 +47,9 @@ button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
 button.pri:hover{background:#124a8d}
 button:disabled{opacity:.5;cursor:not-allowed}body.busy,body.busy *{cursor:progress!important}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.xsteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px;padding:0;list-style:none}.xsteps li{display:flex;gap:10px;align-items:center;padding:12px 14px;border:1px solid var(--gray);border-radius:12px;background:var(--card);font-size:14px;color:var(--mut)}.xsteps b{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--xpale);color:var(--ink);font-size:14px}.xsteps li.on{border-color:var(--blue);color:var(--ink);font-weight:700}.xsteps li.on b{background:var(--blue);color:#fff}.xsteps li.done b{background:var(--teal);color:#fff}
+.xbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding:14px 16px;border:1px solid var(--pale);border-radius:12px;background:var(--xpale)}
+@media(max-width:700px){.xsteps{grid-template-columns:1fr}}
 .msg{font-size:14px;padding:10px 14px;border-radius:12px;background:var(--xpale);margin:10px 0}
 .msg.err{background:var(--card);border:2px solid var(--ink);font-weight:700}
 .msg:empty{display:none}
@@ -89,7 +92,7 @@ fieldset{border:1px solid var(--pale);border-radius:16px;padding:14px 18px 16px;
     <div class="k"><span>未請求（仕入先の請求書で、販売先へまだ請求していない）</span><b id="kUnb">―</b> <em id="kUnbN"></em></div>
     <div class="k"><span>支払期日を過ぎた請求</span><b id="kOver">―</b></div>
   </div>
-  <nav><a href="#batch">まとめて処理</a><a href="#register">仕入証憑を登録</a><a href="#bill">売上請求書を登録</a><a href="#ledger">取引台帳</a><a href="#report">年度の売上</a></nav>
+  <nav><a href="#batch">まとめて処理</a><a href="#register">仕入証憑を登録</a><a href="#bill">売上請求書を登録</a><a href="#ledger">取引台帳</a><a href="#report">年度の売上</a><a href="#xfer">管理表へ転記</a></nav>
 </div></header>
 
 <main class="band"><div class="wrap">
@@ -214,6 +217,14 @@ fieldset{border:1px solid var(--pale);border-radius:16px;padding:14px 18px 16px;
   <div class="rep" id="rep" style="margin-top:24px"></div>
 </section>
 </div>
+<section id="v-xfer" hidden>
+  <div class="about">月次の売上を、マスダさんの管理表（Excel）に入れるための画面です。<br>「スプシの内容を表示」で台帳スプレッドシートと同じ内容を画面に出し、マスダさんが確かめます。<br>確かめた後に「管理表に追加」を押すと、Excelの管理表に書き足します（追加の仕組みは準備中）。</div>
+  <ol class="xsteps" id="xSteps"><li class="on"><b>1</b>月を選んで表示</li><li><b>2</b>画面で内容を確かめる</li><li><b>3</b>管理表に追加</li></ol>
+  <div class="row"><select id="xMonth" style="width:auto" aria-label="転記する月"></select><button class="pri" id="xShow" type="button">スプシの内容を表示</button></div>
+  <div class="msg" id="msgX" role="status"></div>
+  <div id="xBody"><p class="hint" style="margin-top:16px">月を選んで「スプシの内容を表示」を押してください。</p></div>
+  <div class="xbar"><label class="row" style="gap:8px;font-size:14px"><input type="checkbox" id="xOk" style="width:20px;min-height:20px" disabled>内容を確かめました</label><span class="row"><span class="hint" id="xNote">追加の仕組みは、後ほどのご説明を受けて作ります。</span><button class="pri" id="xAdd" type="button" disabled>管理表に追加</button></span></div>
+</section>
 <div id="drw" hidden><div class="dbk" data-dclose></div><aside class="dpn" role="dialog" aria-modal="true" aria-labelledby="dT"><div class="dh"><b id="dT">原本</b><span class="row" style="gap:8px"><a id="dL" href="#" target="_blank" rel="noopener" class="hint">Driveで開く</a><button type="button" class="pvclose" data-dclose>× 閉じる</button></span></div><div id="dB" class="db"></div></aside></div>
 <footer class="foot">© shintatsu 2026 ｜ ピース商会売上管理</footer></main>
 
@@ -258,8 +269,8 @@ let bills=[],bFile=null,bImg=null;
 let mcp=null,sample=null,rows=[],editRow=0,curFile=null,curImg=null;
 
 /* routing */
-const VIEWS=["register","batch","bill","ledger","report"];
-const route=()=>{const h=(location.hash||"#register").slice(1),v=VIEWS.includes(h)?h:"register";VIEWS.forEach(s=>$("#v-"+s).hidden=s!==v);document.querySelectorAll("nav a").forEach(a=>{if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});if(v==="report")renderReport()};
+const VIEWS=["register","batch","bill","ledger","report","xfer"];
+const route=()=>{const h=(location.hash||"#register").slice(1),v=VIEWS.includes(h)?h:"register";VIEWS.forEach(s=>$("#v-"+s).hidden=s!==v);document.querySelectorAll("nav a").forEach(a=>{if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});if(v==="report")renderReport();if(v==="xfer")xfInit()};
 addEventListener("hashchange",route);
 
 /* ledger */
@@ -697,6 +708,15 @@ function renderReport(){
   <p class="hint">集計基準：「請求日（売上）」がその年度（4月1日〜翌年3月31日）にあり、売買価格が入っている証憑（取消分を除く）。売上・粗利は税抜。仕入は売価を決めたときの仕入額（売買価格−粗利）。</p>`;
 }
 $("#rFy").addEventListener("change",renderReport);
+
+/* 管理表へ転記（画面のみ。追加の仕組みは後で） */
+function xfInit(){const el=$("#xMonth"),v=el.value,cur=today().slice(0,7);el.innerHTML=fyList().map(Y=>`<optgroup label="${Y}年度">${fyMonths(Y).map(k=>`<option value="${k}">${k.slice(0,4)}年${+k.slice(5)}月</option>`).join("")}</optgroup>`).join("");el.value=v||cur}
+function xfStep(n){[...$("#xSteps").children].forEach((li,i)=>{li.classList.toggle("on",i===n-1);li.classList.toggle("done",i<n-1)})}
+$("#xShow").onclick=()=>{const m=$("#xMonth").value,d=monthData(m),list=d.s.slice().sort((a,b)=>a.bill.localeCompare(b.bill));
+  $("#xBody").innerHTML=`<h2>${m.slice(0,4)}年${+m.slice(5)}月の売上（台帳スプレッドシートの内容）</h2><div class="scroll"><table><thead><tr><th>請求日（売上）</th><th>請求先</th><th>仕入れ先</th><th>商品</th><th class="r">仕入（税抜）</th><th class="r">売買価格</th><th class="r">粗利額</th><th class="r">粗利率</th><th>支払期日</th></tr></thead><tbody>${list.map(e=>`<tr><td class="num">${esc(e.bill)}</td><td>${esc(e.cust)}</td><td>${esc(e.maker)}</td><td>${esc(e.r["商品"])}${e.g.length>1?` ほか${e.g.length-1}件`:""}</td><td class="r num">${yen(e.cost)}</td><td class="r num">${yen(e.sell)}</td><td class="r num">${yen(e.gp)}</td><td class="r num">${pct(e.gp,e.sell)}</td><td class="num">${esc(e.due)}</td></tr>`).join("")||'<tr><td colspan="9">この月の売上はありません。</td></tr>'}${list.length?`<tr class="sub"><td colspan="4">月の合計（${list.length}件）</td><td class="r num">${yen(d.cost)}</td><td class="r num">${yen(d.sell)}</td><td class="r num">${yen(d.gp)}</td><td class="r num">${pct(d.gp,d.sell)}</td><td></td></tr>`:""}</tbody></table></div>`;
+  $("#xOk").checked=false;$("#xOk").disabled=!list.length;xfStep(list.length?2:1)};
+$("#xOk").onchange=()=>xfStep($("#xOk").checked?3:2);
+$("#xMonth").addEventListener("change",()=>{$("#xBody").innerHTML='<p class="hint" style="margin-top:16px">「スプシの内容を表示」を押してください。</p>';$("#xOk").checked=false;$("#xOk").disabled=true;xfStep(1)});
 
 /* boot */
 resetForm();route();renderAll();renderQ();
