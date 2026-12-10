@@ -47,6 +47,9 @@ button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
 button.pri:hover{background:#124a8d}
 button:disabled{opacity:.5;cursor:not-allowed}body.busy,body.busy *{cursor:progress!important}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.flink{color:inherit;text-decoration:underline;text-decoration-color:var(--teal);text-underline-offset:3px}.flink:hover{color:var(--blue)}
+.adm-h{display:inline-block;margin:0 0 12px;padding:3px 12px;border-radius:999px;background:var(--blue);color:#fff;font-size:13px;font-weight:700}
+#mTbl input{min-height:38px;padding:6px 10px}#mTbl td:first-child{width:4em}#mTbl td:last-child{white-space:nowrap;width:1%}#mTbl button{min-height:34px;padding:0 10px;font-size:13px}
 .xsteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px;padding:0;list-style:none}.xsteps li{display:flex;gap:10px;align-items:center;padding:12px 14px;border:1px solid var(--gray);border-radius:12px;background:var(--card);font-size:14px;color:var(--mut)}.xsteps b{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--xpale);color:var(--ink);font-size:14px}.xsteps li.on{border-color:var(--blue);color:var(--ink);font-weight:700}.xsteps li.on b{background:var(--blue);color:#fff}.xsteps li.done b{background:var(--teal);color:#fff}
 #xTbl{min-width:1700px}#xTbl td,#xTbl th{white-space:nowrap}
 .xbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding:14px 16px;border:1px solid var(--pale);border-radius:12px;background:var(--xpale)}
@@ -226,12 +229,23 @@ fieldset{border:1px solid var(--pale);border-radius:16px;padding:14px 18px 16px;
   <div id="xBody"><p class="hint" style="margin-top:16px">月を選んで「スプシの内容を表示」を押してください。</p></div>
   <div class="xbar"><label class="row" style="gap:8px;font-size:14px"><input type="checkbox" id="xOk" style="width:20px;min-height:20px" disabled>内容を確かめました</label><span class="row"><span class="hint" id="xNote">追加の仕組みは、後ほどのご説明を受けて作ります。</span><button class="pri" id="xAdd" type="button" disabled>売上報告書に追加</button></span></div>
 </section>
+<section id="v-admin" hidden>
+  <span class="adm-h">管理者機能</span>
+  <div class="about">マスタ（画面で選ぶ名前の一覧）をメンテナンスする画面です。フッターの「ピース商会売上管理」から開きます。<br>変更は台帳スプレッドシートのマスタ用シートに保存され、各画面の選択肢にすぐ反映されます。<br>直したら「保存」を押してください。保存するまでは元に戻せます。</div>
+  <h2>仕入証憑を登録</h2>
+  <p class="hint">「仕入証憑を登録」画面の売上欄にある「請求先」のプルダウンに出す名前です。上から順に並びます。</p>
+  <div class="scroll"><table id="mTbl"><thead><tr><th class="r">順</th><th>請求先に指定する名称</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div class="row" style="margin-top:10px"><input id="mNew" placeholder="追加する請求先の名称" style="flex:1 1 280px;width:auto" aria-label="追加する請求先の名称"><button type="button" id="mAdd">行を追加</button></div>
+  <div class="row" style="margin-top:14px"><button class="pri" type="button" id="mSave">保存</button><button type="button" id="mUndo">元に戻す</button></div>
+  <div class="msg" id="msgM" role="status"></div>
+  <p class="hint">保存先：台帳スプレッドシートのシート「マスタ_請求先」（A列＝請求先名、B列＝並び順）。</p>
+</section>
 <div id="drw" hidden><div class="dbk" data-dclose></div><aside class="dpn" role="dialog" aria-modal="true" aria-labelledby="dT"><div class="dh"><b id="dT">原本</b><span class="row" style="gap:8px"><a id="dL" href="#" target="_blank" rel="noopener" class="hint">Driveで開く</a><button type="button" class="pvclose" data-dclose>× 閉じる</button></span></div><div id="dB" class="db"></div></aside></div>
-<footer class="foot">© shintatsu 2026 ｜ ピース商会売上管理</footer></main>
+<footer class="foot">© shintatsu 2026 ｜ <a href="#admin" class="flink" title="管理者機能（マスタのメンテナンス）">ピース商会売上管理</a></footer></main>
 
 <script>
 {
-const CFG={folderSales:"1jpivCXU8Wr3bD04jyy67LVuT1nz_HMoW",folderCost:"1voJ5Abh-z_OoF7jFjdMl_rVaaK7F9njp",folderTodo:"10zXloq59eSoOGsEyUWSqsr_XzuLr9fQS",folderDone:"1NBTJNEIApL3ouNHfpkjt7G_X8AER09LH",folderReport:"1VJVUbsTOXNz8_EQUXPTUvdvdpyJeWT4y",sheet:"15fRTvyg62NSZfOMwjtiGQJrVMXDS56XZwfIjnPjofkw",tab:"取引台帳",btab:"売上請求書"};
+const CFG={folderSales:"1jpivCXU8Wr3bD04jyy67LVuT1nz_HMoW",folderCost:"1voJ5Abh-z_OoF7jFjdMl_rVaaK7F9njp",folderTodo:"10zXloq59eSoOGsEyUWSqsr_XzuLr9fQS",folderDone:"1NBTJNEIApL3ouNHfpkjt7G_X8AER09LH",folderReport:"1VJVUbsTOXNz8_EQUXPTUvdvdpyJeWT4y",sheet:"15fRTvyg62NSZfOMwjtiGQJrVMXDS56XZwfIjnPjofkw",tab:"取引台帳",btab:"売上請求書",mtab:"マスタ_請求先"};
 const BK=["請求日","請求先名","請求額","支払予定日","請求書番号","登録日","請求書ID","証憑URL","紐付け","削除"];
 const DRV="Google Drive",SHT="Google Sheets";
 const K=["登録日","種類","インボイス番号","発行日","領収日","発行番号","メーカー","商品","数量","単位","単価","金額","税金","税込","粗利率","粗利額","売買価格","請求先","請求日売上","支払期日","取引ID","証憑URL","削除"];
@@ -270,8 +284,8 @@ let bills=[],bFile=null,bImg=null;
 let mcp=null,sample=null,rows=[],editRow=0,curFile=null,curImg=null;
 
 /* routing */
-const VIEWS=["register","batch","bill","ledger","report","xfer"];
-const route=()=>{const h=(location.hash||"#register").slice(1),v=VIEWS.includes(h)?h:"register";VIEWS.forEach(s=>$("#v-"+s).hidden=s!==v);document.querySelectorAll("nav a").forEach(a=>{if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});if(v==="report")renderReport();if(v==="xfer")xfInit()};
+const VIEWS=["register","batch","bill","ledger","report","xfer","admin"];
+const route=()=>{const h=(location.hash||"#register").slice(1),v=VIEWS.includes(h)?h:"register";VIEWS.forEach(s=>$("#v-"+s).hidden=s!==v);document.querySelectorAll("nav a").forEach(a=>{if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});if(v==="report")renderReport();if(v==="xfer")xfInit();if(v==="admin")renderMaster()};
 addEventListener("hashchange",route);
 
 /* ledger */
@@ -279,7 +293,8 @@ const parseRows=p=>{const o=p&&(p.content||p);const vals=(o&&o.values)||[];retur
 async function loadLedger(fresh){
   if(!mcp)return;say("#msgLed","台帳を読み込み中…");
   try{const r=await mcp.callTool(SHT,"get_values",{spreadsheetId:CFG.sheet,range:`${CFG.tab}!A1:W`},{cache:fresh?{refresh:true,gcTime:300000}:{staleTime:15000,gcTime:300000}});rows=parseRows(r.payload);say("#msgLed","");
-    try{const rb=await mcp.callTool(SHT,"get_values",{spreadsheetId:CFG.sheet,range:`${CFG.btab}!A1:J`},{cache:fresh?{refresh:true,gcTime:300000}:{staleTime:15000,gcTime:300000}});const o=rb.payload&&(rb.payload.content||rb.payload);bills=((o&&o.values)||[]).slice(1).map((r,i)=>{const x={};BK.forEach((c,j)=>x[c]=r[j]??"");x._row=i+2;return x}).filter(x=>x["請求日"]||x["請求先名"])}catch(e){say("#msgBill",errText(e),true)}$("#conn").textContent="Google Driveの台帳と接続済み。"}
+    try{const rb=await mcp.callTool(SHT,"get_values",{spreadsheetId:CFG.sheet,range:`${CFG.btab}!A1:J`},{cache:fresh?{refresh:true,gcTime:300000}:{staleTime:15000,gcTime:300000}});const o=rb.payload&&(rb.payload.content||rb.payload);bills=((o&&o.values)||[]).slice(1).map((r,i)=>{const x={};BK.forEach((c,j)=>x[c]=r[j]??"");x._row=i+2;return x}).filter(x=>x["請求日"]||x["請求先名"])}catch(e){say("#msgBill",errText(e),true)}$("#conn").textContent="Google Driveの台帳と接続済み。";
+    try{const rm=await mcp.callTool(SHT,"get_values",{spreadsheetId:CFG.sheet,range:`${CFG.mtab}!A1:C`},{cache:fresh?{refresh:true,gcTime:300000}:{staleTime:15000,gcTime:300000}});const o=rm.payload&&(rm.payload.content||rm.payload);const v=((o&&o.values)||[]).slice(1).filter(r=>String(r[0]||"").trim());mLen=v.length;if(v.length)CUSTS=v.map((r,i)=>({n:String(r[0]).trim(),o:Number(r[1])||i+1})).sort((a,b)=>a.o-b.o).map(x=>x.n);mDraft=null}catch(e){}}
   catch(e){say("#msgLed",errText(e),true);$("#conn").textContent="台帳に接続できていません。"}
   renderAll();
 }
@@ -306,8 +321,9 @@ function renderKpi(){
   const ub=unbilledE();const uc=ub.reduce((t,e)=>t+e.cost,0),us=S(ub),un=ub.filter(e=>!e.sell).length;$("#kUnb").textContent=`${ub.length}件`;$("#kUnbN").textContent=ub.length?`仕入 ${yen(uc)}${us?`・売価決定 ${yen(us)}`:""}${un?`・売価未定 ${un}件`:""}`:"";
   const ov=B.filter(e=>e.due&&e.due<today());$("#kOver").textContent=ov.length?`${ov.length}件 ${yen(S(ov))}`:"なし";
 }
-const CUSTS=["北海道スタイル","北海道開拓使"];/* 請求先の固定候補（マスダさん指定） */
-function fillCustSel(v){const el=$("#custSel");if(!el)return;const cur=v!==undefined?String(v||"").trim():el.value;const names=[...new Set([...CUSTS,...live().map(r=>String(r["請求先"]||"").trim())].filter(Boolean))];if(cur&&!names.includes(cur))names.push(cur);el.innerHTML='<option value="">（選んでください）</option>'+names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");el.value=cur}
+let CUSTS=["北海道スタイル","北海道開拓使"];/* 請求先の候補。管理者機能のマスタ（シート「マスタ_請求先」）で上書き */
+let mDraft=null,mLen=0;
+function fillCustSel(v){const el=$("#custSel");if(!el)return;const cur=v!==undefined?String(v||"").trim():el.value;const names=[...new Set(CUSTS.filter(Boolean))];if(cur&&!names.includes(cur))names.push(cur);el.innerHTML='<option value="">（選んでください）</option>'+names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");el.value=cur}
 function renderLists(){const o=a=>[...new Set(a.map(v=>String(v||"").trim()).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join("");$("#makers").innerHTML=o(live().map(r=>r["メーカー"]));fillCustSel();$("#custs").innerHTML=o([...CUSTS,...live().map(r=>r["請求先"]),...bills.filter(b=>String(b["削除"]).toUpperCase()!=="TRUE").map(b=>b["請求先名"])])}
 function renderLedger(){
   const m=$("#fMonth").value,st=$("#fState").value,q=$("#fQ").value.trim().toLowerCase();
@@ -740,6 +756,21 @@ $("#xShow").onclick=()=>{const m=$("#xMonth").value,d=monthData(m),list=d.s.slic
   $("#xOk").checked=false;$("#xOk").disabled=!list.length;xfStep(list.length?2:1)};
 $("#xOk").onchange=()=>xfStep($("#xOk").checked?3:2);
 $("#xMonth").addEventListener("change",()=>{$("#xBody").innerHTML='<p class="hint" style="margin-top:16px">「スプシの内容を表示」を押してください。</p>';$("#xOk").checked=false;$("#xOk").disabled=true;xfStep(1)});
+
+/* 管理者機能：マスタ（請求先） */
+function renderMaster(){if(!mDraft)mDraft=CUSTS.slice();const tb=$("#mTbl tbody");
+  tb.innerHTML=mDraft.map((n,i)=>`<tr><td class="r num">${i+1}</td><td><input data-mi="${i}" value="${esc(n)}" aria-label="請求先の名称 ${i+1}"></td><td><button type="button" data-mup="${i}" ${i?"":"disabled"} aria-label="上へ">↑</button> <button type="button" data-mdn="${i}" ${i<mDraft.length-1?"":"disabled"} aria-label="下へ">↓</button> <button type="button" data-mdel="${i}">削除</button></td></tr>`).join("")||'<tr><td colspan="3">まだ登録がありません。下の欄から追加してください。</td></tr>'}
+$("#mTbl").addEventListener("input",e=>{const i=e.target.dataset.mi;if(i!==undefined)mDraft[+i]=e.target.value});
+$("#mTbl").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.mup){const i=+d.mup;[mDraft[i-1],mDraft[i]]=[mDraft[i],mDraft[i-1]]}else if(d.mdn){const i=+d.mdn;[mDraft[i+1],mDraft[i]]=[mDraft[i],mDraft[i+1]]}else if(d.mdel){mDraft.splice(+d.mdel,1)}else return;renderMaster();say("#msgM","まだ保存していません。")});
+$("#mAdd").onclick=()=>{const v=$("#mNew").value.trim();if(!v)return;if(mDraft.map(x=>x.trim()).includes(v)){say("#msgM","同じ名称がすでにあります。",true);return}mDraft.push(v);$("#mNew").value="";renderMaster();say("#msgM","まだ保存していません。")};
+$("#mNew").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#mAdd").click()}});
+$("#mUndo").onclick=()=>{mDraft=null;renderMaster();say("#msgM","保存した内容に戻しました。")};
+$("#mSave").onclick=async()=>{if(!mcp)return;const L=[...new Set(mDraft.map(x=>x.trim()).filter(Boolean))];const b=$("#mSave");b.disabled=true;say("#msgM","保存中…");
+  try{const n=Math.max(L.length,mLen),vals=[["請求先名","並び順","更新日"],...Array.from({length:n},(_,i)=>i<L.length?[L[i],i+1,today()]:["","",""])];
+    await mcp.callTool(SHT,"update_values",{spreadsheetId:CFG.sheet,range:`${CFG.mtab}!A1:C${n+1}`,values:vals});
+    CUSTS=L;mLen=L.length;mDraft=null;renderMaster();fillCustSel();renderLists();say("#msgM",`保存しました（${L.length}件）。「仕入証憑を登録」の請求先に反映しました。`)}
+  catch(e){say("#msgM",errText(e),true)}b.disabled=false};
 
 /* boot */
 resetForm();route();renderAll();renderQ();
