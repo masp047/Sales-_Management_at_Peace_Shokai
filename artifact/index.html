@@ -209,7 +209,7 @@ fieldset{border:1px solid var(--pale);border-radius:16px;padding:14px 18px 16px;
 <section id="v-report" hidden>
   <div class="about">ピース商会の決算期（4月〜翌年3月）に合わせ、選んだ年度の売上・粗利を4月から順に並べます。<br>集計は請求日（売上）を基準にし、月ごとの表と年度合計、請求先別・仕入れ先別の内訳を出します。<br>まだ請求していない売価の合計も、ここで確かめられます。</div>
   <div class="row"><select id="rFy" style="width:auto" aria-label="年度"></select></div>
-  <h2 id="barsH">売上推移</h2><div class="clg"><span><svg viewBox="0 0 16 14" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M3 13L9 2M8 13L14 3M2 7L5 2" stroke="#22B9A7" stroke-width="1.6"/><path d="M1.5 13.5Q1 7 2 1.2Q8 .6 14.4 1.4Q15 7 14.6 13.5" stroke="#1D2B3A" stroke-width="1.4"/></g></svg>売上（売買価格・税抜）</span><span><i class="ln"></i>粗利額</span></div>
+  <h2 id="barsH">売上推移</h2><div class="clg"><span><svg viewBox="0 0 16 14" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M3 13L9 2M8 13L14 3M2 7L5 2" stroke="#22B9A7" stroke-width="1.6"/><path d="M1.5 13.5Q1 7 2 1.2Q8 .6 14.4 1.4Q15 7 14.6 13.5" stroke="#1D2B3A" stroke-width="1.4"/></g></svg>売上（売買価格・税抜）</span><span><svg viewBox="0 0 16 14" aria-hidden="true"><path d="M1 9Q5 4.5 8 7.5T15 5" fill="none" stroke="#1656A5" stroke-width="2" stroke-linecap="round"/><circle cx="8" cy="7.3" r="2.4" fill="#1656A5"/></svg>粗利額</span></div>
   <div class="bars" id="bars"></div>
   <div class="rep" id="rep" style="margin-top:24px"></div>
 </section>
@@ -656,6 +656,17 @@ function sketchBar(x,y,w,h,seed,cur){
   const ink=cur?"var(--blue)":"var(--ink)";
   return `<g fill="none" stroke-linecap="round"><g stroke="var(--teal)" stroke-width="2" opacity=".85">${hs}</g><g stroke="${ink}" stroke-width="${cur?2.4:1.8}"><path d="${side(3.2)}"/><path d="${side(4)}" opacity=".55"/></g></g>`;
 }
+/* 手描き風の折れ線と点：区間ごとにゆらした曲線を2回なぞる */
+function sketchLine(pts,seed){
+  let t=seed*7919+12345;const rnd=()=>{t=(t*9301+49297)%233280;return t/233280-0.5};
+  const pass=a=>pts.slice(1).map((p,i)=>{const q=pts[i],mx=(q[0]+p[0])/2+rnd()*a*1.6,my=(q[1]+p[1])/2+rnd()*a*1.6;return `M${q[0]+rnd()*a},${q[1]+rnd()*a} Q${mx},${my} ${p[0]+rnd()*a},${p[1]+rnd()*a}`}).join(" ");
+  return `<g fill="none" stroke="var(--blue)" stroke-linecap="round"><path d="${pass(2.6)}" stroke-width="2.4"/><path d="${pass(3.4)}" stroke-width="1.4" opacity=".55"/></g>`;
+}
+function sketchDot(x,y,seed){
+  let t=seed*104729+7;const rnd=()=>{t=(t*9301+49297)%233280;return t/233280-0.5};
+  const loop=r=>{let d="";for(let k=0;k<=8;k++){const a=k/8*Math.PI*2+0.3,rr=r+rnd()*1.6;d+=(k?" L":"M")+(x+Math.cos(a)*rr).toFixed(1)+","+(y+Math.sin(a)*rr).toFixed(1)}return d};
+  return `<g stroke="var(--blue)" stroke-linecap="round" stroke-linejoin="round"><path d="${loop(4.2)}" fill="var(--blue)" stroke-width="1.6"/><path d="${loop(5.6)}" fill="none" stroke-width="1" opacity=".55"/></g>`;
+}
 /* 売上推移：縦軸＝金額、横軸＝月。売上は棒、粗利額は折れ線 */
 function comboChart(ms,md,nowM){
   const W=960,H=340,L=86,Rm=16,T=16,Bm=40,pw=W-L-Rm,ph=H-T-Bm;
@@ -663,10 +674,10 @@ function comboChart(ms,md,nowM){
   const y=v=>T+ph-(Math.max(0,v)/top)*ph,cw=pw/ms.length,bw=cw*0.56,cx=i=>L+cw*i+cw/2;
   let g="";for(let v=0;v<=top+1e-6;v+=st)g+=`<line x1="${L}" x2="${W-Rm}" y1="${y(v)}" y2="${y(v)}" stroke="var(--gray)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${yen(v)}</text>`;
   const bars=md.map((x,i)=>x.sell>0?`<g>${sketchBar(cx(i)-bw/2,y(x.sell),bw,T+ph-y(x.sell),i+1,ms[i]===nowM)}<title>${ms[i].slice(0,4)}年${+ms[i].slice(5)}月 売上 ${yen(x.sell)}</title></g>`:"").join("");
-  const pts=md.map((x,i)=>`${cx(i)},${y(x.gp)}`).join(" ");
-  const dots=md.map((x,i)=>`<circle cx="${cx(i)}" cy="${y(x.gp)}" r="4" fill="var(--blue)"><title>${ms[i].slice(0,4)}年${+ms[i].slice(5)}月 粗利額 ${yen(x.gp)}</title></circle>`).join("");
+  const pts=md.map((x,i)=>[cx(i),y(x.gp)]);
+  const dots=md.map((x,i)=>`<g>${sketchDot(pts[i][0],pts[i][1],i+31)}<title>${ms[i].slice(0,4)}年${+ms[i].slice(5)}月 粗利額 ${yen(x.gp)}</title></g>`).join("");
   const xl=ms.map((k,i)=>`<text x="${cx(i)}" y="${H-Bm+18}" text-anchor="middle"${k===nowM?' style="fill:var(--ink);font-weight:700"':""}>${+k.slice(5)}月</text>${i===0||k.endsWith("-01")?`<text x="${cx(i)}" y="${H-Bm+34}" text-anchor="middle">${k.slice(0,4)}年</text>`:""}`).join("");
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="月別の売上（棒）と粗利額（折れ線）">${g}<line x1="${L}" x2="${W-Rm}" y1="${T+ph}" y2="${T+ph}" stroke="var(--mut)"/>${bars}<polyline points="${pts}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round"/>${dots}${xl}</svg>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="月別の売上（棒）と粗利額（折れ線）">${g}<line x1="${L}" x2="${W-Rm}" y1="${T+ph}" y2="${T+ph}" stroke="var(--mut)"/>${bars}${sketchLine(pts,7)}${dots}${xl}</svg>`;
 }
 function renderReport(){
   const sel=$("#rFy"),cur=fyOf(today().slice(0,7)),ys=fyList();
