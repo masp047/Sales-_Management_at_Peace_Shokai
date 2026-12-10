@@ -207,7 +207,7 @@ fieldset{border:1px solid var(--pale);border-radius:16px;padding:14px 18px 16px;
 </section>
 
 <section id="v-report" hidden>
-  <div class="about">ピース商会の決算期（4月〜翌年3月）に合わせ、選んだ年度の売上・粗利を4月から順に並べます。<br>集計は請求日（売上）を基準にし、月ごとの表と年度合計、請求先別・メーカー別の内訳を出します。<br>まだ請求していない売価の合計も、ここで確かめられます。</div>
+  <div class="about">ピース商会の決算期（4月〜翌年3月）に合わせ、選んだ年度の売上・粗利を4月から順に並べます。<br>集計は請求日（売上）を基準にし、月ごとの表と年度合計、請求先別・仕入れ先別の内訳を出します。<br>まだ請求していない売価の合計も、ここで確かめられます。</div>
   <div class="row"><select id="rFy" style="width:auto" aria-label="年度"></select></div>
   <h2 id="barsH">売上推移</h2><div class="clg"><span><i></i>売上（売買価格・税抜）</span><span><i class="ln"></i>粗利額</span></div>
   <div class="bars" id="bars"></div>
@@ -670,7 +670,7 @@ function renderReport(){
   <p><b>売上（売買価格・税抜）${yen(d.sell)}</b>　${p.sell?`前年度比 ${Math.round(d.sell/p.sell*100)}%（前年度 ${yen(p.sell)}）`:"前年度の請求はありません"}<br>仕入 ${yen(d.cost)}　粗利 ${yen(d.gp)}　粗利率 ${pct(d.gp,d.sell)}　証憑 ${d.s.length}件</p>
   <h4>月ごとの売上・粗利（4月から順）</h4><div class="scroll"><table><thead><tr><th>月</th><th class="r">売上</th><th class="r">仕入</th><th class="r">粗利</th><th class="r">粗利率</th><th class="r">証憑</th><th class="r">累計売上</th></tr></thead><tbody>${(()=>{let c=0;return d.ms.map((k,i)=>{const x=d.md[i];c+=x.sell;return `<tr${k===nowM?' class="sub"':""}><td class="num">${esc(k.slice(0,4))}年${+k.slice(5)}月</td><td class="r num">${yen(x.sell)}</td><td class="r num">${yen(x.cost)}</td><td class="r num">${yen(x.gp)}</td><td class="r num">${x.sell?pct(x.gp,x.sell):""}</td><td class="r num">${x.s.length}件</td><td class="r num">${yen(c)}</td></tr>`}).join("")})()}<tr class="sub"><td>年度合計</td><td class="r num">${yen(d.sell)}</td><td class="r num">${yen(d.cost)}</td><td class="r num">${yen(d.gp)}</td><td class="r num">${d.sell?pct(d.gp,d.sell):""}</td><td class="r num">${d.s.length}件</td><td></td></tr></tbody></table></div>
   <h4>請求先別</h4>${tbl("請求先",d.byC)}
-  <h4>メーカー別</h4>${tbl("メーカー",d.byM)}
+  <h4>仕入れ先別</h4>${tbl("仕入れ先",d.byM)}
   <h4>未請求（売買価格は決まっていて請求日（売上）が空の証憑）</h4><p>${ub.length}件　${yen(ub.reduce((t,e)=>t+e.sell,0))}</p>
   <p class="hint">集計基準：「請求日（売上）」がその年度（4月1日〜翌年3月31日）にあり、売買価格が入っている証憑（取消分を除く）。売上・粗利は税抜。仕入は売価を決めたときの仕入額（売買価格−粗利）。</p>`;
 }
