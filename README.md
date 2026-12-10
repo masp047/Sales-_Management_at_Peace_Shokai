@@ -1,6 +1,6 @@
 # ピース商会 売上管理
 
-請求書・納品書・領収書などの経理証憑を登録し、Google Drive に保存した取引台帳から売上を管理・月次報告するための仕組みです。
+メーカーからの請求書・納品書などの証憑を読み取って商品ごとに記帳し、粗利率から売買価格を決めて、売上・粗利を管理・月次報告するための仕組みです。
 
 - 画面（Claude Artifact）: https://claude.ai/artifact/TdFMa3Fe182GcqpwZudNcC
 - 画面のソース: [`artifact/index.html`](artifact/index.html)
