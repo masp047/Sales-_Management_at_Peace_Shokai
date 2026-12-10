@@ -48,6 +48,7 @@ button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
 button.pri:hover{background:#124a8d}
 button:disabled{opacity:.5;cursor:not-allowed}body.busy,body.busy *{cursor:progress!important}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ver{margin-left:.4em;font-variant-numeric:tabular-nums;color:var(--mut)}
 .flink{color:inherit;text-decoration:underline;text-decoration-color:var(--teal);text-underline-offset:3px}.flink:hover{color:var(--blue)}
 .adm-h{display:inline-block;margin:0 0 12px;padding:3px 12px;border-radius:999px;background:var(--blue);color:#fff;font-size:13px;font-weight:700}
 #mTbl input{min-height:38px;padding:6px 10px}#mTbl td:first-child{width:4em}#mTbl td:last-child{white-space:nowrap;width:1%}#mTbl button{min-height:34px;padding:0 10px;font-size:13px}
@@ -277,7 +278,7 @@ button,input,select,textarea,optgroup{font-family:inherit}
   <p class="hint">保存先：台帳スプレッドシートのシート「マスタ_請求先」（A列＝請求先名、B列＝並び順）。</p>
 </section>
 <div id="drw" hidden><div class="dbk" data-dclose></div><aside class="dpn" role="dialog" aria-modal="true" aria-labelledby="dT"><div class="dh"><b id="dT">原本</b><span class="row" style="gap:8px"><a id="dL" href="#" target="_blank" rel="noopener" class="hint">Driveで開く</a><button type="button" class="pvclose" data-dclose>× 閉じる</button></span></div><div id="dB" class="db"></div></aside></div>
-<footer class="foot">© shintatsu 2026 ｜ <a href="#admin" class="flink" title="管理者機能（マスタのメンテナンス）">ピース商会売上管理</a></footer></main>
+<footer class="foot">© shintatsu 2026 ｜ <a href="#admin" class="flink" title="管理者機能（マスタのメンテナンス）">ピース商会売上管理</a> <span class="ver" id="appVer">v00.67</span></footer></main>
 
 <script>
 {
