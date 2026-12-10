@@ -103,8 +103,8 @@ fieldset{border:1px solid var(--pale);border-radius:16px;padding:14px 18px 16px;
   <p class="hint">Claudeが1枚ずつ読んで、仕入請求書・仕入納品書・仕入見積書・領収書・レシート・売上請求書・その他に分けます。分類と処理は表で直せます。PDFは3ページ目まで読みます。</p>
   <div class="msg" id="msgQ" role="status"></div>
   <div class="scroll"><table class="stack" id="qTbl" style="min-width:1100px"><thead><tr><th>ファイル</th><th>分類</th><th>日付</th><th>相手先</th><th class="r">税込合計</th><th class="r">明細</th><th>処理</th><th>状態</th><th></th></tr></thead><tbody></tbody></table></div>
-  <div class="row" style="margin-top:14px"><button class="pri" type="button" id="qRun" disabled>「記帳」と「原本保存のみ」をまとめて実行</button><button type="button" id="qClear">一覧を空にする</button></div>
-  <p class="hint">処理の意味：<b>登録画面で開く</b>＝読み取り結果を入れた登録画面を開き、粗利率の入力や仕入行の紐付けをしてから保存。<b>記帳</b>＝そのまま台帳に記録（仕入は粗利率が空のまま、売上請求書は仕入の紐付けなし）。<b>原本保存のみ</b>＝Driveに保存するだけで台帳には記録しない。</p>
+  <div class="row" style="margin-top:14px"><button class="pri" type="button" id="qRun" disabled>「未処理で保存」と「原本保存のみ」をまとめて実行</button><button type="button" id="qClear">一覧を空にする</button></div>
+  <p class="hint">処理の意味：<b>未処理で保存</b>＝原本をDriveの「証憑_未処理」フォルダに「未処理_請求日_メーカー_請求金額」で保存し、台帳に粗利率が空のまま記帳（あとで「仕入証憑を登録」の「保存済みで未請求の証憑から選ぶ」で開いて売価を決めます。決めて保存すると原本は「証憑_処理済」フォルダへ移り、名前が「処理済_処理日_メーカー_請求金額」に変わります）。<b>登録画面で開く</b>＝その場で登録画面を開いて処理。<b>原本保存のみ</b>＝Driveに保存するだけで台帳には記録しない。同じ取引の納品書と請求書を両方「未処理で保存」すると仕入が二重になるので、片方は「原本保存のみ」にしてください。</p>
 </section>
 
 <section id="v-register">
@@ -208,7 +208,7 @@ fieldset{border:1px solid var(--pale);border-radius:16px;padding:14px 18px 16px;
 
 <script>
 {
-const CFG={folderSales:"1jpivCXU8Wr3bD04jyy67LVuT1nz_HMoW",folderCost:"1voJ5Abh-z_OoF7jFjdMl_rVaaK7F9njp",folderReport:"1VJVUbsTOXNz8_EQUXPTUvdvdpyJeWT4y",sheet:"15fRTvyg62NSZfOMwjtiGQJrVMXDS56XZwfIjnPjofkw",tab:"取引台帳",btab:"売上請求書"};
+const CFG={folderSales:"1jpivCXU8Wr3bD04jyy67LVuT1nz_HMoW",folderCost:"1voJ5Abh-z_OoF7jFjdMl_rVaaK7F9njp",folderTodo:"10zXloq59eSoOGsEyUWSqsr_XzuLr9fQS",folderDone:"1NBTJNEIApL3ouNHfpkjt7G_X8AER09LH",folderReport:"1VJVUbsTOXNz8_EQUXPTUvdvdpyJeWT4y",sheet:"15fRTvyg62NSZfOMwjtiGQJrVMXDS56XZwfIjnPjofkw",tab:"取引台帳",btab:"売上請求書"};
 const BK=["請求日","請求先名","請求額","支払予定日","請求書番号","登録日","請求書ID","証憑URL","紐付け","削除"];
 const DRV="Google Drive",SHT="Google Sheets";
 const K=["登録日","種類","インボイス番号","発行日","領収日","発行番号","メーカー","商品","数量","単位","単価","金額","税金","税込","粗利率","粗利額","売買価格","請求先","請求日売上","支払期日","取引ID","証憑URL","削除"];
@@ -377,6 +377,9 @@ $("#btnRead").onclick=async()=>{
 /* save */
 const b64=blob=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(",")[1]);fr.readAsDataURL(blob)});
 const safe=s=>String(s||"").replace(/[\\\/:*?"<>|\s]+/g,"").slice(0,30);
+/* 原本のファイル名（マスダさん指定）：未処理_請求日_メーカー_請求金額 ／ 処理済_処理日_メーカー_請求金額 */
+const fname=(st,d,maker,amt)=>`${st}_${String(d||today()).replace(/-/g,"")}_${safe(maker)||"不明"}_${Math.round(num(amt))}`;
+const driveId=u=>(String(u||"").match(/\/d\/([A-Za-z0-9_-]{10,})/)||String(u||"").match(/[?&]id=([A-Za-z0-9_-]{10,})/)||[])[1]||"";
 F.addEventListener("submit",async e=>{
   e.preventDefault();if(!mcp){say("#msgReg","コネクタが使えない表示です。claude.aiでこのページを開いてください。",true);return}
   if(!F.reportValidity())return;
@@ -392,13 +395,18 @@ F.addEventListener("submit",async e=>{
       say("#msgReg","証憑をDriveに保存中…");
       const ext=(curFile.name.match(/\.[A-Za-z0-9]+$/)||[curFile.type==="application/pdf"?".pdf":".jpg"])[0].toLowerCase();
       const gross=D.gross??L.reduce((t,x)=>t+x.amt,0);
-      const title=`${d0.replace(/-/g,"")}_${safe(F.maker.value)}_${gross}_${F.kind.value}_${id}${ext}`;
+      const title=(P.sell?fname("処理済",today(),F.maker.value,gross):fname("未処理",d0,F.maker.value,gross))+ext;
       const lt=await mcp.listTools().catch(()=>({}));
       const content=lt.fileArgs?{$file:{data:curFile,name:"evidence"+ext,type:curFile.type}}:(curFile.size<700000?await b64(curFile):null);
       if(!content)throw{message:"ファイルが大きすぎて、この表示からは送れません（700KBまで）。画像を小さくしてください。"};
-      const r=await mcp.callTool(DRV,"create_file",{title,parentId:CFG.folderCost,base64Content:content,contentMimeType:curFile.type,disableConversionToGoogleType:true});
+      const r=await mcp.callTool(DRV,"create_file",{title,parentId:P.sell?CFG.folderDone:CFG.folderTodo,base64Content:content,contentMimeType:curFile.type,disableConversionToGoogleType:true});
       const p=r.payload&&(r.payload.content||r.payload)||{};url=p.viewUrl||p.webViewLink||(p.id?`https://drive.google.com/file/d/${p.id}/view`:"");
     }
+    /* 売価を決めて保存したら、Driveの原本名を「処理済_処理日_…」に変える */
+    let renameNg=false;
+    if(!curFile&&P.sell&&editGroup&&!sum(editGroup,"売買価格")&&driveId(url)){
+      const gross=D.gross??L.reduce((t,x)=>t+x.amt,0);const ext0=(String(old&&old["証憑URL"]||"").match(/\.(pdf|jpe?g|png)$/i)||[""])[0];
+      try{await mcp.callTool(DRV,"update_file",{fileId:driveId(url),parentId:CFG.folderDone,title:fname("処理済",today(),F.maker.value,gross)+(ext0||"")})}catch(e){renameNg=true}}
     const reg=old?normDate(old["登録日"])||today():today();
     /* 売価・粗利は証憑単位。1行目にまとめて記録し、2行目以降は空にする */
     const toRow=(x,i)=>[reg,F.kind.value,F.invNo.value.trim(),F.dIss.value,F.dRcpt.value,F.docNo.value.trim(),F.maker.value,x.name,x.qty,x.unit,x.price,x.amt,perLine?(x.tax??""):(i===0?(D.tax??""):""),perLine?(x.tax!==null?x.amt+x.tax:""):(i===0?(D.gross??""):""),i===0&&P.sell?P.gpr:"",i===0&&P.sell?P.gpa:"",i===0&&P.sell?P.sell:"",F.cust.value,F.dBill.value,F.dDue.value,id,url,false];
@@ -408,7 +416,7 @@ F.addEventListener("submit",async e=>{
       for(const g of editGroup)if(!used.has(g._row))await mcp.callTool(SHT,"update_values",{spreadsheetId:CFG.sheet,range:`${CFG.tab}!W${g._row}`,values:[[true]]});
       if(add.length)await mcp.callTool(SHT,"append_values",{spreadsheetId:CFG.sheet,range:`${CFG.tab}!A1`,values:add})}
     else await mcp.callTool(SHT,"append_values",{spreadsheetId:CFG.sheet,range:`${CFG.tab}!A1`,values:L.map(toRow)});
-    qDone("reg");say("#msgReg",`${editGroup?"更新":"記帳"}しました（${id}、${F.maker.value}、${L.length}行、売価 ${P.sell?yen(P.sell):"未設定"}）。`);
+    qDone("reg");say("#msgReg",`${editGroup?"更新":"記帳"}しました（${id}、${F.maker.value}、${L.length}行、売価 ${P.sell?yen(P.sell):"未設定"}）。`+(renameNg?"　原本の移動と名前の変更ができませんでした（Driveで直してください）。":""),renameNg);
     curFile=null;curImg=null;setDrop();$("#btnRead").disabled=true;resetForm();await loadLedger(true);
   }catch(err){say("#msgReg",errText(err),true)}
   btn.disabled=false;
@@ -490,9 +498,9 @@ BF.addEventListener("submit",async e=>{
 
 /* まとめて処理 */
 const CATS=["仕入請求書","仕入納品書","仕入見積書","領収書","レシート","売上請求書","その他"];
-const ACTS={open:"登録画面で開く",post:"記帳",file:"原本保存のみ",skip:"何もしない"};
-const actsFor=c=>c==="仕入請求書"||c==="売上請求書"?["open","post","file","skip"]:["file","open","skip"];
-const defAct=c=>c==="仕入請求書"||c==="売上請求書"?"open":"file";
+const ACTS={open:"登録画面で開く",post:"未処理で保存",file:"原本保存のみ",skip:"何もしない"};
+const actsFor=c=>c==="売上請求書"?["open","post","file","skip"]:["post","open","file","skip"];
+const defAct=c=>c==="売上請求書"?"open":"post";
 let Q=[],qCur=null,qBusy=false;
 async function pdfToCanvases(file,max){
   if(!window.pdfjsLib){await loadScript(PDFJS+"pdf.min.js");await loadScript(PDFJS+"pdf.worker.min.js");pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+"pdf.worker.min.js"}
@@ -554,10 +562,10 @@ $("#qRun").onclick=async()=>{
   if(!mcp||qBusy)return;qBusy=true;let ok=0,ng=0;
   for(const q of Q){if(!(q.status==="読取済"&&(q.act==="post"||q.act==="file")))continue;q.status="保存中";q.err="";renderQ();const j=q.j,s=qSummary(q);
     try{const d0=s.d||today(),sales=q.cat==="売上請求書";
-      if(q.act==="file"){await qUpload(q,sales?CFG.folderSales:CFG.folderCost,`${d0.replace(/-/g,"")}_${safe(s.p)}_${s.t}_${q.cat}_E${Math.random().toString(36).slice(2,6).toUpperCase()}`)}
+      if(q.act==="file"){await qUpload(q,sales?CFG.folderSales:CFG.folderTodo,sales?`${d0.replace(/-/g,"")}_${safe(s.p)}_${s.t}_${q.cat}`:fname("未処理",d0,s.p,s.t))}
       else if(sales){const id=`S${d0.replace(/-/g,"")}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;const url=await qUpload(q,CFG.folderSales,`${d0.replace(/-/g,"")}_${safe(s.p)}_${s.t}_請求書${j.doc_no?"_"+safe(j.doc_no):""}_${id}`);
         await mcp.callTool(SHT,"append_values",{spreadsheetId:CFG.sheet,range:`${CFG.btab}!A1`,values:[[normDate(j.issue_date||j.invoice_date)||d0,s.p,s.t,normDate(j.due),j.doc_no||"",today(),id,url,"",false]]})}
-      else{const id=`P${d0.replace(/-/g,"")}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;const url=await qUpload(q,CFG.folderCost,`${d0.replace(/-/g,"")}_${safe(s.p)}_${s.t}_${regKind(q.cat)}_${id}`);
+      else{const id=`P${d0.replace(/-/g,"")}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;const url=await qUpload(q,CFG.folderTodo,fname("未処理",d0,s.p,s.t));
         const items=(j.items&&j.items.length?j.items:[{name:"（明細なし）",qty:0,price:0,rate:10}]);
         const ls=items.map(x=>({x,qty:num(x.qty),price:num(x.price),amt:num(x.amount),tax:(x.tax===""||x.tax===undefined||x.tax===null)?null:num(x.tax)}));const pl=ls.some(l=>l.tax!==null);const has=v=>v!==""&&v!==undefined&&v!==null;
         const vals=ls.map((l,k)=>[today(),regKind(q.cat),j.invoice_reg_no||"",normDate(j.issue_date),normDate(j.receipt_date),j.doc_no||"",s.p,l.x.name||"",l.qty,l.x.unit||"",l.price,l.amt,pl?(l.tax??""):(k===0&&has(j.tax_total)?num(j.tax_total):""),pl?(l.tax!==null?l.amt+l.tax:""):(k===0&&has(j.total_with_tax)?num(j.total_with_tax):""),"","","","","","",id,url,false]);
