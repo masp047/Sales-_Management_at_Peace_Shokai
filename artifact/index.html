@@ -244,7 +244,7 @@ const half=v=>String(v??"").replace(/[０-９．－]/g,c=>String.fromCharCode(c.
 const num=v=>{const n=Number(half(v).replace(/[^\d.-]/g,""));return isFinite(n)?n:0};
 const pad=n=>String(n).padStart(2,"0");
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
-const normDate=v=>{const m=String(v||"").match(/(\d{4})[\/\-年.](\d{1,2})[\/\-月.](\d{1,2})/);return m?`${m[1]}-${pad(m[2])}-${pad(m[3])}`:""};
+const normDate=v=>{/* スプレッドシートが日付を通し番号（例 46366）で返したときも日付に直す */const sv=String(v??"").trim();if(/^\d{5}(\.\d+)?$/.test(sv)){const d=new Date(Date.UTC(1899,11,30)+Math.floor(+sv)*86400000);return `${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}`}const m=String(v||"").match(/(\d{4})[\/\-年.](\d{1,2})[\/\-月.](\d{1,2})/);return m?`${m[1]}-${pad(m[2])}-${pad(m[3])}`:""};
 /* インボイス番号：T＋13桁だけを採る。記載がなければ「―」 */
 const invNo=v=>{const t=String(v||"").normalize("NFKC").replace(/[\s\-ー－]/g,"").toUpperCase();return /^T\d{13}$/.test(t)?t:"―"};
 const ym=d=>normDate(d).slice(0,7);
