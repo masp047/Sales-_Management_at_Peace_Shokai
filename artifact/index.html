@@ -23,7 +23,7 @@ header.band{background:var(--xpale);padding-bottom:0}
 h1{font-size:clamp(24px,3.6vw,34px);line-height:1.2;margin:0 0 6px;text-wrap:balance}
 .sub{color:var(--mut);margin:0 0 18px;font-size:14px}
 .legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.k{background:var(--card);padding:14px 18px;border-radius:14px;border:1px solid var(--pale)}.k span{display:block;font-size:13px;color:var(--mut)}.k b{font-size:clamp(20px,2.4vw,26px);white-space:nowrap}.k em{font-style:normal;font-size:13px;color:var(--mut)}
+.k{background:var(--card);padding:14px 18px;border-radius:14px;border:1px solid var(--pale)}.outv{display:flex;align-items:center;justify-content:flex-end;min-height:44px;padding:6px 12px;border:1px solid var(--pale);border-radius:10px;background:var(--xpale);color:var(--ink);font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}.k span{display:block;font-size:13px;color:var(--mut)}.k b{font-size:clamp(20px,2.4vw,26px);white-space:nowrap}.k em{font-style:normal;font-size:13px;color:var(--mut)}
 .k em.fuda{display:inline-block;background:var(--teal);color:#0F2A2A;font-weight:700;border-radius:999px;padding:1px 10px;margin-left:4px}
 .k em.fuda:empty{display:none}
 nav{display:flex;gap:6px;margin-top:20px;flex-wrap:wrap}
@@ -133,9 +133,9 @@ fieldset{border:1px solid var(--pale);border-radius:16px;padding:14px 18px 16px;
         <div class="g5" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 14px;align-items:end">
           <label>仕入額（税抜）<input class="num" id="pCost" inputmode="numeric"></label>
           <label>粗利率 %<input class="num" id="pGp" inputmode="decimal"></label>
-          <div class="k" style="padding:8px 14px"><span>売価（千円未満切り上げ）</span><b id="pSell" style="font-size:22px">―</b></div>
-          <div class="k" style="padding:8px 14px"><span>粗利額</span><b id="pGpa" style="font-size:22px">―</b></div>
-          <div class="k" style="padding:8px 14px"><span>確定粗利率</span><b id="pGpr" style="font-size:22px">―</b></div>
+          <label>売価（千円未満切り上げ）<output class="outv" id="pSell">―</output></label>
+          <label>粗利額<output class="outv" id="pGpa">―</output></label>
+          <label>確定粗利率<output class="outv" id="pGpr">―</output></label>
         </div>
         <p class="hint">仕入額は明細の税抜合計が自動で入ります。送料を除くなど、必要なら書き換えてください（<button type="button" id="pReset" style="min-height:28px;padding:0 10px;font-size:12px">明細の合計に戻す</button>）。売価は 仕入額 ÷（1 − 粗利率）を千円未満切り上げ、確定粗利率は切り上げ後の率です。</p>
         <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin-top:10px">
