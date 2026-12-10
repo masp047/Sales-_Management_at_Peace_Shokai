@@ -22,7 +22,7 @@ b,strong,th,legend,h1,h2,h3,h4{font-weight:700}
 header.band{background:var(--xpale);padding-bottom:0}
 h1{font-size:clamp(24px,3.6vw,34px);line-height:1.2;margin:0 0 6px;text-wrap:balance}
 .sub{color:var(--mut);margin:0 0 18px;font-size:14px}
-.legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.legend{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .k{background:var(--card);padding:14px 18px;border-radius:14px;border:1px solid var(--pale)}.outv{display:flex;align-items:center;justify-content:flex-end;min-height:44px;padding:6px 12px;border:1px solid var(--pale);border-radius:10px;background:var(--xpale);color:var(--ink);font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}.k span{display:block;font-size:13px;color:var(--mut)}.k b{font-size:clamp(20px,2.4vw,26px);white-space:nowrap}.k em{font-style:normal;font-size:13px;color:var(--mut)}
 .k em.fuda{display:inline-block;background:var(--teal);color:#0F2A2A;font-weight:700;border-radius:999px;padding:1px 10px;margin-left:4px}
 .k em.fuda:empty{display:none}
@@ -84,11 +84,12 @@ fieldset{border:1px solid var(--pale);border-radius:16px;padding:14px 18px 16px;
   <p class="sub">仕入の証憑と売上の請求書を読み取って記帳し、粗利率から売買価格を決めます。<span id="conn">接続を確認中…</span></p>
   <div class="legend">
     <div class="k"><span>今月の売上（売買価格・税抜）</span><b id="kSales">―</b> <em id="kDiff"></em></div>
+    <div class="k"><span id="kFyL">今年度の売上累計</span><b id="kFy">―</b> <em id="kFyGp"></em></div>
     <div class="k"><span>今月の粗利</span><b id="kGp">―</b> <em id="kGpR" class="fuda"></em></div>
     <div class="k"><span>未請求（売買価格あり・請求日なし）</span><b id="kUnb">―</b> <em id="kUnbN"></em></div>
     <div class="k"><span>支払期日を過ぎた請求</span><b id="kOver">―</b></div>
   </div>
-  <nav><a href="#batch">まとめて処理</a><a href="#register">仕入証憑を登録</a><a href="#bill">売上請求書を登録</a><a href="#ledger">取引台帳</a><a href="#report">月次売上報告</a></nav>
+  <nav><a href="#batch">まとめて処理</a><a href="#register">仕入証憑を登録</a><a href="#bill">売上請求書を登録</a><a href="#ledger">取引台帳</a><a href="#report">年度の売上</a></nav>
 </div></header>
 
 <main class="band"><div class="wrap">
@@ -194,25 +195,23 @@ fieldset{border:1px solid var(--pale);border-radius:16px;padding:14px 18px 16px;
 <section id="v-ledger" hidden>
   <div class="about">台帳に記帳したすべての行を、証憑ごとにまとめて縦計つきで一覧します。<br>月・請求の状態・キーワードで絞り込めます。「修正」で登録画面に戻して直せます。<br>取り消した行は台帳に残り、ここには表示されません。</div>
   <div class="filters">
-    <input type="month" id="fMonth" aria-label="請求日（売上）の月">
+    <select id="fMonth" aria-label="請求日（売上）の年度・月"></select>
     <select id="fState" aria-label="状態"><option value="">すべて</option><option value="unbilled">未請求</option><option value="billed">請求済</option></select>
     <input id="fQ" placeholder="メーカー・商品・請求先で検索" aria-label="検索">
     <button id="btnReload" type="button">再読込</button>
   </div>
-  <p class="hint">月の絞り込みは「請求日（売上）」で行います。</p>
+  <p class="hint">年度（4月〜翌年3月）・月の絞り込みは「請求日（売上）」で行います。</p>
   <div class="msg" id="msgLed" role="status"></div>
   <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>発行日（仕入）</th><th>メーカー</th><th>商品</th><th class="r">数量</th><th class="r">金額</th><th class="r">税金</th><th class="r">税込</th><th class="r">粗利率</th><th class="r">売買価格</th><th class="r">粗利額</th><th>請求先</th><th>請求日（売上）</th><th>支払期日</th><th>証憑</th><th></th></tr></thead><tbody></tbody></table></div>
   <p class="hint" id="ledCount"></p>
 </section>
 
 <section id="v-report" hidden>
-  <div class="about">選んだ月の売上・粗利を、請求日（売上）を基準に集計します。<br>請求先別・メーカー別の内訳と、まだ請求していない売価の合計も確認できます。<br>「Driveに報告書を保存」で、月次売上報告フォルダに報告書を残せます。</div>
-  <div class="row"><input type="month" id="rMonth" style="width:auto" aria-label="報告月"><button class="pri" id="btnDoc" type="button">Driveに報告書を保存</button><button id="btnCopy" type="button">本文をコピー</button></div>
-  <div class="msg" id="msgRep" role="status"></div>
-  <h2>12か月の売上推移（売買価格・税抜）</h2>
+  <div class="about">ピース商会の決算期（4月〜翌年3月）に合わせ、選んだ年度の売上・粗利を4月から順に並べます。<br>集計は請求日（売上）を基準にし、月ごとの表と年度合計、請求先別・メーカー別の内訳を出します。<br>まだ請求していない売価の合計も、ここで確かめられます。</div>
+  <div class="row"><select id="rFy" style="width:auto" aria-label="年度"></select></div>
+  <h2 id="barsH">月別の売上（売買価格・税抜）</h2>
   <div class="bars" id="bars"></div>
-  <h2>報告書</h2>
-  <div class="rep" id="rep"></div>
+  <div class="rep" id="rep" style="margin-top:24px"></div>
 </section>
 </div>
 <div id="drw" hidden><div class="dbk" data-dclose></div><aside class="dpn" role="dialog" aria-modal="true" aria-labelledby="dT"><div class="dh"><b id="dT">原本</b><span class="row" style="gap:8px"><a id="dL" href="#" target="_blank" rel="noopener" class="hint">Driveで開く</a><button type="button" class="pvclose" data-dclose>× 閉じる</button></span></div><div id="dB" class="db"></div></aside></div>
@@ -281,12 +280,14 @@ function evid(list){const m=new Map();list.forEach(r=>{const k=r["取引ID"]||"r
     return {id,g,r,sell,gp,cost:sell?sell-gp:sum(g,"金額"),bill:pick("請求日売上"),due:pick("支払期日"),cust:String(r["請求先"]||"").trim(),maker:String(r["メーカー"]||"").trim()}})}
 const billedE=()=>evid(live()).filter(e=>e.bill&&e.sell);
 const unbilledE=()=>evid(live()).filter(e=>!e.bill&&e.sell);
-function renderAll(){renderKpi();renderLedger();renderBill();renderLists();renderPick();if(!$("#v-report").hidden)renderReport()}
+function renderAll(){renderKpi();fillFMonth();renderLedger();renderBill();renderLists();renderPick();if(!$("#v-report").hidden)renderReport()}
 function renderKpi(){
   const m=today().slice(0,7),B=billedE(),cur=B.filter(e=>ym(e.bill)===m),prev=B.filter(e=>ym(e.bill)===prevM(m));
   const S=a=>a.reduce((t,e)=>t+e.sell,0),G=a=>a.reduce((t,e)=>t+e.gp,0);
   const s=S(cur),g=G(cur),ps=S(prev);
   $("#kSales").textContent=yen(s);$("#kDiff").textContent=ps?`前月比 ${Math.round(s/ps*100)}%`:"";
+  const Y=fyOf(m),fa=B.filter(e=>fyOf(ym(e.bill))===Y&&ym(e.bill)<=m),fs=S(fa),fg=G(fa);
+  $("#kFyL").textContent=`${Y}年度の売上累計（4月〜）`;$("#kFy").textContent=yen(fs);$("#kFyGp").textContent=fs?`粗利 ${yen(fg)}（${pct(fg,fs)}）`:"";
   $("#kGp").textContent=yen(g);$("#kGpR").textContent=s?`粗利率 ${pct(g,s)}`:"";
   const ub=unbilledE();$("#kUnb").textContent=yen(S(ub));$("#kUnbN").textContent=ub.length?`${ub.length}件`:"";
   const ov=B.filter(e=>e.due&&e.due<today());$("#kOver").textContent=ov.length?`${ov.length}件 ${yen(S(ov))}`:"なし";
@@ -296,7 +297,8 @@ function fillCustSel(v){const el=$("#custSel");if(!el)return;const cur=v!==undef
 function renderLists(){const o=a=>[...new Set(a.map(v=>String(v||"").trim()).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join("");$("#makers").innerHTML=o(live().map(r=>r["メーカー"]));fillCustSel();$("#custs").innerHTML=o([...CUSTS,...live().map(r=>r["請求先"]),...bills.filter(b=>String(b["削除"]).toUpperCase()!=="TRUE").map(b=>b["請求先名"])])}
 function renderLedger(){
   const m=$("#fMonth").value,st=$("#fState").value,q=$("#fQ").value.trim().toLowerCase();
-  const list=live().filter(r=>(!m||ym(r["請求日売上"])===m)&&(!st||(st==="billed")===!!normDate(r["請求日売上"]))&&(!q||[r["メーカー"],r["商品"],r["請求先"]].join(" ").toLowerCase().includes(q)));
+  const inP=d=>{const k=ym(d);if(!m)return true;if(!k)return false;return m.startsWith("FY")?fyOf(k)===+m.slice(2):k===m};
+  const list=live().filter(r=>inP(r["請求日売上"])&&(!st||(st==="billed")===!!normDate(r["請求日売上"]))&&(!q||[r["メーカー"],r["商品"],r["請求先"]].join(" ").toLowerCase().includes(q)));
   /* 証憑（取引ID）ごとにまとめ、日付の新しい順 */
   const G=new Map();list.forEach(r=>{const k=r["取引ID"]||"row"+r._row;if(!G.has(k))G.set(k,[]);G.get(k).push(r)});
   const dt=r=>normDate(r["発行日"])||normDate(r["領収日"])||normDate(r["登録日"]);
@@ -626,38 +628,41 @@ $("#qRun").onclick=async()=>{
 
 /* report */
 const prevM=m=>{let[y,mo]=m.split("-").map(Number);mo--;if(!mo){mo=12;y--}return `${y}-${pad(mo)}`};
+/* 決算期は4月〜翌年3月。年度＝4月が属する年 */
+const fyOf=m=>{if(!m)return NaN;const[y,mo]=m.split("-").map(Number);return mo>=4?y:y-1};
+const fyMonths=Y=>[4,5,6,7,8,9,10,11,12,1,2,3].map(mo=>`${mo>=4?Y:Y+1}-${pad(mo)}`);
+const fyLabel=Y=>`${Y}年度（${Y}年4月〜${Y+1}年3月）`;
+function fyList(){const cur=fyOf(today().slice(0,7)),s=new Set([cur]);live().forEach(r=>{const k=ym(r["請求日売上"]);if(k)s.add(fyOf(k))});return [...s].sort((a,b)=>b-a)}
+function fillFMonth(){const el=$("#fMonth"),v=el.value;el.innerHTML='<option value="">すべての期間</option>'+fyList().map(Y=>`<optgroup label="${Y}年度"><option value="FY${Y}">${fyLabel(Y)} すべて</option>${fyMonths(Y).map(k=>`<option value="${k}">${k.slice(0,4)}年${+k.slice(5)}月</option>`).join("")}</optgroup>`).join("");el.value=[...el.options].some(o=>o.value===v)?v:""}
 function monthData(m){
   const s=billedE().filter(e=>ym(e.bill)===m);
   const grp=k=>{const o={};s.forEach(e=>{const n=e[k]||"（未設定）";o[n]=o[n]||{sell:0,gp:0,cost:0};o[n].sell+=e.sell;o[n].gp+=e.gp;o[n].cost+=e.cost});return Object.entries(o).sort((a,b)=>b[1].sell-a[1].sell)};
   const T=k=>s.reduce((t,e)=>t+e[k],0);
   return {s,sell:T("sell"),cost:T("cost"),gp:T("gp"),byC:grp("cust"),byM:grp("maker")};
 }
-const tbl=(head,list)=>`<div class="scroll"><table><thead><tr><th>${head}</th><th class="r">売上</th><th class="r">仕入</th><th class="r">粗利</th><th class="r">粗利率</th></tr></thead><tbody>${list.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="r num">${yen(v.sell)}</td><td class="r num">${yen(v.cost)}</td><td class="r num">${yen(v.gp)}</td><td class="r num">${pct(v.gp,v.sell)}</td></tr>`).join("")||'<tr><td colspan="5">この月の請求はありません。</td></tr>'}</tbody></table></div>`;
+const tbl=(head,list)=>`<div class="scroll"><table><thead><tr><th>${head}</th><th class="r">売上</th><th class="r">仕入</th><th class="r">粗利</th><th class="r">粗利率</th></tr></thead><tbody>${list.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="r num">${yen(v.sell)}</td><td class="r num">${yen(v.cost)}</td><td class="r num">${yen(v.gp)}</td><td class="r num">${pct(v.gp,v.sell)}</td></tr>`).join("")||'<tr><td colspan="5">この年度の請求はありません。</td></tr>'}</tbody></table></div>`;
+function fyData(Y){
+  const ms=fyMonths(Y),s=billedE().filter(e=>fyOf(ym(e.bill))===Y);
+  const grp=k=>{const o={};s.forEach(e=>{const n=e[k]||"（未設定）";o[n]=o[n]||{sell:0,gp:0,cost:0};o[n].sell+=e.sell;o[n].gp+=e.gp;o[n].cost+=e.cost});return Object.entries(o).sort((a,b)=>b[1].sell-a[1].sell)};
+  const T=k=>s.reduce((t,e)=>t+e[k],0);
+  return {ms,s,md:ms.map(monthData),sell:T("sell"),cost:T("cost"),gp:T("gp"),byC:grp("cust"),byM:grp("maker")};
+}
 function renderReport(){
-  const m=$("#rMonth").value||today().slice(0,7);$("#rMonth").value=m;
-  const months=[];let x=m;for(let i=0;i<12;i++){months.unshift(x);x=prevM(x)}
-  const ds=months.map(monthData),mx=Math.max(1,...ds.map(d=>d.sell));
-  $("#bars").innerHTML=months.map((k,i)=>`<div class="bar ${k===m?"cur":""}"><span class="num">${esc(k.replace("-","/"))}</span><span><i style="width:${(ds[i].sell/mx*100).toFixed(1)}%"></i></span><span class="num">${yen(ds[i].sell)}</span></div>`).join("");
-  const d=monthData(m),p=monthData(prevM(m)),[Y,M]=m.split("-");
+  const sel=$("#rFy"),cur=fyOf(today().slice(0,7)),ys=fyList();
+  const keep=+sel.value||cur;sel.innerHTML=ys.map(y=>`<option value="${y}">${fyLabel(y)}</option>`).join("");sel.value=ys.includes(keep)?keep:cur;
+  const Y=+sel.value,d=fyData(Y),p=fyData(Y-1),nowM=today().slice(0,7),mx=Math.max(1,...d.md.map(x=>x.sell));
+  $("#barsH").textContent=`${fyLabel(Y)}の月別売上（売買価格・税抜）`;
+  $("#bars").innerHTML=d.ms.map((k,i)=>`<div class="bar ${k===nowM?"cur":""}"><span class="num">${esc(k.slice(0,4))}/${+k.slice(5)}月</span><span><i style="width:${(d.md[i].sell/mx*100).toFixed(1)}%"></i></span><span class="num">${yen(d.md[i].sell)}</span></div>`).join("");
   const ub=unbilledE();
-  $("#rep").innerHTML=`<h3 style="margin-top:0">${Y}年${+M}月 売上報告</h3>
-  <p><b>売上（売買価格・税抜）${yen(d.sell)}</b>　${p.sell?`前月比 ${Math.round(d.sell/p.sell*100)}%（前月 ${yen(p.sell)}）`:"前月の請求はありません"}<br>仕入 ${yen(d.cost)}　粗利 ${yen(d.gp)}　粗利率 ${pct(d.gp,d.sell)}　証憑 ${d.s.length}件</p>
-  ${(()=>{const bl=liveBills().filter(b=>ym(b["請求日"])===m);return `<p>発行した請求書（ツカエル経理） ${bl.length}件　請求額合計（税込） <b>${yen(bl.reduce((t,b)=>t+num(b["請求額"]),0))}</b></p>`})()}
+  $("#rep").innerHTML=`<h3 style="margin-top:0">${fyLabel(Y)}</h3>
+  <p><b>売上（売買価格・税抜）${yen(d.sell)}</b>　${p.sell?`前年度比 ${Math.round(d.sell/p.sell*100)}%（前年度 ${yen(p.sell)}）`:"前年度の請求はありません"}<br>仕入 ${yen(d.cost)}　粗利 ${yen(d.gp)}　粗利率 ${pct(d.gp,d.sell)}　証憑 ${d.s.length}件</p>
+  <h4>月ごとの売上・粗利（4月から順）</h4><div class="scroll"><table><thead><tr><th>月</th><th class="r">売上</th><th class="r">仕入</th><th class="r">粗利</th><th class="r">粗利率</th><th class="r">証憑</th><th class="r">累計売上</th></tr></thead><tbody>${(()=>{let c=0;return d.ms.map((k,i)=>{const x=d.md[i];c+=x.sell;return `<tr${k===nowM?' class="sub"':""}><td class="num">${esc(k.slice(0,4))}年${+k.slice(5)}月</td><td class="r num">${yen(x.sell)}</td><td class="r num">${yen(x.cost)}</td><td class="r num">${yen(x.gp)}</td><td class="r num">${x.sell?pct(x.gp,x.sell):""}</td><td class="r num">${x.s.length}件</td><td class="r num">${yen(c)}</td></tr>`}).join("")})()}<tr class="sub"><td>年度合計</td><td class="r num">${yen(d.sell)}</td><td class="r num">${yen(d.cost)}</td><td class="r num">${yen(d.gp)}</td><td class="r num">${d.sell?pct(d.gp,d.sell):""}</td><td class="r num">${d.s.length}件</td><td></td></tr></tbody></table></div>
   <h4>請求先別</h4>${tbl("請求先",d.byC)}
   <h4>メーカー別</h4>${tbl("メーカー",d.byM)}
-  <h4>明細（証憑ごと）</h4><div class="scroll"><table><thead><tr><th>請求日</th><th>請求先</th><th>メーカー</th><th>商品</th><th class="r">仕入</th><th class="r">売買価格</th><th class="r">粗利</th><th>支払期日</th></tr></thead><tbody>${d.s.slice().sort((a,b)=>a.bill.localeCompare(b.bill)).map(e=>`<tr><td class="num">${esc(e.bill)}</td><td>${esc(e.cust)}</td><td>${esc(e.maker)}</td><td>${esc(e.r["商品"])}${e.g.length>1?` ほか${e.g.length-1}件`:""}</td><td class="r num">${yen(e.cost)}</td><td class="r num">${yen(e.sell)}</td><td class="r num">${yen(e.gp)}</td><td class="num">${esc(e.due)}</td></tr>`).join("")||'<tr><td colspan="8">―</td></tr>'}</tbody></table></div>
   <h4>未請求（売買価格は決まっていて請求日（売上）が空の証憑）</h4><p>${ub.length}件　${yen(ub.reduce((t,e)=>t+e.sell,0))}</p>
-  <p class="hint">集計基準：「請求日（売上）」がその月にあり、売買価格が入っている証憑（取消分を除く）。売上・粗利は税抜。仕入は売価を決めたときの仕入額（売買価格−粗利）。作成 ${esc(today())}</p>`;
+  <p class="hint">集計基準：「請求日（売上）」がその年度（4月1日〜翌年3月31日）にあり、売買価格が入っている証憑（取消分を除く）。売上・粗利は税抜。仕入は売価を決めたときの仕入額（売買価格−粗利）。</p>`;
 }
-$("#rMonth").addEventListener("change",renderReport);
-$("#btnCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("#rep").innerText);say("#msgRep","コピーしました。")}catch{say("#msgRep","コピーできませんでした。本文を選択してコピーしてください。",true)}};
-$("#btnDoc").onclick=async()=>{
-  if(!mcp)return;const b=$("#btnDoc");b.disabled=true;const m=$("#rMonth").value,[Y,M]=m.split("-");say("#msgRep","Driveに保存中…");
-  try{const html=`<html><head><meta charset="utf-8"></head><body>${$("#rep").innerHTML}<p style="margin-top:24px;text-align:center;font-size:12px;color:#5E6B78">© shintatsu 2026 ｜ ピース商会売上管理</p></body></html>`;
-    const r=await mcp.callTool(DRV,"create_file",{title:`${Y}年${pad(M)}月_売上報告`,parentId:CFG.folderReport,textContent:html,contentMimeType:"text/html"});
-    const p=r.payload&&(r.payload.content||r.payload)||{};const u=String(p.viewUrl||"");
-    const m2=$("#msgRep");m2.classList.remove("err");m2.innerHTML=`「月次売上報告」フォルダにGoogleドキュメントで保存しました。${u.startsWith("https://")?` <a href="${esc(u)}" target="_blank" rel="noopener">開く</a>`:""}`}
-  catch(e){say("#msgRep",errText(e),true)}b.disabled=false};
+$("#rFy").addEventListener("change",renderReport);
 
 /* boot */
 resetForm();route();renderAll();renderQ();
