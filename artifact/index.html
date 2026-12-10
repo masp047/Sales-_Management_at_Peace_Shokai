@@ -807,6 +807,12 @@ $("#mSave").onclick=async()=>{if(!mcp)return;const L=[...new Set(mDraft.map(x=>x
     CUSTS=L;mLen=L.length;mDraft=null;renderMaster();fillCustSel();renderLists();say("#msgM",`保存しました（${L.length}件）。「仕入証憑を登録」の請求先に反映しました。`)}
   catch(e){say("#msgM",errText(e),true)}b.disabled=false};
 
+/* 金額欄は入力中も3桁区切りのカンマを入れる（数量・粗利率の欄は除く）。読み取りは num() がカンマを無視する */
+const MONEY='input.num:not([data-k="qty"]):not(#pGp)';
+const fmtMoney=v=>{let t=half(v).replace(/[^\d.\-]/g,"");if(!t||t==="-")return t;const neg=t.startsWith("-");t=t.replace(/-/g,"");const [i,...d]=t.split(".");const ii=(i.replace(/^0+(?=\d)/,"")||(d.length?"0":""));return (neg?"-":"")+ii.replace(/\B(?=(\d{3})+(?!\d))/g,",")+(d.length?"."+d.join(""):"")};
+document.addEventListener("input",e=>{const el=e.target;if(!el.matches||!el.matches(MONEY)||e.isComposing)return;const pos=el.selectionStart??el.value.length,left=el.value.slice(0,pos).replace(/[^\d.\-０-９．]/g,"").length,nv=fmtMoney(el.value);if(nv===el.value)return;el.value=nv;let c=0,k=0;while(k<nv.length&&c<left){if(/[\d.\-]/.test(nv[k]))c++;k++}try{el.setSelectionRange(k,k)}catch(_){}},true);
+document.addEventListener("change",e=>{const el=e.target;if(el.matches&&el.matches(MONEY))el.value=fmtMoney(el.value)},true);
+
 /* boot */
 resetForm();route();renderAll();renderQ();
 /* ドロワー：Driveの原本をページの中で見る（別ウィンドウを開かない） */
