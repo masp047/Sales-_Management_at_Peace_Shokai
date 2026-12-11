@@ -114,6 +114,26 @@ button,input,select,textarea,optgroup{font-family:inherit}
   header.band .wrap{padding-bottom:14px}
   .row>button,.row>select{flex:1 1 auto}
 }
+/* 行間・余白を広げて窮屈さをなくす（v00.69） */
+body{line-height:1.85}
+.about{line-height:2;padding:14px 18px;margin:0 0 22px}
+.hint,.msg,p{line-height:1.85}
+label{gap:7px}
+th,td{padding:12px 12px}
+fieldset{padding:20px 22px 22px;margin:0 0 24px}
+legend{margin-bottom:4px}
+.g5{row-gap:18px!important;column-gap:18px!important}
+fieldset .row,.row{gap:10px}
+.pick{padding:12px 14px;margin:0 0 14px;gap:10px}
+.drop{min-height:56px}
+h2{margin:38px 0 16px}
+h3,h4{margin:26px 0 12px}
+.k{padding:16px 20px}
+.legend{gap:14px}
+.xsteps{margin:0 0 26px}
+.xbar{margin-top:22px}
+#mTbl input{margin:2px 0}
+@media(max-width:600px){.stack td{padding:5px 0;padding-inline-start:8em}.stack tr{padding-block:14px}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <header class="band"><div class="wrap">
@@ -278,7 +298,7 @@ button,input,select,textarea,optgroup{font-family:inherit}
   <p class="hint">保存先：台帳スプレッドシートのシート「マスタ_請求先」（A列＝請求先名、B列＝並び順）。</p>
 </section>
 <div id="drw" hidden><div class="dbk" data-dclose></div><aside class="dpn" role="dialog" aria-modal="true" aria-labelledby="dT"><div class="dh"><b id="dT">原本</b><span class="row" style="gap:8px"><a id="dL" href="#" target="_blank" rel="noopener" class="hint">Driveで開く</a><button type="button" class="pvclose" data-dclose>× 閉じる</button></span></div><div id="dB" class="db"></div></aside></div>
-<footer class="foot">© shintatsu 2026 ｜ <a href="#admin" class="flink" title="管理者機能（マスタのメンテナンス）">ピース商会売上管理</a> <span class="ver" id="appVer">v00.68</span></footer></main>
+<footer class="foot">© shintatsu 2026 ｜ <a href="#admin" class="flink" title="管理者機能（マスタのメンテナンス）">ピース商会売上管理</a> <span class="ver" id="appVer">v00.69</span></footer></main>
 
 <script>
 {
