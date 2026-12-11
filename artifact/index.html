@@ -389,7 +389,7 @@ td,th{line-height:1.9}
   <p class="hint">保存先：台帳スプレッドシートのシート「マスタ_請求先」（A列＝請求先名、B列＝並び順）。</p>
 </section>
 <div id="drw" hidden><div class="dbk" data-dclose></div><aside class="dpn" role="dialog" aria-modal="true" aria-labelledby="dT"><div class="dh"><b id="dT">原本</b><span class="row" style="gap:8px"><a id="dL" href="#" target="_blank" rel="noopener" class="hint">Driveで開く</a><button type="button" class="pvclose" data-dclose>× 閉じる</button></span></div><div id="dB" class="db"></div></aside></div>
-<footer class="foot">© shintatsu 2026 ｜ <a href="#admin" class="flink" title="管理者機能（マスタのメンテナンス）">ピース商会売上管理</a> <span class="ver" id="appVer">v00.73</span></footer></main>
+<footer class="foot">© shintatsu 2026 ｜ <a href="#admin" class="flink" title="管理者機能（マスタのメンテナンス）">ピース商会売上管理</a> <span class="ver" id="appVer">v00.74</span></footer></main>
 
 <script>
 {
@@ -809,7 +809,9 @@ $("#qRun").onclick=async()=>{
     catch(e){q.status="読取済";q.err="保存できませんでした: "+errText(e)+"（台帳とDriveを確かめてから再実行してください）";ng++}
     renderQ()}
   }finally{qBusy=false;document.body.classList.remove("busy")}
-  say("#msgQ",`${ok}件を保存しました。`+(ng?`${ng}件は保存できませんでした。`:""),!!ng);renderQ();loadLedger(true)};
+  /* 完了したら一覧を空にする（12/11 マスダさん指示）。保存できなかった物と、登録画面で開く物だけ残す */
+  Q=Q.filter(q=>q.status!=="保存済");
+  say("#msgQ",`${ok}件を保存しました。一覧から外しました。`+(ng?`${ng}件は保存できなかったので一覧に残しています。`:"")+(Q.some(q=>q.act==="open")?"登録画面で開く証憑は一覧に残しています。":""),!!ng);renderQ();loadLedger(true)};
 
 /* report */
 const prevM=m=>{let[y,mo]=m.split("-").map(Number);mo--;if(!mo){mo=12;y--}return `${y}-${pad(mo)}`};
