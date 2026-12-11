@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ピース商会 売上管理</title>
-<meta name="claude:search" content="メーカーからの仕入請求書・納品書などの証憑を読み取り、商品ごとの数量・単価・税額を記帳し、粗利率から売買価格を決めて請求先・請求日を管理する売上管理ツール。原本はGoogleドライブに保存し、取引台帳スプレッドシートと月次の売上・粗利報告を作る。白地に青緑を基調にした、やさしい配色の帳簿アプリ。">
+<meta name="claude:search" content="仕入れ先からの仕入請求書・納品書などの証憑を読み取り、商品ごとの数量・単価・税額を記帳し、粗利率から売価を決めて請求先・請求日を管理する売上管理ツール。原本はGoogleドライブに保存し、取引台帳スプレッドシートと月次の売上・粗利報告を作る。白地に青緑を基調にした、やさしい配色の帳簿アプリ。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -232,7 +232,7 @@ ul.lsup{list-style:none;margin:0;padding:0}ul.lsup li{padding:2px 0;white-space:
 <header class="band"><div class="wrap">
   <div class="tbar"><h1>ピース商会 売上管理</h1><button type="button" class="hamb" id="navBtn" aria-label="メニューを開く" aria-expanded="false" aria-controls="mainNav"><span></span><span></span><span></span></button></div>
   <p class="curtab" id="curTab"></p>
-  <p class="sub">仕入の証憑と売上の請求書を読み取って記帳し、粗利率から売買価格を決めます。<span id="conn">接続を確認中…</span></p>
+  <p class="sub">仕入の証憑と売上の請求書を読み取って記帳し、粗利率から売価を決めます。<span id="conn">接続を確認中…</span></p>
   <div class="legend">
     <div class="k"><span>今月の売上（税別）</span><b id="kSales">―</b> <em id="kDiff"></em></div>
     <div class="k"><span id="kFyL">本年度の売上累計（4月〜）</span><b id="kFy">―</b> <em id="kFyGp"></em></div>
@@ -247,7 +247,7 @@ ul.lsup{list-style:none;margin:0;padding:0}ul.lsup li{padding:2px 0;white-space:
 <main class="band"><div class="wrap">
 <section id="v-batch" hidden>
   <div class="about">フォルダにたまった証憑をまとめて読み込み、Claudeが請求書・納品書・領収書・レシートなどに分けます。<br>仕入側の証憑は「未処理で保存」で台帳に記帳し、原本をDriveの「証憑_未処理」に保存します。<br>売価はここでは決めません。あとで「仕入証憑を登録」で1件ずつ開いて決めます。</div>
-  <ol class="xsteps x4" id="qSteps"><li class="on"><b>1</b>証憑を置く</li><li><b>2</b>Claudeで全部読み取る</li><li><b>3</b>分類と内容を確かめる</li><li><b>4</b>まとめて保存</li></ol>
+  <ol class="xsteps x4" id="qSteps"><li class="on"><b>1</b>証憑を置く</li><li><b>2</b>Claudeで全部読み取る</li><li><b>3</b>証憑の種類と内容を確かめる</li><li><b>4</b>まとめて保存</li></ol>
   <div class="pick in1">
     <span class="pkl">読み込む証憑をここに置く</span>
     <div class="drop" id="qDrop" tabindex="0" role="button" aria-label="フォルダを選ぶ"><span>＋ フォルダ・ファイルをここに置く（クリックでフォルダを選択）</span></div>
@@ -256,16 +256,16 @@ ul.lsup{list-style:none;margin:0;padding:0}ul.lsup li{padding:2px 0;white-space:
   </div>
   <input type="file" id="qDir" webkitdirectory directory multiple hidden>
   <input type="file" id="qFiles" accept="image/*,application/pdf" multiple hidden>
-  <p class="hint">Claudeが1枚ずつ読んで、仕入請求書・仕入納品書・仕入見積書・領収書・レシート・売上請求書・その他に分けます。処理は分類に応じて決まります。PDFは3ページ目まで読みます。</p>
+  <p class="hint">Claudeが1枚ずつ読んで、仕入請求書・仕入納品書・仕入見積書・領収書・レシート・売上請求書・その他に分けます。処理は証憑の種類に応じて決まります。PDFは3ページ目まで読みます。</p>
   <div class="alert" id="dupQ" role="alert" hidden></div>
   <div class="msg" id="msgQ" role="status"></div>
-  <div class="scroll"><table class="stack" id="qTbl" style="min-width:1100px"><thead><tr><th>ファイル</th><th>分類</th><th>日付</th><th>相手先</th><th class="r">税込合計</th><th class="r">明細</th><th>処理</th><th>状態</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div class="scroll"><table class="stack" id="qTbl" style="min-width:1100px"><thead><tr><th>ファイル</th><th>証憑の種類</th><th>日付</th><th>仕入れ先・請求先</th><th class="r">税込合計</th><th class="r">明細</th><th>処理</th><th>状態</th><th></th></tr></thead><tbody></tbody></table></div>
   <div class="row" style="margin-top:14px"><button class="pri" type="button" id="qRun" disabled>まとめて保存</button><button type="button" id="qClear">一覧を空にする</button></div>
-  <p class="hint">処理の意味：<b>未処理で保存</b>＝原本をDriveの「証憑_未処理」フォルダに「未処理_請求日_メーカー_請求金額」で保存し、台帳に粗利率が空のまま記帳（あとで「仕入証憑を登録」の「まとめて処理した証憑から選ぶ」で開いて売価を決めます。決めて保存すると原本は「証憑_処理済」フォルダへ移り、名前が「処理済_処理日_メーカー_請求金額」に変わります）。<b>登録画面で開く</b>＝その場で登録画面を開いて処理。<b>原本保存のみ</b>＝Driveに保存するだけで台帳には記録しない。同件のお知らせが出た証憑は、保存後に「取引台帳」で確かめ、不要なほうを「修正」→「取消」にしてください。</p>
+  <p class="hint">処理の意味：<b>未処理で保存</b>＝原本をDriveの「証憑_未処理」フォルダに「未処理_請求日_仕入れ先_請求額」で保存し、台帳に粗利率が空のまま記帳（あとで「仕入証憑を登録」の「まとめて処理した証憑から選ぶ」で開いて売価を決めます。決めて保存すると原本は「証憑_処理済」フォルダへ移り、名前が「処理済_処理日_仕入れ先_請求額」に変わります）。<b>登録画面で開く</b>＝その場で登録画面を開いて処理。<b>原本保存のみ</b>＝Driveに保存するだけで台帳には記録しない。同件のお知らせが出た証憑は、保存後に「取引台帳」で確かめ、不要なほうを「修正」→「取消」にしてください。</p>
 </section>
 
 <section id="v-register">
-  <div class="about">メーカーからの仕入証憑1件を読み取り、商品明細を記載どおりに台帳へ写します。<br>仕入額と粗利率を入れると売価（千円未満切り上げ）と粗利が出るので、請求先を選んで保存します。<br>まとめて処理で保存した未請求の証憑も、すぐ下の選択欄から呼び出して処理できます。</div>
+  <div class="about">仕入れ先からの仕入証憑1件を読み取り、商品明細を記載どおりに台帳へ写します。<br>仕入額と粗利率を入れると売価（千円未満切り上げ）と粗利が出るので、請求先を選んで保存します。<br>まとめて処理で保存した未請求の証憑も、すぐ下の選択欄から呼び出して処理できます。</div>
   <ol class="xsteps x5" id="rSteps"><li class="on"><b>1</b>証憑を置く・選ぶ</li><li><b>2</b>Claudeで読み取る</li><li><b>3</b>仕入の内容を確かめる</li><li><b>4</b>仕入額・粗利率・請求先を入れる</li><li><b>5</b>保存</li></ol>
   <div class="pick in1">
     <span class="pkl">読み込む証憑をここに置く</span>
@@ -276,7 +276,7 @@ ul.lsup{list-style:none;margin:0;padding:0}ul.lsup li{padding:2px 0;white-space:
   <div class="alert" id="dupReg" role="alert" hidden></div>
   <div class="pick">
     <label for="pkQ" class="pkl">まとめて処理した証憑から選ぶ</label>
-    <input type="search" id="pkQ" placeholder="メーカー・商品・日付・番号で検索" style="flex:1 1 220px">
+    <input type="search" id="pkQ" placeholder="仕入れ先・商品・日付・番号で検索" style="flex:1 1 220px">
     <select id="pkSel" aria-label="未請求の証憑" style="flex:2 1 360px"></select>
     <span class="hint" id="pkN" style="margin:0"></span>
   </div>
@@ -285,7 +285,7 @@ ul.lsup{list-style:none;margin:0;padding:0}ul.lsup li{padding:2px 0;white-space:
     <form id="f" autocomplete="off" style="display:block">
       <fieldset><legend>仕入（証憑の内容）<span id="kindBadge" class="kbadge" hidden></span></legend><div class="g5" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px">
         <label>証憑の種類<select name="kind"><option>請求書</option><option>納品書</option><option>見積書</option><option>領収書</option><option>レシート</option><option>その他</option></select></label>
-        <label style="grid-column:span 3">請求元メーカー<input name="maker" required list="makers"></label>
+        <label style="grid-column:span 3">仕入れ先<input name="maker" required list="makers"></label>
         <label>インボイス番号<input name="invNo" placeholder="T＋13桁（記載がなければ ―）" autocomplete="off"></label>
         <label>発行日<input type="date" name="dIss"></label>
         <label>領収日<input type="date" name="dRcpt"></label>
@@ -294,18 +294,18 @@ ul.lsup{list-style:none;margin:0;padding:0}ul.lsup li{padding:2px 0;white-space:
       <div id="pv" hidden></div>
       <fieldset><legend>商品明細（証憑の内容）</legend>
         <div class="scroll"><table class="items" id="itemsT"><thead><tr><th>商品</th><th>数量</th><th>単位</th><th>単価</th><th>税率</th><th class="r">金額</th><th class="r">消費税（記載があれば）</th><th></th></tr></thead><tbody id="lines"></tbody></table></div>
-        <div class="tot" id="docTot"><label>税抜合計<input class="num" id="dSub" inputmode="numeric" style="width:10em"></label><label>消費税<input class="num" id="dTax" inputmode="numeric" style="width:9em"></label><label>税込合計<input class="num" id="dGross" inputmode="numeric" style="width:10em"></label></div>
+        <div class="tot" id="docTot"><label>税別合計<input class="num" id="dSub" inputmode="numeric" style="width:10em"></label><label>消費税<input class="num" id="dTax" inputmode="numeric" style="width:9em"></label><label>税込合計<input class="num" id="dGross" inputmode="numeric" style="width:10em"></label></div>
         <div class="row" style="justify-content:space-between"><p class="hint" id="chk" style="margin:0"></p><span class="row"><button type="button" id="btnLineEdit">明細を直す</button><button type="button" id="btnAdd" hidden>行を追加</button></span></div>
       </fieldset>
       <fieldset><legend>売上（請求先への請求）</legend>
         <div class="g5" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 14px;align-items:end">
-          <label>仕入額（税抜）<input class="num" id="pCost" inputmode="numeric"></label>
+          <label>仕入額（税別）<input class="num" id="pCost" inputmode="numeric"></label>
           <label>粗利率 %<input class="num" id="pGp" inputmode="decimal"></label>
           <label>売価（千円未満切り上げ）<output class="outv" id="pSell">―</output></label>
           <label>粗利額<output class="outv" id="pGpa">―</output></label>
           <label>確定粗利率<output class="outv" id="pGpr">―</output></label>
         </div>
-        <p class="hint">仕入額は明細の税抜合計が自動で入ります。送料を除くなど、必要なら書き換えてください（<button type="button" id="pReset" style="min-height:28px;padding:0 10px;font-size:12px">明細の合計に戻す</button>）。売価は 仕入額 ÷（1 − 粗利率）を千円未満切り上げ、確定粗利率は切り上げ後の率です。</p>
+        <p class="hint">仕入額は明細の税別合計が自動で入ります。送料を除くなど、必要なら書き換えてください（<button type="button" id="pReset" style="min-height:28px;padding:0 10px;font-size:12px">明細の合計に戻す</button>）。売価は 仕入額 ÷（1 − 粗利率）を千円未満切り上げ、確定粗利率は切り上げ後の率です。</p>
         <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin-top:10px">
           <label>請求先<select name="cust" id="custSel"><option value="">（選んでください）</option></select></label>
           <label>請求日（売上）<input type="date" name="dBill"></label>
@@ -319,7 +319,7 @@ ul.lsup{list-style:none;margin:0;padding:0}ul.lsup li{padding:2px 0;white-space:
 </section>
 
 <section id="v-bill" hidden>
-  <div class="about">ツカエル経理で作ったピース商会の請求書を読み取り、請求日・請求先・請求額・支払予定日・番号を記録します。<br>この請求書に含めた仕入証憑を選ぶと、その全行に請求先・請求日（売上）・支払期日を書き込みます。<br>仕入と売上がここで結び付き、月次の売上に数えられるようになります。</div>
+  <div class="about">ツカエル経理で作ったピース商会の請求書を読み取り、請求日・請求先・請求額・支払期日・請求書番号を記録します。<br>この請求書に含めた仕入証憑を選ぶと、その全行に請求先・請求日（売上）・支払期日を書き込みます。<br>仕入と売上がここで紐付き、月次の売上に数えられるようになります。</div>
   <div class="pick in1">
     <span class="pkl">読み込む請求書をここに置く</span>
     <div class="drop" id="bDrop" tabindex="0" role="button" aria-label="請求書ファイルを選ぶ"><span id="bDropIn">＋ 画像・PDFをここに置く（クリックで選択）</span></div>
@@ -333,20 +333,20 @@ ul.lsup{list-style:none;margin:0;padding:0}ul.lsup li{padding:2px 0;white-space:
     <fieldset><legend>請求書の内容</legend><div class="g5" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 14px">
       <label>請求書番号<input name="no"></label>
       <label>請求日<input type="date" name="date" required></label>
-      <label>請求先名<input name="cust" required list="custs"></label>
+      <label>請求先<input name="cust" required list="custs"></label>
       <label>請求額（税込）<input class="num" name="amt" inputmode="numeric" required></label>
-      <label>支払予定日<input type="date" name="due"></label>
+      <label>支払期日<input type="date" name="due"></label>
     </div></fieldset>
     <fieldset><legend>この請求書に入る仕入（未請求の証憑）</legend>
-      <p class="hint">チェックした証憑の全行に、請求先・請求日（売上）・支払期日を書き込みます。読み取った請求先名と同じ請求先の証憑は、最初からチェックが入ります。</p>
-      <div class="scroll"><table class="items" id="bLines" style="min-width:820px"><thead><tr><th></th><th>発行日（仕入）</th><th>メーカー</th><th>商品</th><th class="r">明細</th><th class="r">売価</th><th class="r">税込見込</th><th>請求先（現在）</th></tr></thead><tbody></tbody></table></div>
+      <p class="hint">チェックした証憑の全行に、請求先・請求日（売上）・支払期日を書き込みます。読み取った請求先と同じ請求先の証憑は、最初からチェックが入ります。</p>
+      <div class="scroll"><table class="items" id="bLines" style="min-width:820px"><thead><tr><th></th><th>発行日（仕入）</th><th>仕入れ先</th><th>商品</th><th class="r">明細</th><th class="r">売価</th><th class="r">税込見込</th><th>請求先（現在）</th></tr></thead><tbody></tbody></table></div>
       <div class="tot" id="bTot"></div><p class="hint" id="bChk"></p>
     </fieldset>
     <div class="row"><button class="pri" id="bSave" type="submit">Driveに保存して登録</button></div>
   </form>
   <div class="msg" id="msgBill" role="status"></div>
   <h2>登録した売上請求書</h2>
-  <div class="scroll"><table class="stack" id="bTbl"><thead><tr><th>請求書番号</th><th>請求日</th><th>請求先名</th><th class="r">請求額</th><th>支払予定日</th><th>紐付けた仕入証憑</th><th>請求書</th></tr></thead><tbody></tbody></table></div>
+  <div class="scroll"><table class="stack" id="bTbl"><thead><tr><th>請求書番号</th><th>請求日</th><th>請求先</th><th class="r">請求額</th><th>支払期日</th><th>紐付けた仕入証憑</th><th>請求書</th></tr></thead><tbody></tbody></table></div>
 </section>
 
 <section id="v-ledger" hidden>
@@ -354,12 +354,12 @@ ul.lsup{list-style:none;margin:0;padding:0}ul.lsup li{padding:2px 0;white-space:
   <div class="filters">
     <select id="fMonth" aria-label="請求日（売上）の年度・月"></select>
     <select id="fState" aria-label="状態"><option value="">すべて</option><option value="unbilled">未請求</option><option value="billed">請求済</option></select>
-    <input id="fQ" placeholder="メーカー・商品・請求先で検索" aria-label="検索">
+    <input id="fQ" placeholder="仕入れ先・商品・請求先で検索" aria-label="検索">
     <button id="btnReload" type="button">再読込</button>
   </div>
   <p class="hint">年度（4月〜翌年3月）・月の絞り込みは「請求日（売上）」で行います。</p>
   <div class="msg" id="msgLed" role="status"></div>
-  <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>発行日（仕入）</th><th>メーカー</th><th>商品</th><th class="r">数量</th><th class="r">金額</th><th class="r">税金</th><th class="r">税込</th><th class="r">粗利率</th><th class="r">売買価格</th><th class="r">粗利額</th><th>請求先</th><th>請求日（売上）</th><th>支払期日</th><th>証憑</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>発行日（仕入）</th><th>仕入れ先</th><th>商品</th><th class="r">数量</th><th class="r">金額</th><th class="r">税金</th><th class="r">税込</th><th class="r">粗利率</th><th class="r">売価</th><th class="r">粗利額</th><th>請求先</th><th>請求日（売上）</th><th>支払期日</th><th>証憑</th><th></th></tr></thead><tbody></tbody></table></div>
   <p class="hint" id="ledCount"></p>
 </section>
 
@@ -372,26 +372,26 @@ ul.lsup{list-style:none;margin:0;padding:0}ul.lsup li{padding:2px 0;white-space:
 </section>
 </div>
 <section id="v-xfer" hidden>
-  <div class="about">月次の売上を、月次の売上報告書（Excel）に入れるための画面です。<br>「スプシの内容を表示」で台帳スプレッドシートと同じ内容を画面に出し、マスダさんが確かめます。<br>確かめた後に「売上報告書に追加」を押すと、Excelの売上報告書に書き足します（追加の仕組みは準備中）。</div>
+  <div class="about">月次の売上を、月次の売上報告書（Excel）に入れるための画面です。<br>「台帳の内容を表示」で台帳と同じ内容を画面に出し、マスダさんが確かめます。<br>確かめた後に「売上報告書に追加」を押すと、Excelの売上報告書に書き足します（追加の仕組みは準備中）。</div>
   <ol class="xsteps" id="xSteps"><li class="on"><b>1</b>月を選んで表示</li><li><b>2</b>画面で内容を確かめる</li><li><b>3</b>売上報告書に追加</li></ol>
-  <div class="row"><select id="xMonth" style="width:auto" aria-label="転記する月"></select><button class="pri" id="xShow" type="button">スプシの内容を表示</button></div>
+  <div class="row"><select id="xMonth" style="width:auto" aria-label="転記する月"></select><button class="pri" id="xShow" type="button">台帳の内容を表示</button></div>
   <div class="msg" id="msgX" role="status"></div>
-  <div id="xBody"><p class="hint" style="margin-top:16px">月を選んで「スプシの内容を表示」を押してください。</p></div>
+  <div id="xBody"><p class="hint" style="margin-top:16px">月を選んで「台帳の内容を表示」を押してください。</p></div>
   <div class="xbar"><label class="row" style="gap:8px;font-size:14px"><input type="checkbox" id="xOk" style="width:20px;min-height:20px" disabled>内容を確かめました</label><span class="row"><span class="hint" id="xNote">追加の仕組みは、後ほどのご説明を受けて作ります。</span><button class="pri" id="xAdd" type="button" disabled>売上報告書に追加</button></span></div>
 </section>
 <section id="v-admin" hidden>
   <span class="adm-h">管理者機能</span>
-  <div class="about">マスタ（画面で選ぶ名前の一覧）をメンテナンスする画面です。フッターの「ピース商会売上管理」から開きます。<br>変更は台帳スプレッドシートのマスタ用シートに保存され、各画面の選択肢にすぐ反映されます。<br>直したら「保存」を押してください。保存するまでは元に戻せます。</div>
+  <div class="about">マスタ（画面で選ぶ名前の一覧）をメンテナンスする画面です。フッターの「ピース商会売上管理」から開きます。<br>変更は台帳のマスタ用シートに保存され、各画面の選択肢にすぐ反映されます。<br>直したら「保存」を押してください。保存するまでは元に戻せます。</div>
   <h2>仕入証憑を登録</h2>
   <p class="hint">「仕入証憑を登録」画面の売上欄にある「請求先」のプルダウンに出す名前です。上から順に並びます。</p>
   <div class="scroll"><table id="mTbl"><thead><tr><th class="r">順</th><th>請求先に指定する名称</th><th></th></tr></thead><tbody></tbody></table></div>
   <div class="row" style="margin-top:10px"><input id="mNew" placeholder="追加する請求先の名称" style="flex:1 1 280px;width:auto" aria-label="追加する請求先の名称"><button type="button" id="mAdd">行を追加</button></div>
   <div class="row" style="margin-top:14px"><button class="pri" type="button" id="mSave">保存</button><button type="button" id="mUndo">元に戻す</button></div>
   <div class="msg" id="msgM" role="status"></div>
-  <p class="hint">保存先：台帳スプレッドシートのシート「マスタ_請求先」（A列＝請求先名、B列＝並び順）。</p>
+  <p class="hint">保存先：台帳のシート「マスタ_請求先」（A列＝請求先、B列＝並び順）。</p>
 </section>
 <div id="drw" hidden><div class="dbk" data-dclose></div><aside class="dpn" role="dialog" aria-modal="true" aria-labelledby="dT"><div class="dh"><b id="dT">原本</b><span class="row" style="gap:8px"><a id="dL" href="#" target="_blank" rel="noopener" class="hint">Driveで開く</a><button type="button" class="pvclose" data-dclose>× 閉じる</button></span></div><div id="dB" class="db"></div></aside></div>
-<footer class="foot">© shintatsu 2026 ｜ <a href="#admin" class="flink" title="管理者機能（マスタのメンテナンス）">ピース商会売上管理</a> <span class="ver" id="appVer">v00.76</span></footer></main>
+<footer class="foot">© shintatsu 2026 ｜ <a href="#admin" class="flink" title="管理者機能（マスタのメンテナンス）">ピース商会売上管理</a> <span class="ver" id="appVer">v00.77</span></footer></main>
 
 <script>
 {
@@ -493,7 +493,7 @@ function renderLedger(){
   const line=r=>{const url=String(r["証憑URL"]);return `<tr><td class="num">${esc(dt(r))}</td><td>${esc(r["メーカー"])}</td><td>${esc(r["商品"])}</td><td class="r num">${esc(r["数量"])} ${esc(r["単位"])}</td><td class="r num">${yen(num(r["金額"]))}</td><td class="r num">${yen(num(r["税金"]))}</td><td class="r num">${yen(num(r["税込"]))}</td><td class="r num">${r["粗利率"]!==""?esc(num(r["粗利率"]))+"%":""}</td><td class="r num">${num(r["売買価格"])?yen(num(r["売買価格"])):""}</td><td class="r num">${num(r["粗利額"])?yen(num(r["粗利額"])):""}</td><td>${esc(r["請求先"])||'<span class="tag u">未定</span>'}</td><td class="num">${esc(normDate(r["請求日売上"]))||(isSupInv(r)?'<span class="tag">未請求</span>':'<span class="hint">―</span>')}</td><td class="num">${esc(normDate(r["支払期日"]))}</td><td>${url.startsWith("https://")?`<button type="button" class="lk" data-drawer="${esc(url)}" data-title="${esc((r["メーカー"]||"")+"　"+(r["種類"]||""))}">開く</button>`:""}</td><td><button data-edit="${r._row}">修正</button></td></tr>`};
   const subtotal=g=>{const a=sum(g,"金額"),sl=sum(g,"売買価格"),gp=sum(g,"粗利額");return `<tr class="sub"><td colspan="4">証憑計（${g.length}行）${esc(g[0]["種類"])}</td><td class="r num">${yen(a)}</td><td class="r num">${yen(sum(g,"税金"))}</td><td class="r num">${yen(sum(g,"税込"))}</td><td class="r num">${sl?pct(gp,sl):""}</td><td class="r num">${sl?yen(sl):""}</td><td class="r num">${sl?yen(gp):""}</td><td colspan="5"></td></tr>`};
   $("#tbl tbody").innerHTML=groups.length?groups.map(g=>g.map(line).join("")+subtotal(g)).join(""):`<tr><td colspan="15">${rows.length?"条件に合う行はありません。":"まだ記帳がありません。「証憑を登録」から始めてください。"}</td></tr>`;
-  $("#ledCount").textContent=`証憑 ${groups.length}件・${list.length}行　仕入 ${yen(sum(list,"金額"))}　仕入税込 ${yen(sum(list,"税込"))}　売買価格 ${yen(sum(list,"売買価格"))}　粗利 ${yen(sum(list,"粗利額"))}`;
+  $("#ledCount").textContent=`証憑 ${groups.length}件・${list.length}行　仕入 ${yen(sum(list,"金額"))}　仕入税込 ${yen(sum(list,"税込"))}　売価 ${yen(sum(list,"売買価格"))}　粗利 ${yen(sum(list,"粗利額"))}`;
 }
 ["#fMonth","#fState"].forEach(s=>$(s).addEventListener("change",renderLedger));$("#fQ").addEventListener("input",renderLedger);
 $("#btnReload").onclick=()=>loadLedger(true);
@@ -514,8 +514,8 @@ function lineVal(tr){const q=k=>tr.querySelector(`[data-k=${k}]`).value;const t=
 function calcLine(){totals()}
 function docVals(){const g=id=>{const v=$(id).value.trim();return v===""?null:num(v)};return {sub:g("#dSub"),tax:g("#dTax"),gross:g("#dGross")}}
 function totals(){const L=[...LB.rows].map(lineVal);const sa=L.reduce((t,x)=>t+x.amt,0),d=docVals(),msgs=[];
-  if(d.sub!==null&&L.length&&sa!==d.sub)msgs.push(`明細の金額の合計 ${yen(sa)} と税抜合計 ${yen(d.sub)} が ${yen(d.sub-sa)} 違います（明細の読み漏れや送料・値引きがないか確認してください）。`);
-  if(d.sub!==null&&d.tax!==null&&d.gross!==null&&d.sub+d.tax!==d.gross)msgs.push(`税抜合計＋消費税が税込合計と合いません。読み取りを確認してください。`);
+  if(d.sub!==null&&L.length&&sa!==d.sub)msgs.push(`明細の金額の合計 ${yen(sa)} と税別合計 ${yen(d.sub)} が ${yen(d.sub-sa)} 違います（明細の読み漏れや送料・値引きがないか確認してください）。`);
+  if(d.sub!==null&&d.tax!==null&&d.gross!==null&&d.sub+d.tax!==d.gross)msgs.push(`税別合計＋消費税が税込合計と合いません。読み取りを確認してください。`);
   $("#chk").textContent=msgs.join(" ");
   if(!costTouched)$("#pCost").value=(d.sub??sa)?(d.sub??sa).toLocaleString("ja-JP"):"";price()}
 /* 売価 = 仕入額 ÷ (1 − 粗利率) を千円未満切り上げ。確定粗利率 = (売価 − 仕入額) ÷ 売価 */
@@ -551,7 +551,7 @@ function startEdit(n){const r0=rows.find(x=>x._row===n);if(!r0)return;qCur=null;
   g.forEach((x,k)=>addLine({_row:x._row,name:x["商品"],qty:num(x["数量"]),unit:x["単位"],price:num(x["単価"]),amount:num(x["金額"]),tax:pl||g.length===1?(x["税金"]===""?null:num(x["税金"])):null,rate:(()=>{const a=pl||g.length===1?num(x["金額"]):sum(g,"金額"),t=pl||g.length===1?num(x["税金"]):sum(g,"税金");if(!a||!t)return 10;const q=t/a;return q>=0.09?10:q>=0.07?8:q<0.01?0:10})()}));
   $("#dSub").value=sum(g,"金額").toLocaleString("ja-JP");$("#dTax").value=sum(g,"税金")?sum(g,"税金").toLocaleString("ja-JP"):"";$("#dGross").value=sum(g,"税込")?sum(g,"税込").toLocaleString("ja-JP"):"";
   const sell=sum(g,"売買価格"),gpa=sum(g,"粗利額");if(sell){fixedSell=sell;costTouched=true;$("#pCost").value=(sell-gpa).toLocaleString("ja-JP");$("#pGp").placeholder=`現在${Math.round(gpa/sell*1000)/10}%`}totals();
-  $("#editInfo").innerHTML=`${esc(r["取引ID"])}（${g.length}行）を修正中。${/^https:\/\//.test(String(r["証憑URL"]))?`<button type="button" class="lk" data-drawer="${esc(r["証憑URL"])}" data-title="${esc((r["メーカー"]||"")+"　"+(r["種類"]||""))}">原本を開く</button>　`:""}粗利率を入れ直すと売価を計算し直します。<button type="button" id="btnDel">取消（削除フラグ）</button> <button type="button" id="btnCancel">やめる</button>`;$("#btnSave").textContent="台帳を更新";
+  $("#editInfo").innerHTML=`${esc(r["取引ID"])}（${g.length}行）を修正中。${/^https:\/\//.test(String(r["証憑URL"]))?`<button type="button" class="lk" data-drawer="${esc(r["証憑URL"])}" data-title="${esc((r["メーカー"]||"")+"　"+(r["種類"]||""))}">原本を開く</button>　`:""}粗利率を入れ直すと売価を計算し直します。<button type="button" id="btnDel">取消</button> <button type="button" id="btnCancel">やめる</button>`;$("#btnSave").textContent="台帳を更新";
   $("#btnDel").onclick=async()=>{try{for(const x of g)await mcp.callTool(SHT,"update_values",{spreadsheetId:CFG.sheet,range:`${CFG.tab}!W${x._row}`,values:[[true]]});say("#msgReg","取消にしました。行は台帳に残ります。");resetForm();loadLedger(true)}catch(e){say("#msgReg",errText(e),true)}};
   $("#btnCancel").onclick=()=>{resetForm();say("#msgReg","")};}
 $("#btnClear").onclick=()=>{curFile=null;curImg=null;setDrop();$("#btnRead").disabled=true;resetForm();say("#msgReg","")};
@@ -659,7 +659,7 @@ const unbilledGroups=()=>{const m=new Map();live().forEach(r=>{const k=r["取引
 /* 売上請求書に紐付けた仕入証憑（取引ID）を、メーカー・発行日・仕入額と原本リンクで表示（12/11 マスダさん指示） */
 const supLink=id=>{const g=rows.filter(r=>String(r["取引ID"])===id);if(!g.length)return `<li><span class="num">${esc(id)}</span>　<span class="hint">台帳に見つかりません</span></li>`;
   const r=g[0],del=g.every(x=>String(x["削除"]).toUpperCase()==="TRUE"),u=String(r["証憑URL"]||""),amt=sum(g,"金額");
-  return `<li><span>${esc(r["メーカー"]||"（メーカー不明）")}</span>　<span class="num">${esc(normDate(r["発行日"]||r["領収日"]))}</span>　<span class="num">仕入 ${yen(amt)}</span>　<span class="hint">${esc(r["種類"]||"")}・${esc(id)}${del?"・取消済":""}</span>${/^https:\/\//.test(u)?`　<button type="button" class="lk" data-drawer="${esc(u)}" data-title="${esc("仕入証憑　"+(r["メーカー"]||""))}">開く</button>`:""}</li>`};
+  return `<li><span>${esc(r["メーカー"]||"（仕入れ先不明）")}</span>　<span class="num">${esc(normDate(r["発行日"]||r["領収日"]))}</span>　<span class="num">仕入 ${yen(amt)}</span>　<span class="hint">${esc(r["種類"]||"")}・${esc(id)}${del?"・取消済":""}</span>${/^https:\/\//.test(u)?`　<button type="button" class="lk" data-drawer="${esc(u)}" data-title="${esc("仕入証憑　"+(r["メーカー"]||""))}">開く</button>`:""}</li>`};
 function renderBill(){
   const cust=BF.cust.value.trim(),keep=new Set([...document.querySelectorAll("#bLines input[data-gid]:checked")].map(i=>i.dataset.gid));
   const list=unbilledGroups();
@@ -670,7 +670,7 @@ function renderBill(){
   $("#bTbl tbody").innerHTML=lb.length?lb.map(b=>{const u=String(b["証憑URL"]);const ids=String(b["紐付け"]||"").split("、").map(x=>x.trim()).filter(Boolean);return `<tr><td>${esc(b["請求書番号"])}</td><td class="num">${esc(normDate(b["請求日"]))}</td><td>${esc(b["請求先名"])}</td><td class="r num">${yen(num(b["請求額"]))}</td><td class="num">${esc(normDate(b["支払予定日"]))}</td><td class="lnk">${ids.length?`<ul class="lsup">${ids.map(supLink).join("")}</ul>`:'<span class="hint">なし</span>'}</td><td>${u.startsWith("https://")?`<button type="button" class="lk" data-drawer="${esc(u)}" data-title="${esc("請求書　"+(b["請求先名"]||""))}">開く</button>`:""}</td></tr>`}).join(""):'<tr><td colspan="7">まだ登録がありません。</td></tr>';
 }
 function bTotals(){const c=[...document.querySelectorAll("#bLines input[data-gid]:checked")];const sell=c.reduce((t,i)=>t+num(i.dataset.sell),0),inc=c.reduce((t,i)=>t+num(i.dataset.inc),0),amt=num(BF.amt.value);
-  $("#bTot").innerHTML=`<span>選んだ証憑 <b>${c.length}</b></span><span>売価（税抜） <b>${yen(sell)}</b></span><span>税込見込 <b>${yen(inc)}</b></span>`;
+  $("#bTot").innerHTML=`<span>選んだ証憑 <b>${c.length}</b></span><span>売価（税別） <b>${yen(sell)}</b></span><span>税込見込 <b>${yen(inc)}</b></span>`;
   $("#bChk").textContent=amt&&c.length?(Math.abs(amt-inc)<=c.length?`請求額 ${yen(amt)} と一致しています。`:`請求額 ${yen(amt)} と税込見込 ${yen(inc)} に ${yen(amt-inc)} の差があります。行の選び方や端数を確認してください。`):""}
 $("#bLines").addEventListener("change",bTotals);
 BF.amt.addEventListener("change",()=>{BF.amt.value=num(BF.amt.value)?num(BF.amt.value).toLocaleString("ja-JP"):"";bTotals()});
@@ -875,12 +875,12 @@ function renderReport(){
   $("#bars").innerHTML=comboChart(d.ms,d.md,nowM);
   const ub=unbilledE();
   $("#rep").innerHTML=`<h3 style="margin-top:0">${fyLabel(Y)}</h3>
-  <p><b>売上（売買価格・税抜）${yen(d.sell)}</b>　${p.sell?`前年度比 ${Math.round(d.sell/p.sell*100)}%（前年度 ${yen(p.sell)}）`:"前年度の請求はありません"}<br>仕入 ${yen(d.cost)}　粗利 ${yen(d.gp)}　粗利率 ${pct(d.gp,d.sell)}　証憑 ${d.s.length}件</p>
+  <p><b>売上（税別）${yen(d.sell)}</b>　${p.sell?`前年度比 ${Math.round(d.sell/p.sell*100)}%（前年度 ${yen(p.sell)}）`:"前年度の請求はありません"}<br>仕入 ${yen(d.cost)}　粗利 ${yen(d.gp)}　粗利率 ${pct(d.gp,d.sell)}　証憑 ${d.s.length}件</p>
   <h4>月ごとの売上・粗利（4月から順）</h4><div class="scroll"><table><thead><tr><th>月</th><th class="r">売上</th><th class="r">仕入</th><th class="r">粗利</th><th class="r">粗利率</th><th class="r">証憑</th><th class="r">累計売上</th></tr></thead><tbody>${(()=>{let c=0;return d.ms.map((k,i)=>{const x=d.md[i];c+=x.sell;return `<tr${k===nowM?' class="sub"':""}><td class="num">${esc(k.slice(0,4))}年${+k.slice(5)}月</td><td class="r num">${yen(x.sell)}</td><td class="r num">${yen(x.cost)}</td><td class="r num">${yen(x.gp)}</td><td class="r num">${x.sell?pct(x.gp,x.sell):""}</td><td class="r num">${x.s.length}件</td><td class="r num">${yen(c)}</td></tr>`}).join("")})()}<tr class="sub"><td>年度合計</td><td class="r num">${yen(d.sell)}</td><td class="r num">${yen(d.cost)}</td><td class="r num">${yen(d.gp)}</td><td class="r num">${d.sell?pct(d.gp,d.sell):""}</td><td class="r num">${d.s.length}件</td><td></td></tr></tbody></table></div>
   <h4>請求先別</h4>${tbl("請求先",d.byC)}
   <h4>仕入れ先別</h4>${tbl("仕入れ先",d.byM)}
-  <h4>未請求（販売先へまだ請求していないもの）</h4><p>${ub.length}件　仕入 ${yen(ub.reduce((t,e)=>t+e.cost,0))}（税抜）　うち売価決定 ${yen(ub.reduce((t,e)=>t+e.sell,0))}・売価未定 ${ub.filter(e=>!e.sell).length}件</p>
-  <p class="hint">集計基準：「請求日（売上）」がその年度（4月1日〜翌年3月31日）にあり、売買価格が入っている証憑（取消分を除く）。売上・粗利は税抜。仕入は売価を決めたときの仕入額（売買価格−粗利）。</p>`;
+  <h4>未請求（販売先へまだ請求していないもの）</h4><p>${ub.length}件　仕入 ${yen(ub.reduce((t,e)=>t+e.cost,0))}（税別）　うち売価決定 ${yen(ub.reduce((t,e)=>t+e.sell,0))}・売価未定 ${ub.filter(e=>!e.sell).length}件</p>
+  <p class="hint">集計基準：「請求日（売上）」がその年度（4月1日〜翌年3月31日）にあり、売価が入っている証憑（取消分を除く）。売上・粗利は税別。仕入は売価を決めたときの仕入額（売価−粗利）。</p>`;
 }
 $("#rFy").addEventListener("change",renderReport);
 
@@ -898,10 +898,10 @@ $("#xShow").onclick=()=>{const m=$("#xMonth").value,d=monthData(m),list=d.s.slic
   $("#xBody").innerHTML=`<h2>${m.slice(0,4)}年${+m.slice(5)}月　売上報告書のシート「${m}_ピース商会売上報告書」に入る内容</h2>
   <h3>1．売上概要</h3>${sumH}
   <h3>2．売上詳細（1取引1行）</h3><div class="scroll"><table id="xTbl"><thead><tr>${XCOLS.map(c=>`<th${/数量|単価|金額|原価|経費|粗利|利益率|No/.test(c)?' class="r"':""}>${c}</th>`).join("")}</tr></thead><tbody>${rowsH||`<tr><td colspan="${XCOLS.length}">この月の売上はありません。</td></tr>`}${list.length?`<tr class="sub"><td colspan="11">合計</td><td class="r num">${yen(d.sell)}</td><td class="r num">${yen(d.cost)}</td><td class="r num">${yen(0)}</td><td class="r num">${yen(d.gp)}</td><td class="r num">${pct(d.gp,d.sell)}</td><td colspan="3">未発行：${list.filter(e=>!invNo(e)).length}件</td></tr>`:""}</tbody></table></div>
-  <p class="hint">売上報告書の決まり：売上日は納品日、請求書ごとに1取引、備考に請求書No.、取次は売上にしない、税込み価格。画面の金額は今は台帳の税抜の値です（税込みへの直し方は仕組みのご説明の後に決めます）。</p>`;
+  <p class="hint">売上報告書の決まり：売上日は納品日、請求書ごとに1取引、備考に請求書No.、取次は売上にしない、税込み価格。画面の金額は今は台帳の税別の値です（税込みへの直し方は仕組みのご説明の後に決めます）。</p>`;
   $("#xOk").checked=false;$("#xOk").disabled=!list.length;xfStep(list.length?2:1)};
 $("#xOk").onchange=()=>xfStep($("#xOk").checked?3:2);
-$("#xMonth").addEventListener("change",()=>{$("#xBody").innerHTML='<p class="hint" style="margin-top:16px">「スプシの内容を表示」を押してください。</p>';$("#xOk").checked=false;$("#xOk").disabled=true;xfStep(1)});
+$("#xMonth").addEventListener("change",()=>{$("#xBody").innerHTML='<p class="hint" style="margin-top:16px">「台帳の内容を表示」を押してください。</p>';$("#xOk").checked=false;$("#xOk").disabled=true;xfStep(1)});
 
 /* 管理者機能：マスタ（請求先） */
 function renderMaster(){if(!mDraft)mDraft=CUSTS.slice();const tb=$("#mTbl tbody");
