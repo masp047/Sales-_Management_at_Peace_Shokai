@@ -389,7 +389,7 @@ td,th{line-height:1.9}
   <p class="hint">保存先：台帳スプレッドシートのシート「マスタ_請求先」（A列＝請求先名、B列＝並び順）。</p>
 </section>
 <div id="drw" hidden><div class="dbk" data-dclose></div><aside class="dpn" role="dialog" aria-modal="true" aria-labelledby="dT"><div class="dh"><b id="dT">原本</b><span class="row" style="gap:8px"><a id="dL" href="#" target="_blank" rel="noopener" class="hint">Driveで開く</a><button type="button" class="pvclose" data-dclose>× 閉じる</button></span></div><div id="dB" class="db"></div></aside></div>
-<footer class="foot">© shintatsu 2026 ｜ <a href="#admin" class="flink" title="管理者機能（マスタのメンテナンス）">ピース商会売上管理</a> <span class="ver" id="appVer">v00.74</span></footer></main>
+<footer class="foot">© shintatsu 2026 ｜ <a href="#admin" class="flink" title="管理者機能（マスタのメンテナンス）">ピース商会売上管理</a> <span class="ver" id="appVer">v00.75</span></footer></main>
 
 <script>
 {
@@ -835,16 +835,31 @@ function fyData(Y){
   return {ms,s,md:ms.map(monthData),sell:T("sell"),cost:T("cost"),gp:T("gp"),byC:grp("cust"),byM:grp("maker")};
 }
 /* 売上推移：縦軸＝金額、横軸＝月。売上は棒、粗利額は折れ線 */
+/* 年度グラフ：手描きの3D風（12/11 マスダさん指示 v00.75） */
 function comboChart(ms,md,nowM){
-  const W=960,H=340,L=86,Rm=16,T=14,Bm=40,pw=W-L-Rm,ph=H-T-Bm;
+  const W=960,H=350,L=86,Rm=26,T=26,Bm=40,pw=W-L-Rm,ph=H-T-Bm,DX=11,DY=8;
   const raw=Math.max(1,...md.map(x=>Math.max(x.sell,x.gp)));const e=Math.pow(10,Math.floor(Math.log10(raw))-1),st=[1,2,2.5,5,10].map(k=>k*e).find(k=>raw/k<=5)||10*e,top=Math.ceil(raw/st)*st;
-  const y=v=>T+ph-(Math.max(0,v)/top)*ph,cw=pw/ms.length,bw=cw*0.56,cx=i=>L+cw*i+cw/2;
-  let g="";for(let v=0;v<=top+1e-6;v+=st)g+=`<line x1="${L}" x2="${W-Rm}" y1="${y(v)}" y2="${y(v)}" stroke="var(--gray)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${yen(v)}</text>`;
-  const bars=md.map((x,i)=>x.sell>0?`<g>${`<rect x="${cx(i)-bw/2}" y="${y(x.sell)}" width="${bw}" height="${T+ph-y(x.sell)}" fill="${ms[i]===nowM?"var(--blue)":"var(--gbar)"}"/>`}<title>${ms[i].slice(0,4)}年${+ms[i].slice(5)}月 売上 ${yen(x.sell)}</title></g>`:"").join("");
-  const pts=md.map((x,i)=>[cx(i),y(x.gp)]);
-  const dots=md.map((x,i)=>`<g><circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="3.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/><title>${ms[i].slice(0,4)}年${+ms[i].slice(5)}月 粗利額 ${yen(x.gp)}</title></g>`).join("");
-  const xl=ms.map((k,i)=>`<text x="${cx(i)}" y="${H-Bm+18}" text-anchor="middle"${k===nowM?' style="fill:var(--ink);font-weight:700"':""}>${+k.slice(5)}月</text>${i===0||k.endsWith("-01")?`<text x="${cx(i)}" y="${H-Bm+34}" text-anchor="middle">${k.slice(0,4)}年</text>`:""}`).join("");
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="月別の売上（棒）と粗利額（折れ線）">${g}<line x1="${L}" x2="${W-Rm}" y1="${T+ph}" y2="${T+ph}" stroke="var(--mut)"/>${bars}<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>${dots}${xl}</svg>`;
+  const y=v=>T+ph-(Math.max(0,v)/top)*ph,cw=pw/ms.length,bw=cw*0.5,cx=i=>L+cw*i+cw/2-DX/2,by=T+ph;
+  let sd=7;const rnd=()=>{sd=(sd*9301+49297)%233280;return sd/233280-.5};
+  const j=(v,a=1.4)=>(v+rnd()*a).toFixed(1);
+  /* 2点間を少し揺らした手描き線 */
+  const seg=(x1,y1,x2,y2)=>{const mx=(x1+x2)/2+rnd()*2.2,my=(y1+y2)/2+rnd()*2.2;return `M${j(x1)},${j(y1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${j(x2)},${j(y2)}`};
+  const poly=P=>`M${j(P[0][0])},${j(P[0][1])} `+P.map((p,k)=>{const q=P[(k+1)%P.length];return `Q${((p[0]+q[0])/2+rnd()*2.2).toFixed(1)},${((p[1]+q[1])/2+rnd()*2.2).toFixed(1)} ${j(q[0])},${j(q[1])}`}).join(" ")+"Z";
+  const sk=(P,fill,sw=1.6)=>`<path d="${poly(P)}" fill="${fill}" stroke="none"/><path d="${poly(P)}" fill="none" stroke="var(--ink)" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/><path d="${poly(P)}" fill="none" stroke="var(--ink)" stroke-width=".7" stroke-linecap="round" opacity=".55"/>`;
+  let g="";for(let v=0;v<=top+1e-6;v+=st)g+=`<path d="${seg(L,y(v),W-Rm,y(v))}" fill="none" stroke="var(--gray)" stroke-width="1"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${yen(v)}</text>`;
+  /* 床（奥行き） */
+  const floor=sk([[L,by],[W-Rm-DX,by],[W-Rm,by-DY],[L+DX,by-DY]],"var(--xpale)",1.2);
+  const bars=md.map((x,i)=>{if(!(x.sell>0))return "";const x0=cx(i)-bw/2,x1=cx(i)+bw/2,y0=y(x.sell),cur=ms[i]===nowM;
+    const fr=cur?"#1656A5":"#B8C6D8",tp=cur?"#5C8BC9":"#DCE4EE",sdc=cur?"#0F3F7A":"#8FA2BB";
+    let hat="";for(let hx=x0+7;hx<x1+(by-y0);hx+=9){const ax=Math.min(hx,x1),ay=y0+(hx>x1?hx-x1:0),bx=Math.max(x0,hx-(by-y0)),byy=hx-(by-y0)<x0?y0+(hx-x0):by;if(byy>ay+3)hat+=`<path d="${seg(ax,ay,bx,byy)}" fill="none" stroke="${cur?"#fff":"var(--ink)"}" stroke-width=".8" opacity="${cur?.35:.25}"/>`}
+    return `<g>${sk([[x1,y0],[x1+DX,y0-DY],[x1+DX,by-DY],[x1,by]],sdc)}${sk([[x0,y0],[x0+DX,y0-DY],[x1+DX,y0-DY],[x1,y0]],tp)}${sk([[x0,y0],[x1,y0],[x1,by],[x0,by]],fr)}${hat}<title>${ms[i].slice(0,4)}年${+ms[i].slice(5)}月 売上 ${yen(x.sell)}</title></g>`}).join("");
+  const pts=md.map((x,i)=>[cx(i)+DX/2,y(x.gp)-DY/2]);
+  const line=pts.slice(1).map((p,k)=>seg(pts[k][0],pts[k][1],p[0],p[1])).join(" ");
+  const shadow=pts.slice(1).map((p,k)=>seg(pts[k][0]+4,pts[k][1]+4,p[0]+4,p[1]+4)).join(" ");
+  const dots=md.map((x,i)=>{const [px,py]=pts[i];const c=(r,o)=>{let d="";for(let a=0;a<=6.5;a+=.7){const rr=r+rnd()*1;d+=(a?"L":"M")+(px+o+Math.cos(a)*rr).toFixed(1)+","+(py+o+Math.sin(a)*rr).toFixed(1)}return d};
+    return `<g><path d="${c(5,3)}" fill="var(--gray)" opacity=".8"/><path d="${c(5,0)}" fill="#fff" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/><title>${ms[i].slice(0,4)}年${+ms[i].slice(5)}月 粗利額 ${yen(x.gp)}</title></g>`}).join("");
+  const xl=ms.map((k,i)=>`<text x="${cx(i)+DX/2}" y="${H-Bm+18}" text-anchor="middle"${k===nowM?' style="fill:var(--ink);font-weight:700"':""}>${+k.slice(5)}月</text>${i===0||k.endsWith("-01")?`<text x="${cx(i)+DX/2}" y="${H-Bm+34}" text-anchor="middle">${k.slice(0,4)}年</text>`:""}`).join("");
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="月別の売上（立体の棒）と粗利額（折れ線）">${g}${floor}<path d="${seg(L,by,W-Rm-DX,by)}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>${bars}<path d="${shadow}" fill="none" stroke="var(--gray)" stroke-width="3.2" stroke-linecap="round" opacity=".9"/><path d="${line}" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>${dots}${xl}</svg>`;
 }
 function renderReport(){
   const sel=$("#rFy"),cur=fyOf(today().slice(0,7)),ys=fyList();
