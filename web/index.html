@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ピース商会売上管理（テスト版）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFFFFF;--ink:#1C2530;--sub:#5B6570;--line:#D9DDE1;--pri:#1656A5;--warn:#B3261E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",sans-serif;font-size:15px;line-height:2.1}
+header{display:flex;align-items:center;gap:14px;padding:18px 28px;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:20px;font-weight:700}
+.badge{border:1px solid var(--warn);color:var(--warn);border-radius:3px;padding:0 8px;font-size:12px;line-height:22px}
+nav{display:flex;flex-wrap:wrap;gap:4px;padding:0 28px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;font:inherit;color:var(--sub);cursor:pointer}
+nav button[aria-selected="true"]{color:var(--pri);border-bottom-color:var(--pri);font-weight:700}
+main{padding:24px 28px 48px;max-width:1100px}
+h2{font-size:18px;margin:8px 0 16px}
+section{border-top:1px solid var(--line);padding:18px 0}
+label{display:block;color:var(--sub);font-size:13px}
+input{font:inherit;width:100%;max-width:560px;padding:8px 12px;border:1px solid var(--line);border-radius:8px}
+button.pri,button.sec{font:inherit;border-radius:8px;padding:6px 18px;cursor:pointer}
+button.pri{background:var(--pri);color:#fff;border:1px solid var(--pri)}
+button.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;max-width:640px}
+th,td{text-align:left;border-bottom:1px solid var(--line);padding:12px 10px}
+th{color:var(--sub);font-weight:500;width:40%}
+.hint{color:var(--sub);font-size:13px}
+.err{color:var(--warn)}
+footer{border-top:1px solid var(--line);padding:16px 28px;color:var(--sub);font-size:13px}
+@media (max-width:760px){header,nav,main,footer{padding-left:16px;padding-right:16px}}
+</style>
+</head>
+<body>
+<header><h1>ピース商会売上管理</h1><span class="badge">テスト版</span></header>
+<nav id="tabs" role="tablist"></nav>
+<main id="view"></main>
+<footer>ピース商会売上管理 <span id="appVer">v01.01</span>（テスト版）</footer>
+
+<script>
+const VERSION = "v01.01";
+// 画面の一覧（全体設計書 6章の順）。土台の段ではホームと設定だけ動かす。
+const SCREENS = [
+  ["home","ホーム"],["import","証憑を取り込む"],["price","売価を決める"],["issue","見積書・請求書を作る"],
+  ["evidence","仕入証憑"],["issued","見積書・請求書"],["search","検索"],["report","月次報告書"],["settings","接続の設定"]
+];
+// GASの呼び先と合言葉は、このファイルに書かない。初回に画面で入れて、この端末にだけ記憶する。
+const store = {
+  get url(){ return localStorage.getItem("psm.gasUrl") || ""; },
+  get key(){ return localStorage.getItem("psm.key") || ""; },
+  save(url,key){ localStorage.setItem("psm.gasUrl",url.trim()); localStorage.setItem("psm.key",key.trim()); }
+};
+
+/** GASへの呼び出し。本番で Xserver に移すときは、この関数の呼び先だけを変える。 */
+async function api(action, payload = {}) {
+  if (!store.url || !store.key) throw new Error("接続の設定がまだです");
+  const res = await fetch(store.url, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ key: store.key, action, payload })
+  });
+  const out = await res.json();
+  if (!out.ok) throw new Error(out.error || "うまくいきませんでした");
+  return out.data;
+}
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function renderTabs(cur){
+  $("#tabs").innerHTML = SCREENS.map(([id,name]) =>
+    `<button role="tab" aria-selected="${id===cur}" data-id="${id}">${name}</button>`).join("");
+  $("#tabs").querySelectorAll("button").forEach(b => b.onclick = () => go(b.dataset.id));
+}
+
+function go(id){
+  if (!store.url || !store.key) id = "settings";
+  location.hash = id;
+  renderTabs(id);
+  (VIEWS[id] || VIEWS.soon)(id);
+}
+
+const VIEWS = {
+  async home(){
+    $("#view").innerHTML = `<h2>ホーム</h2><section><p class="hint">台帳とのつながりを確かめています…</p></section>`;
+    try {
+      const d = await api("ping");
+      $("#view").innerHTML = `<h2>ホーム</h2>
+        <section><table>
+          <tr><th>つながり</th><td>台帳につながりました（${esc(d.version)}・${d.env==="test"?"テスト版":"本番"}）</td></tr>
+          <tr><th>今の年度</th><td>${esc(d.fiscalYear)}年度（${esc(d.fiscalYear)}年4月〜${esc(d.fiscalYear+1)}年3月）</td></tr>
+          <tr><th>仕入証憑</th><td>${d.counts["仕入証憑"]}件</td></tr>
+          <tr><th>見積書</th><td>${d.counts["見積書"]}件</td></tr>
+          <tr><th>請求書</th><td>${d.counts["請求書"]}件</td></tr>
+          <tr><th>紐付け</th><td>${d.counts["紐付け"]}件</td></tr>
+          <tr><th>Claude API のキー</th><td>${d.claudeKey?"設定済み":"<span class='err'>まだ設定していません</span>"}</td></tr>
+          <tr><th>Drive</th><td><a href="${esc(d.rootUrl)}" target="_blank" rel="noopener">テスト版のフォルダを開く</a>　<a href="${esc(d.ledgerUrl)}" target="_blank" rel="noopener">今年度の台帳を開く</a></td></tr>
+        </table></section>`;
+    } catch (e) {
+      $("#view").innerHTML = `<h2>ホーム</h2><section><p class="err">${esc(e.message)}</p><p class="hint">「接続の設定」で、GASのURLと合言葉を確かめてください。</p></section>`;
+    }
+  },
+  settings(){
+    $("#view").innerHTML = `<h2>接続の設定</h2>
+      <section>
+        <p class="hint">GASのWebアプリのURLと合言葉を入れてください。この端末にだけ記憶し、どこにも送りません（GASへの呼び出しを除く）。</p>
+        <label for="u">GASのWebアプリのURL</label><input id="u" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(store.url)}">
+        <label for="k" style="margin-top:12px">合言葉（スクリプトプロパティの API_KEY）</label><input id="k" type="password" value="${esc(store.key)}">
+        <p style="margin-top:16px"><button class="pri" id="save">保存してつながりを確かめる</button></p>
+        <p id="msg"></p>
+      </section>`;
+    $("#save").onclick = () => { store.save($("#u").value, $("#k").value); go("home"); };
+  },
+  soon(id){
+    const name = (SCREENS.find(s => s[0]===id) || [,""])[1];
+    $("#view").innerHTML = `<h2>${esc(name)}</h2><section><p class="hint">この画面は、全体設計書「10.2 作る順番」に沿って、これから作ります。</p></section>`;
+  }
+};
+
+$("#appVer").textContent = VERSION;
+go((location.hash || "#home").slice(1));
+</script>
+</body>
+</html>
