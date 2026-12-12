@@ -72,19 +72,22 @@ footer{border-top:1px solid var(--line);padding:16px 28px;color:var(--sub);font-
 <header><h1>ピース商会売上管理</h1><span class="badge">テスト版</span></header>
 <nav id="tabs" role="tablist"></nav>
 <main id="view"></main>
-<footer>ピース商会売上管理 <span id="appVer">v01.05</span>（テスト版）</footer>
+<footer>ピース商会売上管理 <span id="appVer">v01.06</span>（テスト版）</footer>
 
 <script>
-const VERSION = "v01.05";
+const VERSION = "v01.06";
 // 画面の一覧（全体設計書 6章の順）。土台の段ではホームと設定だけ動かす。
 const SCREENS = [
   ["home","ホーム"],["import","証憑を取り込む"],["price","売価を決める"],["issue","見積書・請求書を作る"],
   ["evidence","仕入証憑"],["issued","見積書・請求書"],["search","検索"],["report","月次報告書"],["admin","管理"],["settings","接続の設定"]
 ];
 // GASの呼び先と合言葉は、このファイルに書かない。初回に画面で入れて、この端末にだけ記憶する。
+// Xserver 版は <meta name="psm-proxy" content="api.php"> を持ち、同じサーバーの api.php 経由で GAS を呼ぶ（URL と合言葉はサーバー側）。
+const PROXY = (document.querySelector('meta[name="psm-proxy"]') || {}).content || "";
+if (PROXY) SCREENS.splice(SCREENS.findIndex(s => s[0] === "settings"), 1);
 const store = {
-  get url(){ return localStorage.getItem("psm.gasUrl") || ""; },
-  get key(){ return localStorage.getItem("psm.key") || ""; },
+  get url(){ return PROXY || localStorage.getItem("psm.gasUrl") || ""; },
+  get key(){ return PROXY ? "server" : (localStorage.getItem("psm.key") || ""); },
   save(url,key){ localStorage.setItem("psm.gasUrl",url.trim()); localStorage.setItem("psm.key",key.trim()); }
 };
 
@@ -94,9 +97,10 @@ async function api(action, payload = {}) {
   const res = await fetch(store.url, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ key: store.key, action, payload })
+    body: JSON.stringify(PROXY ? { action, payload } : { key: store.key, action, payload })
   });
-  const out = await res.json();
+  let out;
+  try { out = await res.json(); } catch (e) { throw new Error("サーバーの答えが読めませんでした（" + res.status + "）"); }
   if (!out.ok) throw new Error(out.error || "うまくいきませんでした");
   return out.data;
 }

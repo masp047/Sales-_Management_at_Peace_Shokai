@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="psm-proxy" content="api.php">
+<title>ピース商会売上管理（テスト版）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFFFFF;--ink:#1C2530;--sub:#5B6570;--line:#D9DDE1;--pri:#1656A5;--warn:#B3261E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",sans-serif;font-size:15px;line-height:2.1}
+header{display:flex;align-items:center;gap:14px;padding:18px 28px;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:20px;font-weight:700}
+.badge{border:1px solid var(--warn);color:var(--warn);border-radius:3px;padding:0 8px;font-size:12px;line-height:22px}
+nav{display:flex;flex-wrap:wrap;gap:4px;padding:0 28px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;font:inherit;color:var(--sub);cursor:pointer}
+nav button[aria-selected="true"]{color:var(--pri);border-bottom-color:var(--pri);font-weight:700}
+main{padding:24px 28px 48px;max-width:1100px}
+h2{font-size:18px;margin:8px 0 16px}
+section{border-top:1px solid var(--line);padding:18px 0}
+label{display:block;color:var(--sub);font-size:13px}
+input{font:inherit;width:100%;max-width:560px;padding:8px 12px;border:1px solid var(--line);border-radius:8px}
+button.pri,button.sec{font:inherit;border-radius:8px;padding:6px 18px;cursor:pointer}
+button.pri{background:var(--pri);color:#fff;border:1px solid var(--pri)}
+button.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;max-width:640px}
+th,td{text-align:left;border-bottom:1px solid var(--line);padding:12px 10px}
+th{color:var(--sub);font-weight:500;width:40%}
+.hint{color:var(--sub);font-size:13px}
+.err{color:var(--warn)}
+.drop{border:1px dashed var(--line);border-radius:8px;padding:28px;text-align:center;color:var(--sub);cursor:pointer}
+.drop.on{border-color:var(--pri);color:var(--pri)}
+.steps{display:flex;gap:0;margin:4px 0 18px;padding:0;list-style:none;font-size:13px;color:var(--sub)}
+.steps li{flex:1;border-top:3px solid var(--line);padding-top:4px;margin-right:6px}
+.steps li.done,.steps li.now{border-top-color:var(--pri);color:var(--ink)}
+.steps li.now{font-weight:700}
+.list{max-width:none}.list td,.list th{padding:8px 10px;font-size:14px;vertical-align:top}
+.list th{width:auto}.list tr.sel td{background:#F3F6FA}.list tr{cursor:pointer}
+.same{border:1px solid var(--pri);border-radius:8px;padding:10px 14px;margin:10px 0;color:var(--pri);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 18px;max-width:none}
+.grid input,.grid select,.lines input{max-width:none}
+select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%}
+.lines{max-width:none}.lines td{padding:4px}.lines th{width:auto;padding:4px;font-size:13px}
+.lines input{padding:4px 8px}
+.lines td:first-child{width:38%}.lines button{white-space:nowrap;padding:4px 12px}
+.num{text-align:right}
+.preview{width:100%;height:520px;border:1px solid var(--line);border-radius:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media (max-width:980px){.two{grid-template-columns:1fr}}
+.sim td,.sim th{padding:6px 10px;font-size:14px}.sim tr.pick td{background:#F3F6FA}.sim tbody tr{cursor:pointer}
+.big{font-size:22px;font-weight:700}
+.doc{border:1px solid var(--line);border-radius:3px;padding:28px 32px;max-width:900px}
+.doc h3{text-align:center;font-size:24px;letter-spacing:.4em;margin:0 0 12px}
+.doc .hd{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.doc input,.doc select,.doc textarea{background:#EEF5FC;border-color:#CFE0F1}
+.doc table td,.doc table th{padding:4px 6px}
+.doc .tot{max-width:320px;margin-left:auto}
+.doc .tot th{width:auto}
+textarea{font:inherit;width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:8px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0;border-top:1px solid var(--line)}
+.kpi div{padding:12px 14px;border-bottom:1px solid var(--line)}
+.kpi b{display:block;font-size:22px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+footer{border-top:1px solid var(--line);padding:16px 28px;color:var(--sub);font-size:13px}
+@media (max-width:760px){header,nav,main,footer{padding-left:16px;padding-right:16px}}
+</style>
+</head>
+<body>
+<header><h1>ピース商会売上管理</h1><span class="badge">テスト版</span></header>
+<nav id="tabs" role="tablist"></nav>
+<main id="view"></main>
+<footer>ピース商会売上管理 <span id="appVer">v01.06</span>（テスト版）</footer>
+
+<script>
+const VERSION = "v01.06";
+// 画面の一覧（全体設計書 6章の順）。土台の段ではホームと設定だけ動かす。
+const SCREENS = [
+  ["home","ホーム"],["import","証憑を取り込む"],["price","売価を決める"],["issue","見積書・請求書を作る"],
+  ["evidence","仕入証憑"],["issued","見積書・請求書"],["search","検索"],["report","月次報告書"],["admin","管理"],["settings","接続の設定"]
+];
+// GASの呼び先と合言葉は、このファイルに書かない。初回に画面で入れて、この端末にだけ記憶する。
+// Xserver 版は <meta name="psm-proxy" content="api.php"> を持ち、同じサーバーの api.php 経由で GAS を呼ぶ（URL と合言葉はサーバー側）。
+const PROXY = (document.querySelector('meta[name="psm-proxy"]') || {}).content || "";
+if (PROXY) SCREENS.splice(SCREENS.findIndex(s => s[0] === "settings"), 1);
+const store = {
+  get url(){ return PROXY || localStorage.getItem("psm.gasUrl") || ""; },
+  get key(){ return PROXY ? "server" : (localStorage.getItem("psm.key") || ""); },
+  save(url,key){ localStorage.setItem("psm.gasUrl",url.trim()); localStorage.setItem("psm.key",key.trim()); }
+};
+
+/** GASへの呼び出し。本番で Xserver に移すときは、この関数の呼び先だけを変える。 */
+async function api(action, payload = {}) {
+  if (!store.url || !store.key) throw new Error("接続の設定がまだです");
+  const res = await fetch(store.url, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(PROXY ? { action, payload } : { key: store.key, action, payload })
+  });
+  let out;
+  try { out = await res.json(); } catch (e) { throw new Error("サーバーの答えが読めませんでした（" + res.status + "）"); }
+  if (!out.ok) throw new Error(out.error || "うまくいきませんでした");
+  return out.data;
+}
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function renderTabs(cur){
+  $("#tabs").innerHTML = SCREENS.map(([id,name]) =>
+    `<button role="tab" aria-selected="${id===cur}" data-id="${id}">${name}</button>`).join("");
+  $("#tabs").querySelectorAll("button").forEach(b => b.onclick = () => go(b.dataset.id));
+}
+
+let CUR = "";
+function go(id){
+  if (!store.url || !store.key) id = "settings";
+  CUR = id;
+  if (location.hash.slice(1) !== id) history.replaceState(null, "", "#" + id);
+  renderTabs(id);
+  (VIEWS[id] || VIEWS.soon)(id);
+}
+
+const VIEWS = {
+  async home(){
+    $("#view").innerHTML = `<h2>ホーム</h2><section><p class="hint">台帳とのつながりを確かめています…</p></section>`;
+    try {
+      const [d, h] = await Promise.all([api("ping"), api("home")]);
+      const r = h["報告書"];
+      $("#view").innerHTML = `<h2>ホーム</h2>
+        <section class="kpi">
+          <div><span class="hint">今月（${esc(h["今月"])}）の売上（税別）</span><b>${yen(h["今月の売上"])}</b><span class="hint">粗利 ${yen(h["今月の粗利"])}・請求書 ${h["今月の請求書"]}通</span></div>
+          <div><span class="hint">${h["年度"]}年度の売上累計（税別）</span><b>${yen(h["今年度の売上"])}</b><span class="hint">粗利 ${yen(h["今年度の粗利"])}</span></div>
+          <div><span class="hint">未処理の証憑</span><b>${h["未処理の証憑"]}件</b><span class="hint"><a href="#price" data-go="price">売価を決める</a></span></div>
+          <div><span class="hint">売価を決めて請求前</span><b>${yen(h["請求前の売価"])}</b><span class="hint"><a href="#issue" data-go="issue">請求書を作る</a></span></div>
+          <div><span class="hint">次の月次報告書</span><b>${esc(r["次の作成日"])}</b><span class="hint">${esc(r["次の対象月"])}分・自動実行 ${r["自動実行"]?"オン":"<span class='err'>まだ入れていません</span>"}</span></div>
+        </section>
+        <section><table>
+          <tr><th>つながり</th><td>台帳につながりました（${esc(d.version)}・${d.env==="test"?"テスト版":"本番"}）</td></tr>
+          <tr><th>Claude API のキー</th><td>${d.claudeKey?"設定済み":"<span class='err'>まだ設定していません</span>"}</td></tr>
+          <tr><th>Drive</th><td><a href="${esc(d.rootUrl)}" target="_blank" rel="noopener">テスト版のフォルダを開く</a>　<a href="${esc(d.ledgerUrl)}" target="_blank" rel="noopener">今年度の台帳を開く</a></td></tr>
+        </table></section>`;
+      document.querySelectorAll("[data-go]").forEach(a => a.onclick = e => { e.preventDefault(); go(a.dataset.go); });
+    } catch (e) {
+      $("#view").innerHTML = `<h2>ホーム</h2><section><p class="err">${esc(e.message)}</p><p class="hint">「接続の設定」で、GASのURLと合言葉を確かめてください。GASを新しい版に入れ替えた直後なら、「デプロイを管理」で新バージョンにしたかも確かめてください。</p></section>`;
+    }
+  },
+  settings(){
+    $("#view").innerHTML = `<h2>接続の設定</h2>
+      <section>
+        <p class="hint">GASのWebアプリのURLと合言葉を入れてください。この端末にだけ記憶し、どこにも送りません（GASへの呼び出しを除く）。</p>
+        <label for="u">GASのWebアプリのURL</label><input id="u" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(store.url)}">
+        <label for="k" style="margin-top:12px">合言葉（スクリプトプロパティの API_KEY）</label><input id="k" type="password" value="${esc(store.key)}">
+        <p style="margin-top:16px"><button class="pri" id="save">保存してつながりを確かめる</button></p>
+        <p id="msg"></p>
+      </section>`;
+    $("#save").onclick = () => { store.save($("#u").value, $("#k").value); go("home"); };
+  },
+  soon(id){
+    const name = (SCREENS.find(s => s[0]===id) || [,""])[1];
+    $("#view").innerHTML = `<h2>${esc(name)}</h2><section><p class="hint">この画面は、全体設計書「10.2 作る順番」に沿って、これから作ります。</p></section>`;
+  }
+};
+
+
+/* ---------------- 証憑を取り込む（v01.02） ---------------- */
+const TYPES = ["見積書","発注書","請書","納品書","作業報告書","検収書","請求書","領収書","レシート","その他"];
+const COUNTED = ["請求書","領収書","レシート"]; // 仕入額に数える種類（2026-12-12 マスダさん決定）
+const IMP = { items: [], sel: -1, busy: false };
+const yen = v => v === null || v === undefined || v === "" ? "" : "¥" + Number(v).toLocaleString("ja-JP");
+const toNum = v => { const t = String(v ?? "").replace(/[,¥￥\s]/g, ""); return t === "" ? null : Number(t); };
+const fmtNum = v => v === null || v === undefined || v === "" ? "" : Number(v).toLocaleString("ja-JP");
+const fileToB64 = f => new Promise((ok, ng) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = ng; r.readAsDataURL(f); });
+const STATE = { wait:"読み取り待ち", reading:"読み取り中…", check:"確かめてください", saving:"保存中…", error:"うまくいきませんでした" };
+
+function impStep(){
+  if (!IMP.items.length) return 1;
+  if (IMP.items.some(x => x.state === "wait" || x.state === "reading")) return 2;
+  return 3;
+}
+
+VIEWS.import = function(){
+  const st = impStep();
+  const steps = ["証憑を置く","Claudeで読み取る","内容を確かめる","まとめて保存"].map((t,i) =>
+    `<li class="${i+1<st?"done":i+1===st?"now":""}">${i+1} ${t}</li>`).join("");
+  const rows = IMP.items.map((x,i) => {
+    const d = x.draft || {};
+    return `<tr data-i="${i}" class="${i===IMP.sel?"sel":""}">
+      <td>${esc(x.file.name)}</td><td>${esc(x.error ? x.error : STATE[x.state])}</td>
+      <td>${esc(d["種類"]||"")}${d["種類"] && !COUNTED.includes(d["種類"]) ? "<br><span class='hint'>保存のみ</span>" : ""}</td>
+      <td>${esc(d["仕入れ先"]||"")}</td><td>${esc(d["発行日"]||"")}</td><td class="num">${yen(d["税込合計"])}</td>
+      <td>${x.same && x.same.length ? "<span style='color:var(--pri)'>同件の可能性</span>" : ""}</td></tr>`;
+  }).join("");
+  $("#view").innerHTML = `<h2>証憑を取り込む</h2>
+    <ol class="steps">${steps}</ol>
+    <section>
+      <div class="drop" id="drop">ここに証憑（PDF・画像）をまとめて置くか、押して選んでください<input type="file" id="pick" multiple accept="application/pdf,image/jpeg,image/png,image/gif,image/webp" hidden></div>
+      <p class="hint">仕入額に数えるのは、請求書・領収書・レシートだけです。ほかの7種類は原本の保存と記録だけをします。</p>
+    </section>
+    ${IMP.items.length ? `<section>
+      <div class="row"><button class="pri" id="readAll" ${IMP.busy?"disabled":""}>Claudeで全部読み取る</button>
+      <button class="sec" id="saveAll" ${IMP.busy?"disabled":""}>確かめた物をまとめて保存</button>
+      <span class="hint" id="impMsg">${esc(IMP.msg||"")}</span></div>
+      <table class="list" style="margin-top:12px"><tr><th>ファイル</th><th>状態</th><th>種類</th><th>仕入れ先</th><th>発行日</th><th class="num">税込合計</th><th></th></tr>${rows}</table>
+    </section>` : (IMP.msg ? `<section><p>${esc(IMP.msg)}</p></section>` : "")}
+    <div id="detail"></div>`;
+  const drop = $("#drop"), pick = $("#pick");
+  drop.onclick = () => pick.click();
+  drop.ondragover = e => { e.preventDefault(); drop.classList.add("on"); };
+  drop.ondragleave = () => drop.classList.remove("on");
+  drop.ondrop = e => { e.preventDefault(); drop.classList.remove("on"); addFiles(e.dataTransfer.files); };
+  pick.onchange = () => addFiles(pick.files);
+  if ($("#readAll")) $("#readAll").onclick = readAll;
+  if ($("#saveAll")) $("#saveAll").onclick = saveAll;
+  document.querySelectorAll(".list tr[data-i]").forEach(tr => tr.onclick = () => { IMP.sel = Number(tr.dataset.i); VIEWS.import(); });
+  renderDetail();
+};
+
+function addFiles(list){
+  const ok = /^(application\/pdf|image\/(jpeg|png|gif|webp))$/;
+  [...list].forEach(f => { if (ok.test(f.type)) IMP.items.push({ file: f, state: "wait", url: URL.createObjectURL(f) }); });
+  IMP.msg = "";
+  if (IMP.sel < 0 && IMP.items.length) IMP.sel = 0;
+  VIEWS.import();
+}
+
+async function readAll(){
+  IMP.busy = true;
+  for (const x of IMP.items) {
+    if (x.state !== "wait" && x.state !== "error") continue;
+    if (x.state === "error" && x.fileId) continue;
+    x.state = "reading"; x.error = ""; VIEWS.import();
+    try {
+      const r = await api("readEvidence", { name: x.file.name, mimeType: x.file.type, base64: await fileToB64(x.file) });
+      Object.assign(x, { fileId: r.fileId, draft: r.draft, same: r.same, state: "check" });
+    } catch (e) { x.state = "error"; x.error = e.message; }
+    VIEWS.import();
+  }
+  IMP.busy = false; VIEWS.import();
+}
+
+async function saveAll(){
+  const targets = IMP.items.filter(x => x.state === "check" && x.ok);
+  if (!targets.length) { IMP.msg = "「この内容で保存する」に印を付けた証憑がありません"; VIEWS.import(); return; }
+  IMP.busy = true; let done = 0;
+  for (const x of targets) {
+    x.state = "saving"; VIEWS.import();
+    try { await api("saveEvidence", { fileId: x.fileId, fileName: x.file.name, draft: x.draft }); x.saved = true; done++; }
+    catch (e) { x.state = "check"; x.error = e.message; }
+  }
+  IMP.items = IMP.items.filter(x => !x.saved); // 保存できた物は一覧から外す（Artifact版 v00.74 と同じ）
+  IMP.sel = IMP.items.length ? 0 : -1; IMP.busy = false;
+  IMP.msg = `${done}件を保存しました` + (targets.length > done ? `（${targets.length-done}件はうまくいきませんでした）` : "");
+  VIEWS.import();
+}
+
+function renderDetail(){
+  const box = $("#detail"); const x = IMP.items[IMP.sel];
+  if (!box || !x) return;
+  const prev = x.file.type === "application/pdf" ? `<iframe class="preview" src="${x.url}"></iframe>` : `<img class="preview" style="object-fit:contain" src="${x.url}" alt="">`;
+  if (x.state !== "check") { box.innerHTML = `<section><h2>${esc(x.file.name)}</h2>${prev}</section>`; return; }
+  const d = x.draft;
+  const f = (k, type="text") => `<div><label>${k}</label><input data-k="${k}" ${type==="num"?'class="num" inputmode="numeric"':""} value="${esc(type==="num"?fmtNum(d[k]):d[k]??"")}"></div>`;
+  const lines = (d["明細"]||[]).map((m,i) => `<tr data-l="${i}">
+    <td><input data-m="商品" value="${esc(m["商品"]||"")}"></td><td><input class="num" data-m="数量" value="${esc(m["数量"]??"")}"></td>
+    <td><input data-m="単位" value="${esc(m["単位"]||"")}"></td><td><input class="num" data-m="単価" value="${esc(fmtNum(m["単価"]))}"></td>
+    <td><input class="num" data-m="金額" value="${esc(fmtNum(m["金額"]))}"></td><td><input class="num" data-m="税率" value="${esc(m["税率"]??"")}"></td>
+    <td><input class="num" data-m="税額" value="${esc(fmtNum(m["税額"]))}"></td><td><button class="sec" data-del="${i}">削除</button></td></tr>`).join("");
+  const sum = (d["明細"]||[]).reduce((a,m) => a + (Number(m["金額"])||0), 0);
+  const gap = d["税別合計"] != null && (d["明細"]||[]).length && sum !== Number(d["税別合計"]);
+  box.innerHTML = `<section><h2>${esc(x.file.name)}</h2>
+    ${x.same && x.same.length ? `<div class="same">⚠ 同件の可能性があります：${x.same.map(s => esc(`${s.仕入れ先} ${s.発行日} ${s.種類} ${yen(s.税込合計)}（${s.証憑ID}）`)).join("、")}。保存はできます。</div>` : ""}
+    ${d["気づいた点"] ? `<p class="hint">Claudeの気づいた点：${esc(d["気づいた点"])}</p>` : ""}
+    ${x.error ? `<p class="err">${esc(x.error)}</p>` : ""}
+    <div class="two"><div>
+      <div class="grid">
+        <div><label>証憑の種類</label><select data-k="種類">${TYPES.map(t => `<option ${t===d["種類"]?"selected":""}>${t}</option>`).join("")}</select></div>
+        ${f("仕入れ先")}${f("発行日")}${f("領収日")}${f("発行番号")}${f("インボイス番号")}${f("税別合計","num")}${f("消費税","num")}${f("税込合計","num")}
+      </div>
+      <p class="hint">表題：${esc(d["表題"]||"―")}　${COUNTED.includes(d["種類"]) ? "仕入額に数えます（状態＝未処理）" : "仕入額には数えません（保存のみ）"}</p>
+    </div><div>${prev}</div></div>
+      <table class="lines"><tr><th>商品</th><th>数量</th><th>単位</th><th>単価</th><th>金額</th><th>税率%</th><th>税額</th><th></th></tr>${lines}</table>
+      <p class="row"><button class="sec" id="addLine">明細を1行足す</button><span class="hint">明細の金額の合計 ${yen(sum)}${gap ? `　<span class="err">税別合計 ${yen(d["税別合計"])} と合いません</span>` : ""}</span></p>
+      <p class="row"><label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" id="okChk" style="width:auto" ${x.ok?"checked":""}>この内容で保存する</label>
+      <button class="sec" id="discard">この証憑の取り込みをやめる</button></p>
+    </section>`;
+  box.querySelectorAll("[data-k]").forEach(el => el.onchange = () => {
+    const k = el.dataset.k; d[k] = el.classList.contains("num") ? toNum(el.value) : el.value.trim(); VIEWS.import();
+  });
+  box.querySelectorAll("tr[data-l] input").forEach(el => el.onchange = () => {
+    const m = d["明細"][Number(el.closest("tr").dataset.l)], k = el.dataset.m;
+    m[k] = ["数量","単価","金額","税率","税額"].includes(k) ? toNum(el.value) : el.value.trim(); VIEWS.import();
+  });
+  box.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { d["明細"].splice(Number(b.dataset.del),1); VIEWS.import(); });
+  $("#addLine").onclick = () => { (d["明細"] = d["明細"]||[]).push({商品:"",数量:null,単位:"",単価:null,金額:null,税率:10,税額:null}); VIEWS.import(); };
+  $("#okChk").onchange = e => { x.ok = e.target.checked; };
+  $("#discard").onclick = async () => {
+    try { await api("discardEvidence", { fileId: x.fileId }); } catch (e) {}
+    IMP.items.splice(IMP.sel,1); IMP.sel = IMP.items.length ? 0 : -1; VIEWS.import();
+  };
+}
+
+/* ---------------- 仕入証憑の一覧（v01.03） ---------------- */
+const EVL = { fy: null, month: "", type: "", state: "", q: "", data: null };
+function fyNow(){ const d = new Date(); return d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1; }
+VIEWS.evidence = async function(){
+  if (EVL.fy === null) EVL.fy = fyNow();
+  $("#view").innerHTML = `<h2>仕入証憑</h2><section><p class="hint">台帳を読んでいます…</p></section>`;
+  try { EVL.data = await api("index", { fy: EVL.fy }); }
+  catch (e) { $("#view").innerHTML = `<h2>仕入証憑</h2><section><p class="err">${esc(e.message)}</p></section>`; return; }
+  drawEvidence();
+};
+function drawEvidence(){
+  const all = (EVL.data["仕入証憑"] || []).filter(r => r["取消"] !== true && r["取消"] !== "TRUE");
+  const months = []; for (let i = 0; i < 12; i++) { const m = (i + 3) % 12 + 1, y = EVL.fy + (m < 4 ? 1 : 0); months.push(`${y}-${String(m).padStart(2,"0")}`); }
+  const q = EVL.q.trim();
+  const rows = all.filter(r => (!EVL.month || String(r["発行日"]||"").slice(0,7) === EVL.month) && (!EVL.type || r["種類"] === EVL.type) && (!EVL.state || r["状態"] === EVL.state)
+      && (!q || [r["仕入れ先"], r["発行番号"], r["証憑ID"], r["ファイル名"]].join(" ").includes(q)))
+    .sort((a,b) => String(b["発行日"]).localeCompare(String(a["発行日"])));
+  const counted = rows.filter(r => r["仕入額に数える"] === true || r["仕入額に数える"] === "TRUE");
+  const sumEx = counted.reduce((a,r) => a + (Number(r["税別合計"])||0), 0), sumIn = counted.reduce((a,r) => a + (Number(r["税込合計"])||0), 0);
+  const opt = (list, cur, all) => `<option value="">${all}</option>` + list.map(v => `<option ${v===cur?"selected":""}>${esc(v)}</option>`).join("");
+  $("#view").innerHTML = `<h2>仕入証憑</h2>
+    <section><div class="grid">
+      <div><label>年度</label><select id="eFy">${[fyNow()-1, fyNow()].map(y => `<option value="${y}" ${y===EVL.fy?"selected":""}>${y}年度</option>`).join("")}</select></div>
+      <div><label>月</label><select id="eMonth">${opt(months, EVL.month, "すべての月")}</select></div>
+      <div><label>証憑の種類</label><select id="eType">${opt(TYPES, EVL.type, "すべての種類")}</select></div>
+      <div><label>状態</label><select id="eState">${opt(["未処理","売価決定済","見積済","請求済","保存のみ"], EVL.state, "すべての状態")}</select></div>
+      <div><label>探す（仕入れ先・番号）</label><input id="eQ" value="${esc(EVL.q)}"></div>
+    </div>
+    <p class="hint">${rows.length}件　仕入額に数える物の合計：税別 ${yen(sumEx)}／税込 ${yen(sumIn)}</p></section>
+    <section><table class="list" style="cursor:default">
+      <tr><th>発行日</th><th>種類</th><th>仕入れ先</th><th>発行番号</th><th class="num">税別合計</th><th class="num">税込合計</th><th>状態</th><th>証憑ID</th><th>原本</th></tr>
+      ${rows.map(r => `<tr><td>${esc(r["発行日"])}</td><td>${esc(r["種類"])}</td><td>${esc(r["仕入れ先"])}</td><td>${esc(r["発行番号"])}</td>
+        <td class="num">${yen(r["税別合計"])}</td><td class="num">${yen(r["税込合計"])}</td><td>${esc(r["状態"])}</td><td>${esc(r["証憑ID"])}</td>
+        <td>${r["原本ファイルID"] ? `<a href="https://drive.google.com/file/d/${encodeURIComponent(r["原本ファイルID"])}/view" target="_blank" rel="noopener">開く</a>` : ""}</td></tr>`).join("")
+        || `<tr><td colspan="9" class="hint">該当する証憑はありません</td></tr>`}
+    </table></section>`;
+  $("#eFy").onchange = e => { EVL.fy = Number(e.target.value); EVL.month = ""; VIEWS.evidence(); };
+  $("#eMonth").onchange = e => { EVL.month = e.target.value; drawEvidence(); };
+  $("#eType").onchange = e => { EVL.type = e.target.value; drawEvidence(); };
+  $("#eState").onchange = e => { EVL.state = e.target.value; drawEvidence(); };
+  $("#eQ").onchange = e => { EVL.q = e.target.value; drawEvidence(); };
+}
+
+/* ---------------- 売価を決める（v01.04） ---------------- */
+const PR = { data: null, pick: {}, rate: "", price: null, last: "rate", q: "", msg: "" };
+function roundPrice(v, unit){
+  if (!(v > 0)) return null;
+  if (!unit) return Math.floor(v);               // 端数処理しない＝小数点以下切り捨て
+  return Math.ceil(Math.round(v * 100) / 100 / unit) * unit;  // 指定の単位で切り上げ
+}
+function prCost(){ return Object.values(PR.pick).reduce((a,x) => a + (Number(x.amount)||0), 0); }
+function prCalc(){
+  const cost = prCost(), unit = PR.data ? PR.data["端数処理"] : 1000;
+  if (PR.last === "rate") {
+    const r = Number(PR.rate) / 100;
+    PR.price = cost > 0 && r >= 0 && r < 1 && PR.rate !== "" ? roundPrice(cost / (1 - r), unit) : null;
+  }
+  const price = PR.price;
+  return { cost, price, gross: price != null ? price - cost : null, rate: price ? (price - cost) / price * 100 : null, unit };
+}
+const unitLabel = u => !u ? "端数処理しない（小数点以下切り捨て）" : `${Number(u).toLocaleString("ja-JP")}円未満切り上げ`;
+
+VIEWS.price = async function(){
+  $("#view").innerHTML = `<h2>売価を決める</h2><section><p class="hint">台帳を読んでいます…</p></section>`;
+  try { PR.data = await api("pricing"); }
+  catch (e) { $("#view").innerHTML = `<h2>売価を決める</h2><section><p class="err">${esc(e.message)}</p></section>`; return; }
+  Object.keys(PR.pick).forEach(id => { if (!PR.data["候補"].some(c => c["証憑ID"] === id)) delete PR.pick[id]; });
+  drawPrice();
+};
+
+function drawPrice(){
+  const d = PR.data, c = prCalc(), q = PR.q.trim();
+  const cands = d["候補"].filter(x => !q || [x["仕入れ先"], x["発行番号"], x["証憑ID"]].join(" ").includes(q))
+    .sort((a,b) => String(a["発行日"]).localeCompare(String(b["発行日"])));
+  const picked = Object.values(PR.pick);
+  const sims = [10,15,20,25,30,35,40].map(r => { const p = c.cost > 0 ? roundPrice(c.cost / (1 - r/100), c.unit) : null;
+    return { r, p, g: p != null ? p - c.cost : null, rr: p ? (p - c.cost) / p * 100 : null }; });
+  $("#view").innerHTML = `<h2>売価を決める</h2>
+    <ol class="steps"><li class="${picked.length?"done":"now"}">1 証憑を選ぶ</li><li class="${picked.length && !c.price?"now":c.price?"done":""}">2 粗利率か売価を入れる</li><li class="${c.price?"now":""}">3 決める</li></ol>
+    ${PR.msg ? `<p>${esc(PR.msg)}</p>` : ""}
+    <section><h2 style="font-size:16px">売価を決める証憑（請求書・領収書・レシートで、仕入額が残っている物）</h2>
+      <div class="row"><input id="pQ" placeholder="仕入れ先・番号で探す" value="${esc(PR.q)}" style="max-width:320px"><span class="hint">${cands.length}件</span></div>
+      <table class="list" style="margin-top:8px"><tr><th></th><th>発行日</th><th>種類</th><th>仕入れ先</th><th>発行番号</th><th class="num">税別合計</th><th class="num">未配分額</th><th>原本</th></tr>
+      ${cands.map(x => `<tr><td><input type="checkbox" data-pick="${esc(x["証憑ID"])}" style="width:auto" ${PR.pick[x["証憑ID"]]?"checked":""}></td>
+        <td>${esc(x["発行日"])}</td><td>${esc(x["種類"])}</td><td>${esc(x["仕入れ先"])}</td><td>${esc(x["発行番号"])}</td>
+        <td class="num">${yen(x["税別合計"])}</td><td class="num">${yen(x["未配分額"])}</td>
+        <td>${x["原本ファイルID"] ? `<a href="https://drive.google.com/file/d/${encodeURIComponent(x["原本ファイルID"])}/view" target="_blank" rel="noopener">開く</a>` : ""}</td></tr>`).join("")
+        || `<tr><td colspan="8" class="hint">売価を決める証憑はありません。「証憑を取り込む」で請求書などを保存してください。</td></tr>`}
+      </table></section>
+    ${picked.length ? `<section><h2 style="font-size:16px">選んだ証憑と、充てる仕入額（税別）</h2>
+      <table class="list">${picked.map(x => `<tr><td>${esc(x.c["仕入れ先"])}　${esc(x.c["発行日"])}　${esc(x.c["種類"])}</td>
+        <td style="width:220px"><input class="num" data-amt="${esc(x.c["証憑ID"])}" value="${esc(fmtNum(x.amount))}"></td>
+        <td class="hint" style="width:200px">未配分 ${yen(x.c["未配分額"])}</td></tr>`).join("")}</table>
+      <p class="hint">1通を分けて別々の請求にするときは、充てる仕入額を減らしてください。残りは後で別に決められます。</p>
+      <div class="grid" style="margin-top:12px">
+        <div><label>仕入額（税別）</label><div class="big">${yen(c.cost)}</div></div>
+        <div><label>粗利率（%）</label><input id="pRate" class="num" inputmode="decimal" value="${PR.last==="rate" ? esc(PR.rate) : (c.rate!=null ? c.rate.toFixed(1) : "")}"></div>
+        <div><label>売価（税別）</label><input id="pPrice" class="num" inputmode="numeric" value="${esc(fmtNum(c.price))}"></div>
+        <div><label>粗利額</label><div class="big">${c.gross!=null ? yen(c.gross) : "―"}</div><span class="hint">確定粗利率 ${c.rate!=null ? c.rate.toFixed(1)+"%" : "―"}</span></div>
+      </div>
+      <p class="hint">粗利率を入れると売価を、売価を入れると粗利率を出します（後から入れた方を優先）。売価の端数処理：${unitLabel(c.unit)}（テスト版では「マスタ」スプレッドシートの「マスタ_設定」で変更。0＝端数処理しない）。</p>
+      <table class="list sim" style="max-width:640px;margin-top:8px"><thead><tr><th>粗利率で見比べる</th><th class="num">売価</th><th class="num">粗利額</th><th class="num">確定粗利率</th></tr></thead>
+        <tbody>${sims.map(x => `<tr data-r="${x.r}" class="${PR.last==="rate" && Number(PR.rate)===x.r?"pick":""}"><td>${x.r}%</td><td class="num">${yen(x.p)}</td><td class="num">${yen(x.g)}</td><td class="num">${x.rr!=null?x.rr.toFixed(1)+"%":""}</td></tr>`).join("")}</tbody></table>
+      <p class="row" style="margin-top:14px"><button class="pri" id="pGo" ${c.price && c.cost>0 ? "" : "disabled"}>この売価で決める</button><span class="err" id="pErr"></span></p>
+    </section>` : ""}
+    <section><h2 style="font-size:16px">決めた売価（まだ請求書に使っていない物）</h2>
+      <table class="list"><tr><th>決定日</th><th>仕入れ先</th><th>発行日</th><th class="num">充てた仕入額</th><th class="num">売価</th><th class="num">粗利額</th><th class="num">粗利率</th><th></th></tr>
+      ${d["決めた売価"].map(l => `<tr><td>${esc(l["決定日"])}</td><td>${esc(l["仕入れ先"])}</td><td>${esc(l["発行日"])}</td><td class="num">${yen(l["充てた仕入額"])}</td>
+        <td class="num">${yen(l["売価"])}</td><td class="num">${yen(l["粗利額"])}</td><td class="num">${esc(l["粗利率"])}%</td>
+        <td>${l["見積ID"] ? "見積済" : `<button class="sec" data-undo="${esc(l["紐付けID"])}">取り消す</button>`}</td></tr>`).join("")
+        || `<tr><td colspan="8" class="hint">まだありません</td></tr>`}</table></section>`;
+
+  $("#pQ").onchange = e => { PR.q = e.target.value; drawPrice(); };
+  document.querySelectorAll("[data-pick]").forEach(el => el.onchange = () => {
+    const id = el.dataset.pick, cand = d["候補"].find(x => x["証憑ID"] === id);
+    if (el.checked) PR.pick[id] = { c: cand, amount: cand["未配分額"] }; else delete PR.pick[id];
+    PR.msg = ""; drawPrice();
+  });
+  document.querySelectorAll("[data-amt]").forEach(el => el.onchange = () => {
+    const x = PR.pick[el.dataset.amt]; const v = toNum(el.value);
+    x.amount = v == null ? 0 : Math.min(Math.max(v, 0), x.c["未配分額"]); drawPrice();
+  });
+  if ($("#pRate")) $("#pRate").onchange = e => { PR.rate = e.target.value.replace(/[%％\s]/g, ""); PR.last = "rate"; drawPrice(); };
+  if ($("#pPrice")) $("#pPrice").onchange = e => { PR.price = toNum(e.target.value); PR.last = "price"; drawPrice(); };
+  document.querySelectorAll(".sim tbody tr").forEach(tr => tr.onclick = () => { PR.rate = tr.dataset.r; PR.last = "rate"; drawPrice(); });
+  if ($("#pGo")) $("#pGo").onclick = async () => {
+    const c2 = prCalc(); $("#pGo").disabled = true;
+    try {
+      const r = await api("decidePrice", { items: Object.values(PR.pick).map(x => ({ 証憑ID: x.c["証憑ID"], 年度: x.c["年度"], 充てた仕入額: x.amount })), 売価: c2.price });
+      PR.pick = {}; PR.rate = ""; PR.price = null; PR.last = "rate";
+      PR.msg = `売価を決めました：仕入額 ${yen(r["仕入額"])} → 売価 ${yen(r["売価"])}（粗利率 ${r["粗利率"]}%）`;
+      VIEWS.price();
+    } catch (e) { $("#pErr").textContent = e.message; $("#pGo").disabled = false; }
+  };
+  document.querySelectorAll("[data-undo]").forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    try { await api("undoPrice", { 紐付けID: b.dataset.undo }); PR.msg = "決めた売価を取り消しました"; VIEWS.price(); }
+    catch (e) { PR.msg = e.message; drawPrice(); }
+  });
+}
+
+/* ---------------- 見積書・請求書を作る（v01.05） ---------------- */
+const CO = { name:"有限会社ピース商会", rep:"代表取締役 増田隆宏", zip:"〒047-0008", addr:"北海道小樽市築港12番1008号",
+  tel:"TEL (0134)65-7751", fax:"FAX (0134)51-3322", staff:"担当者 増田隆宏", bank:"北海道銀行 小樽支店 (普通) 1463084 ﾕ)ﾋﾟ-ｽｼﾖｳｶｲ" };
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+const monthEnd = () => { const d = new Date(); const e = new Date(d.getFullYear(), d.getMonth()+1, 0); return `${e.getFullYear()}-${String(e.getMonth()+1).padStart(2,"0")}-${String(e.getDate()).padStart(2,"0")}`; };
+const jdate = s => { const m = String(s||"").match(/(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[1]}年${Number(m[2])}月${Number(m[3])}日` : ""; };
+const IS = { data:null, kind:"請求書", doc:null, links:[], quote:"", msg:"", busy:false };
+
+function newDoc(kind){
+  const d = IS.data;
+  return { 種別:kind, 番号: kind==="請求書" ? d["次の請求書番号"] : d["次の見積書番号"], 日付: today(), 請求先:"", 宛名役職:"", 件名:"",
+    期限: kind==="請求書" ? monthEnd() : "", 備考:"", 明細:[] };
+}
+function calcDoc(doc){
+  doc.明細.forEach(m => { if (m.数量 != null && m.単価 != null) m.金額 = Math.round(m.数量 * m.単価); });
+  const by = {}; let sub = 0;
+  doc.明細.forEach(m => { const a = Number(m.金額)||0; sub += a; const r = Number(m.税率)||0; by[r] = (by[r]||0) + a; });
+  const taxes = Object.keys(by).map(r => ({ 税率:Number(r), 対象:by[r], 税:Math.floor(by[r] * Number(r) / 100) }));
+  const tax = taxes.reduce((a,t) => a + t.税, 0);
+  return { 小計:sub, 消費税:tax, 合計:sub+tax, 内訳:taxes };
+}
+
+VIEWS.issue = async function(){
+  $("#view").innerHTML = `<h2>見積書・請求書を作る</h2><section><p class="hint">台帳を読んでいます…</p></section>`;
+  try { IS.data = await api("issueData"); }
+  catch (e) { $("#view").innerHTML = `<h2>見積書・請求書を作る</h2><section><p class="err">${esc(e.message)}</p></section>`; return; }
+  if (!IS.doc || IS.doc.種別 !== IS.kind) { IS.doc = newDoc(IS.kind); IS.links = []; IS.quote = ""; }
+  else { IS.doc.番号 = IS.kind==="請求書" ? IS.data["次の請求書番号"] : IS.data["次の見積書番号"]; }
+  drawIssue();
+};
+
+function drawIssue(){
+  const d = IS.data, doc = IS.doc, t = calcDoc(doc), inv = IS.kind === "請求書";
+  const avail = d["使える売価"].filter(l => inv ? true : !l["見積ID"]);
+  const lines = doc.明細.map((m,i) => `<tr data-l="${i}">
+    <td><input data-m="名称" value="${esc(m.名称)}"></td><td style="width:70px"><input class="num" data-m="数量" value="${esc(m.数量??"")}"></td>
+    <td style="width:60px"><input data-m="単位" value="${esc(m.単位||"")}"></td><td style="width:110px"><input class="num" data-m="単価" value="${esc(fmtNum(m.単価))}"></td>
+    <td style="width:120px" class="num">${yen(m.金額)}</td><td style="width:60px"><input class="num" data-m="税率" value="${esc(m.税率??"")}"></td>
+    <td style="width:150px"><input data-m="備考" value="${esc(m.備考||"")}"></td><td><button class="sec" data-del="${i}">削除</button></td></tr>`).join("");
+  $("#view").innerHTML = `<h2>見積書・請求書を作る</h2>
+    <section class="row">
+      <label style="display:flex;gap:6px;align-items:center;color:var(--ink);font-size:15px"><input type="radio" name="k" value="請求書" style="width:auto" ${inv?"checked":""}>請求書</label>
+      <label style="display:flex;gap:6px;align-items:center;color:var(--ink);font-size:15px"><input type="radio" name="k" value="見積書" style="width:auto" ${!inv?"checked":""}>見積書</label>
+      ${IS.msg ? `<span>${IS.msg}</span>` : ""}
+    </section>
+    <section><h2 style="font-size:16px">決めた売価から明細を作る${inv ? "（または見積書から写す）" : ""}</h2>
+      ${inv && d["見積書"].length ? `<div class="row" style="margin-bottom:8px"><select id="iQuote" style="max-width:520px"><option value="">見積書から写す…</option>${d["見積書"].map(q => `<option value="${esc(q["見積ID"])}" ${q["見積ID"]===IS.quote?"selected":""}>${esc(q["番号"])}　${esc(q["請求先"])}　${esc(q["件名"]||"")}　${yen(q["合計"])}</option>`).join("")}</select></div>` : ""}
+      <table class="list"><tr><th></th><th>仕入れ先</th><th>商品</th><th>発行日</th><th class="num">仕入額</th><th class="num">売価</th><th class="num">粗利率</th><th></th></tr>
+      ${avail.map(l => `<tr><td><input type="checkbox" data-link="${esc(l["紐付けID"])}" style="width:auto" ${IS.links.includes(l["紐付けID"])?"checked":""}></td>
+        <td>${esc(l["仕入れ先"])}</td><td>${esc(l["商品"])}</td><td>${esc(l["発行日"])}</td><td class="num">${yen(l["充てた仕入額"])}</td><td class="num">${yen(l["売価"])}</td><td class="num">${esc(l["粗利率"])}%</td><td class="hint">${l["見積ID"]?"見積済":""}</td></tr>`).join("")
+        || `<tr><td colspan="8" class="hint">使える売価がありません。先に「売価を決める」で売価を決めてください（明細は手でも入れられます）。</td></tr>`}</table>
+      <p class="hint">選ぶと、売価を金額にした明細を1行ずつ足します。</p>
+    </section>
+    <section><div class="doc" id="docForm">
+      <h3>${inv ? "御請求書" : "御見積書"}</h3>
+      <div class="hd"><div>
+        <label>宛名（請求先）</label><input id="dTo" list="toList" value="${esc(doc.請求先)}"><datalist id="toList">${d["請求先"].map(n => `<option value="${esc(n)}">`).join("")}</datalist>
+        <label>役職・氏名（任意）</label><input id="dPerson" value="${esc(doc.宛名役職)}">
+        <label>件名</label><input id="dSubj" value="${esc(doc.件名)}">
+      </div><div>
+        <label>No</label><input id="dNo" value="${esc(doc.番号)}">
+        <label>日付</label><input id="dDate" type="date" value="${esc(doc.日付)}">
+        <label>${inv ? "お支払期限" : "有効期限"}</label><input id="dDue" type="date" value="${esc(doc.期限)}">
+        <p class="hint" style="margin-top:8px">${CO.name}　${CO.rep}<br>${CO.zip} ${CO.addr}<br>${CO.tel}　${CO.fax}</p>
+      </div></div>
+      ${inv ? `<p class="hint">お振込先：${CO.bank}</p>` : ""}
+      <p style="font-size:18px">${inv ? "御請求金額" : "御見積金額"}　<b>${yen(t.合計)}</b>（税込）</p>
+      <table class="lines"><tr><th>名称</th><th>数量</th><th>単位</th><th>単価</th><th class="num">金額</th><th>税%</th><th>備考</th><th></th></tr>${lines}</table>
+      <p><button class="sec" id="dAdd">明細を1行足す</button></p>
+      <table class="tot"><tr><th>小計</th><td class="num">${yen(t.小計)}</td></tr>${t.内訳.map(x => `<tr><th>消費税（${x.税率}%対象 ${yen(x.対象)}）</th><td class="num">${yen(x.税)}</td></tr>`).join("")}<tr><th>合計</th><td class="num"><b>${yen(t.合計)}</b></td></tr></table>
+      <label>備考</label><textarea id="dNote" rows="2">${esc(doc.備考)}</textarea>
+    </div>
+    <p class="row" style="margin-top:14px"><button class="pri" id="dSave" ${IS.busy?"disabled":""}>保存してPDFを作る</button><button class="sec" id="dClear">白紙に戻す</button><span class="err" id="dErr"></span></p>
+    <p class="hint">保存すると、台帳に記録し、使った売価と紐付け、PDFを Drive の「発行書類／年度／月」に保存して、この端末にもダウンロードします。</p></section>`;
+
+  document.querySelectorAll("input[name=k]").forEach(r => r.onchange = () => { IS.kind = r.value; IS.doc = null; IS.msg = ""; VIEWS.issue(); });
+  const bind = (id, k) => { const el = $(id); if (el) el.onchange = () => { doc[k] = el.value; drawIssue(); }; };
+  bind("#dTo","請求先"); bind("#dPerson","宛名役職"); bind("#dSubj","件名"); bind("#dNo","番号"); bind("#dDate","日付"); bind("#dDue","期限"); bind("#dNote","備考");
+  document.querySelectorAll("[data-link]").forEach(el => el.onchange = () => {
+    const id = el.dataset.link, l = avail.find(x => x["紐付けID"] === id);
+    if (el.checked) { IS.links.push(id); doc.明細.push({ 名称: l["商品"] || l["仕入れ先"], 数量:1, 単位:"式", 単価:Number(l["売価"]), 金額:Number(l["売価"]), 税率:10, 備考:"", _link:id }); }
+    else { IS.links = IS.links.filter(x => x !== id); doc.明細 = doc.明細.filter(m => m._link !== id); }
+    drawIssue();
+  });
+  if ($("#iQuote")) $("#iQuote").onchange = async e => {
+    IS.quote = e.target.value; if (!IS.quote) { drawIssue(); return; }
+    try {
+      const r = await api("issuedLines", { 種別:"見積書", id: IS.quote });
+      doc.請求先 = r.文書["請求先"]; doc.件名 = r.文書["件名"] || "";
+      doc.明細 = r.明細.map(m => ({ 名称:m["名称"], 数量:m["数量"]===""?null:Number(m["数量"]), 単位:m["単位"], 単価:m["単価"]===""?null:Number(m["単価"]), 金額:Number(m["金額"])||0, 税率:Number(m["税率"])||0, 備考:m["備考"]||"" }));
+      IS.links = [];
+    } catch (err) { IS.msg = esc(err.message); }
+    drawIssue();
+  };
+  document.querySelectorAll("tr[data-l] input").forEach(el => el.onchange = () => {
+    const m = doc.明細[Number(el.closest("tr").dataset.l)], k = el.dataset.m;
+    if (["数量","単価","税率"].includes(k)) m[k] = toNum(el.value); else m[k] = el.value;
+    if (k === "単価" || k === "数量") { if (m.数量 == null || m.単価 == null) { /* 金額は手入力のまま */ } }
+    drawIssue();
+  });
+  document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+    const m = doc.明細.splice(Number(b.dataset.del), 1)[0]; if (m && m._link) IS.links = IS.links.filter(x => x !== m._link); drawIssue();
+  });
+  $("#dAdd").onclick = () => { doc.明細.push({ 名称:"", 数量:1, 単位:"式", 単価:null, 金額:0, 税率:10, 備考:"" }); drawIssue(); };
+  $("#dClear").onclick = () => { IS.doc = newDoc(IS.kind); IS.links = []; IS.quote = ""; IS.msg = ""; drawIssue(); };
+  $("#dSave").onclick = saveIssued;
+}
+
+let pdfLibs = null;
+function loadPdfLibs(){
+  if (pdfLibs) return pdfLibs;
+  const load = src => new Promise((ok, ng) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => ng(new Error("PDFの部品を読み込めませんでした")); document.head.appendChild(s); });
+  pdfLibs = Promise.all([load("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"), load("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js")]);
+  return pdfLibs;
+}
+
+/** 印刷用の写し（入力欄を文字にした A4 縦1枚）を作って PDF にする */
+async function makePdf(doc, t){
+  await loadPdfLibs();
+  const inv = doc.種別 === "請求書";
+  const box = document.createElement("div");
+  box.style.cssText = "position:fixed;left:-10000px;top:0;width:794px;padding:48px 56px;background:#fff;color:#1C2530;font-family:'Noto Sans JP',sans-serif;font-size:12px;line-height:1.7";
+  box.innerHTML = `<div style="text-align:center;font-size:26px;letter-spacing:.5em;font-weight:700;margin-bottom:18px">${inv?"御請求書":"御見積書"}</div>
+    <div style="display:flex;justify-content:space-between;gap:24px">
+      <div style="flex:1"><div style="font-size:17px;border-bottom:1px solid #1C2530;padding-bottom:4px">${esc(doc.請求先)}　御中</div>
+        ${doc.宛名役職 ? `<div style="margin-top:4px">${esc(doc.宛名役職)}　様</div>` : ""}
+        <div style="margin-top:10px">件名：${esc(doc.件名)}</div>
+        ${inv ? `<div>お振込先：${esc(CO.bank)}</div><div>お支払期限：${esc(jdate(doc.期限))}</div>` : (doc.期限 ? `<div>有効期限：${esc(jdate(doc.期限))}</div>` : "")}
+        <div style="font-size:18px;margin-top:14px;border-bottom:2px solid #1C2530;display:inline-block;padding:0 4px">${inv?"御請求金額":"御見積金額"}　${yen(t.合計)}（税込）</div></div>
+      <div style="width:250px;text-align:right">No ${esc(doc.番号)}<br>${esc(jdate(doc.日付))}<br><br><b>${CO.name}</b><br>${CO.rep}<br>${CO.zip}<br>${CO.addr}<br>${CO.tel}<br>${CO.fax}<br>${CO.staff}</div>
+    </div>
+    <table style="width:100%;border-collapse:collapse;margin-top:22px">
+      <tr style="background:#EEF2F6">${["名称","数量","単位","単価","金額","備考","税"].map(h => `<th style="border:1px solid #9AA5B1;padding:5px 6px;font-weight:500">${h}</th>`).join("")}</tr>
+      ${doc.明細.map(m => `<tr><td style="border:1px solid #9AA5B1;padding:5px 6px">${esc(m.名称)}</td><td style="border:1px solid #9AA5B1;padding:5px 6px;text-align:right">${esc(m.数量??"")}</td><td style="border:1px solid #9AA5B1;padding:5px 6px">${esc(m.単位||"")}</td><td style="border:1px solid #9AA5B1;padding:5px 6px;text-align:right">${fmtNum(m.単価)}</td><td style="border:1px solid #9AA5B1;padding:5px 6px;text-align:right">${fmtNum(m.金額)}</td><td style="border:1px solid #9AA5B1;padding:5px 6px">${esc(m.備考||"")}</td><td style="border:1px solid #9AA5B1;padding:5px 6px;text-align:right">${esc(m.税率??"")}%</td></tr>`).join("")}
+    </table>
+    <table style="margin:12px 0 0 auto;border-collapse:collapse;min-width:300px">
+      <tr><td style="padding:3px 10px">小計</td><td style="padding:3px 10px;text-align:right">${yen(t.小計)}</td></tr>
+      ${t.内訳.map(x => `<tr><td style="padding:3px 10px">消費税（${x.税率}%対象 ${yen(x.対象)}）</td><td style="padding:3px 10px;text-align:right">${yen(x.税)}</td></tr>`).join("")}
+      <tr><td style="padding:3px 10px;border-top:1px solid #1C2530"><b>合計</b></td><td style="padding:3px 10px;text-align:right;border-top:1px solid #1C2530"><b>${yen(t.合計)}</b></td></tr>
+    </table>
+    ${doc.備考 ? `<div style="margin-top:16px;border:1px solid #9AA5B1;padding:8px 10px;white-space:pre-wrap">備考：${esc(doc.備考)}</div>` : ""}`;
+  document.body.appendChild(box);
+  try {
+    const canvas = await window.html2canvas(box, { scale: 2, backgroundColor: "#ffffff" });
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+    const w = 210, h = canvas.height * w / canvas.width;
+    pdf.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, w, Math.min(h, 297));
+    return pdf;
+  } finally { box.remove(); }
+}
+
+async function saveIssued(){
+  const doc = IS.doc, t = calcDoc(doc);
+  if (!doc.請求先) { $("#dErr").textContent = "宛名（請求先）を入れてください"; return; }
+  if (!doc.明細.length) { $("#dErr").textContent = "明細を入れてください"; return; }
+  IS.busy = true; $("#dSave").disabled = true; $("#dErr").textContent = "PDFを作って保存しています…";
+  try {
+    const pdf = await makePdf(doc, t);
+    const b64 = pdf.output("datauristring").split(",")[1];
+    const r = await api("saveIssued", { 種別: doc.種別, 番号: doc.番号, 日付: doc.日付, 請求先: doc.請求先, 件名: doc.件名, 期限: doc.期限, 備考: doc.備考,
+      小計: t.小計, 消費税: t.消費税, 合計: t.合計, 明細: doc.明細.map(({_link, ...m}) => m), 紐付けID: IS.links, 元の見積ID: IS.quote, pdfBase64: b64 });
+    pdf.save(`${doc.種別==="請求書"?"御請求書":"御見積書"}_${doc.番号}_${doc.請求先}.pdf`);
+    IS.msg = `${esc(doc.種別)} ${esc(r["番号"])} を保存しました。${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">DriveのPDFを開く</a>` : ""}`;
+    IS.doc = null; IS.busy = false; VIEWS.issue();
+  } catch (e) { IS.busy = false; $("#dSave").disabled = false; $("#dErr").textContent = e.message; }
+}
+
+/* ---------------- 見積書・請求書の一覧（v01.05） ---------------- */
+const ISL = { fy:null, kind:"", q:"", data:null, open:null, lines:null, confirm:null };
+VIEWS.issued = async function(){
+  if (ISL.fy === null) ISL.fy = fyNow();
+  $("#view").innerHTML = `<h2>見積書・請求書</h2><section><p class="hint">台帳を読んでいます…</p></section>`;
+  try { ISL.data = await api("index", { fy: ISL.fy }); }
+  catch (e) { $("#view").innerHTML = `<h2>見積書・請求書</h2><section><p class="err">${esc(e.message)}</p></section>`; return; }
+  drawIssued();
+};
+function drawIssued(){
+  const links = ISL.data["紐付け"].filter(l => l["取消"] !== true && l["取消"] !== "TRUE");
+  const evs = {}; ISL.data["仕入証憑"].forEach(e => evs[e["証憑ID"]] = e);
+  const docs = [
+    ...ISL.data["請求書"].map(r => ({ 種別:"請求書", id:r["請求ID"], 番号:r["番号"], 日付:r["請求日"], 期限:r["支払期日"], ...r })),
+    ...ISL.data["見積書"].map(r => ({ 種別:"見積書", id:r["見積ID"], 番号:r["番号"], 日付:r["見積日"], 期限:r["有効期限"], ...r }))
+  ].filter(r => (!ISL.kind || r.種別 === ISL.kind) && (!ISL.q || [r.番号, r["請求先"], r["件名"]].join(" ").includes(ISL.q)))
+   .sort((a,b) => String(b.日付).localeCompare(String(a.日付)));
+  $("#view").innerHTML = `<h2>見積書・請求書</h2>
+    <section><div class="grid">
+      <div><label>年度</label><select id="lFy">${[fyNow()-1, fyNow()].map(y => `<option value="${y}" ${y===ISL.fy?"selected":""}>${y}年度</option>`).join("")}</select></div>
+      <div><label>種別</label><select id="lKind"><option value="">すべて</option><option ${ISL.kind==="請求書"?"selected":""}>請求書</option><option ${ISL.kind==="見積書"?"selected":""}>見積書</option></select></div>
+      <div><label>探す（番号・請求先・件名）</label><input id="lQ" value="${esc(ISL.q)}"></div>
+    </div></section>
+    <section><table class="list" style="cursor:default"><tr><th>種別</th><th>番号</th><th>日付</th><th>請求先</th><th>件名</th><th class="num">合計（税込）</th><th>状態</th><th>紐付いた仕入証憑</th><th></th></tr>
+    ${docs.map(r => {
+      const key = r.種別 === "請求書" ? "請求ID" : "見積ID";
+      const ls = links.filter(l => l[key] === r.id);
+      const cancelled = r["取消"] === true || r["取消"] === "TRUE";
+      return `<tr><td>${r.種別}</td><td>${esc(r.番号)}</td><td>${esc(r.日付)}</td><td>${esc(r["請求先"])}</td><td>${esc(r["件名"]||"")}</td><td class="num">${yen(r["合計"])}</td>
+        <td>${esc(cancelled ? "取消" : r["状態"])}</td>
+        <td>${ls.map(l => { const e = evs[l["証憑ID"]] || {}; return `${esc(e["仕入れ先"]||l["証憑ID"])} ${esc(e["発行日"]||"")} ${yen(l["充てた仕入額"])}${e["原本ファイルID"] ? ` <a href="https://drive.google.com/file/d/${encodeURIComponent(e["原本ファイルID"])}/view" target="_blank" rel="noopener">原本</a>` : ""}`; }).join("<br>") || "<span class='hint'>なし</span>"}</td>
+        <td style="white-space:nowrap">${r["原本ファイルID"] ? `<a href="https://drive.google.com/file/d/${encodeURIComponent(r["原本ファイルID"])}/view" target="_blank" rel="noopener">PDF</a>　` : ""}
+          ${cancelled ? "" : `<button class="sec" data-cancel="${esc(r.id)}" data-kind="${r.種別}">${ISL.confirm===r.id ? "本当に取り消す" : "取り消す"}</button>`}</td></tr>`;
+    }).join("") || `<tr><td colspan="9" class="hint">まだありません</td></tr>`}</table>
+    <p class="hint">取り消すと、使っていた売価は「請求前」に戻ります。PDFは Drive に残ります。</p></section>`;
+  $("#lFy").onchange = e => { ISL.fy = Number(e.target.value); VIEWS.issued(); };
+  $("#lKind").onchange = e => { ISL.kind = e.target.value; drawIssued(); };
+  $("#lQ").onchange = e => { ISL.q = e.target.value; drawIssued(); };
+  document.querySelectorAll("[data-cancel]").forEach(b => b.onclick = async () => {
+    if (ISL.confirm !== b.dataset.cancel) { ISL.confirm = b.dataset.cancel; drawIssued(); return; }
+    b.disabled = true;
+    try { await api("cancelIssued", { 種別: b.dataset.kind, id: b.dataset.cancel }); ISL.confirm = null; VIEWS.issued(); }
+    catch (e) { ISL.confirm = null; alertLine(e.message); }
+  });
+}
+function alertLine(msg){ const p = document.createElement("p"); p.className = "err"; p.textContent = msg; $("#view").prepend(p); }
+
+/* ---------------- 検索（v01.05） ---------------- */
+const SR = { q:"", fy:null, from:"", to:"", data:{} };
+VIEWS.search = function(){
+  if (SR.fy === null) SR.fy = "both";
+  $("#view").innerHTML = `<h2>検索</h2>
+    <section><div class="grid">
+      <div style="grid-column:span 2"><label>探す言葉や金額（仕入れ先・請求先・番号・件名・金額）</label><input id="sQ" value="${esc(SR.q)}"></div>
+      <div><label>年度</label><select id="sFy"><option value="both" ${SR.fy==="both"?"selected":""}>今年度と前年度</option>${[fyNow(), fyNow()-1, fyNow()-2].map(y => `<option value="${y}" ${String(SR.fy)===String(y)?"selected":""}>${y}年度</option>`).join("")}</select></div>
+      <div><label>日付から</label><input id="sFrom" type="date" value="${esc(SR.from)}"></div>
+      <div><label>日付まで</label><input id="sTo" type="date" value="${esc(SR.to)}"></div>
+    </div><p><button class="pri" id="sGo">探す</button></p></section><div id="sOut"></div>`;
+  $("#sGo").onclick = runSearch;
+  $("#sQ").onkeydown = e => { if (e.key === "Enter") runSearch(); };
+  if (SR.q) runSearch();
+};
+async function runSearch(){
+  SR.q = $("#sQ").value.trim(); SR.fy = $("#sFy").value; SR.from = $("#sFrom").value; SR.to = $("#sTo").value;
+  const fys = SR.fy === "both" ? [fyNow(), fyNow()-1] : [Number(SR.fy)];
+  $("#sOut").innerHTML = `<section><p class="hint">探しています…</p></section>`;
+  try {
+    for (const y of fys) if (!SR.data[y]) SR.data[y] = await api("index", { fy: y });
+  } catch (e) { $("#sOut").innerHTML = `<section><p class="err">${esc(e.message)}</p></section>`; return; }
+  const words = SR.q.split(/[\s　]+/).filter(Boolean);
+  const numQ = toNum(SR.q);
+  const hit = (text, amounts, date) => {
+    if (SR.from && String(date) < SR.from) return false;
+    if (SR.to && String(date) > SR.to) return false;
+    if (!words.length) return true;
+    if (numQ != null && !isNaN(numQ) && amounts.some(a => Number(a) === numQ)) return true;
+    return words.every(w => text.includes(w));
+  };
+  const ev = [], iv = [], qt = [];
+  fys.forEach(y => {
+    const d = SR.data[y];
+    d["仕入証憑"].forEach(r => { if (hit([r["仕入れ先"], r["発行番号"], r["証憑ID"], r["種類"], r["ファイル名"]].join(" "), [r["税別合計"], r["税込合計"]], r["発行日"])) ev.push(r); });
+    d["請求書"].forEach(r => { if (hit([r["番号"], r["請求先"], r["件名"], r["請求ID"]].join(" "), [r["小計"], r["合計"]], r["請求日"])) iv.push(r); });
+    d["見積書"].forEach(r => { if (hit([r["番号"], r["請求先"], r["件名"], r["見積ID"]].join(" "), [r["小計"], r["合計"]], r["見積日"])) qt.push(r); });
+  });
+  const open = id => id ? `<a href="https://drive.google.com/file/d/${encodeURIComponent(id)}/view" target="_blank" rel="noopener">開く</a>` : "";
+  $("#sOut").innerHTML = `
+    <section><h2 style="font-size:16px">仕入証憑 ${ev.length}件</h2><table class="list" style="cursor:default"><tr><th>発行日</th><th>種類</th><th>仕入れ先</th><th>発行番号</th><th class="num">税込合計</th><th>状態</th><th>原本</th></tr>
+      ${ev.map(r => `<tr><td>${esc(r["発行日"])}</td><td>${esc(r["種類"])}</td><td>${esc(r["仕入れ先"])}</td><td>${esc(r["発行番号"])}</td><td class="num">${yen(r["税込合計"])}</td><td>${esc(r["状態"])}</td><td>${open(r["原本ファイルID"])}</td></tr>`).join("")}</table></section>
+    <section><h2 style="font-size:16px">請求書 ${iv.length}件</h2><table class="list" style="cursor:default"><tr><th>請求日</th><th>番号</th><th>請求先</th><th>件名</th><th class="num">合計</th><th>状態</th><th>PDF</th></tr>
+      ${iv.map(r => `<tr><td>${esc(r["請求日"])}</td><td>${esc(r["番号"])}</td><td>${esc(r["請求先"])}</td><td>${esc(r["件名"])}</td><td class="num">${yen(r["合計"])}</td><td>${esc(r["取消"]===true||r["取消"]==="TRUE"?"取消":r["状態"])}</td><td>${open(r["原本ファイルID"])}</td></tr>`).join("")}</table></section>
+    <section><h2 style="font-size:16px">見積書 ${qt.length}件</h2><table class="list" style="cursor:default"><tr><th>見積日</th><th>番号</th><th>請求先</th><th>件名</th><th class="num">合計</th><th>状態</th><th>PDF</th></tr>
+      ${qt.map(r => `<tr><td>${esc(r["見積日"])}</td><td>${esc(r["番号"])}</td><td>${esc(r["請求先"])}</td><td>${esc(r["件名"])}</td><td class="num">${yen(r["合計"])}</td><td>${esc(r["取消"]===true||r["取消"]==="TRUE"?"取消":r["状態"])}</td><td>${open(r["原本ファイルID"])}</td></tr>`).join("")}</table></section>`;
+}
+
+/* ---------------- 月次報告書（v01.05） ---------------- */
+const RP = { ym:"", rows:null, exists:false, msg:"", status:null };
+VIEWS.report = async function(){
+  if (!RP.ym) { const d = new Date(); RP.ym = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`; }
+  $("#view").innerHTML = `<h2>月次報告書</h2><section><p class="hint">読んでいます…</p></section>`;
+  try { RP.status = await api("reportStatus"); }
+  catch (e) { $("#view").innerHTML = `<h2>月次報告書</h2><section><p class="err">${esc(e.message)}</p></section>`; return; }
+  drawReport();
+};
+function drawReport(){
+  const s = RP.status;
+  const cols = ["No.","売上日","得意先","販売区分","商品名","メーカー・仕入先","売上金額","仕入原価","担当者","請求書","備考"];
+  $("#view").innerHTML = `<h2>月次報告書</h2>
+    <section><table>
+      <tr><th>次に作る日</th><td>${esc(s["次の作成日"])}（${esc(s["次の対象月"])}の1日〜末日分。月末日、休日なら次の営業日）</td></tr>
+      <tr><th>自動実行</th><td>${s["自動実行"] ? "オン（毎日23時台に確かめます）" : "<span class='err'>まだ入れていません。GASエディタで installMonthlyTrigger を1回実行してください</span>"}</td></tr>
+      <tr><th>前回作った報告書</th><td>${s["前回"] ? `${esc(s["前回"].ym)}（${s["前回"].count}件、${esc(String(s["前回"].at).slice(0,16).replace("T"," "))}）` : "まだありません"}</td></tr>
+      <tr><th>書き込み先</th><td><a href="${esc(s["書き込み先"])}" target="_blank" rel="noopener">売上報告書（テスト用スプシ版）を開く</a>　月シート：${esc(s["月シート"].join("、") || "なし")}</td></tr>
+    </table></section>
+    <section><div class="row"><div style="width:220px"><label>対象の月</label><input id="rYm" type="month" value="${esc(RP.ym)}"></div>
+      <button class="sec" id="rPrev" style="margin-top:22px">内容を見る</button>
+      <button class="pri" id="rRun" style="margin-top:22px">この月の報告書を作る</button></div>
+      ${RP.exists ? `<div class="same">⚠ 「${esc(RP.ym)}_ピース商会売上報告書」はもうあります（過去に作成済み）。売上詳細の明細を書き直しますか。<p class="row" style="margin-top:8px"><button class="pri" id="rOver">書き直す</button><button class="sec" id="rStop">やめる</button></p></div>` : ""}
+      ${RP.msg ? `<p>${RP.msg}</p>` : ""}
+      <p class="hint">「2．売上詳細」の明細行だけを書き、計算式のセルには書きません。それ以外の部分（対象期間の見出しなど）は変えません。売上日は請求日、売上金額は請求書の税込合計、仕入原価は証憑の税込割合で税込みに直した額、備考は上段＝仕入れ先の証憑の番号、下段＝ピース商会の請求書番号です。</p>
+    </section>
+    ${RP.rows ? `<section><h2 style="font-size:16px">${esc(RP.ym)} の売上詳細（${RP.rows.length}件）</h2><table class="list" style="cursor:default"><tr>${cols.map(c => `<th>${c}</th>`).join("")}</tr>
+      ${RP.rows.map(r => `<tr>${cols.map(c => `<td class="${["売上金額","仕入原価"].includes(c)?"num":""}" style="white-space:pre-line">${["売上金額","仕入原価"].includes(c) ? yen(r[c]) : esc(r[c])}</td>`).join("")}</tr>`).join("") || `<tr><td colspan="${cols.length}" class="hint">この月の請求書はありません</td></tr>`}</table></section>` : ""}`;
+  $("#rYm").onchange = e => { RP.ym = e.target.value; RP.rows = null; RP.exists = false; RP.msg = ""; drawReport(); };
+  $("#rPrev").onclick = async () => { RP.msg = "読んでいます…"; drawReport(); try { RP.rows = (await api("previewReport", { ym: RP.ym })).rows; RP.msg = ""; } catch (e) { RP.msg = `<span class="err">${esc(e.message)}</span>`; } drawReport(); };
+  const run = async overwrite => {
+    RP.msg = "作っています…"; RP.exists = false; drawReport();
+    try {
+      const r = await api("runReport", { ym: RP.ym, overwrite });
+      if (r.exists) { RP.exists = true; RP.msg = ""; }
+      else { RP.rows = r.rows; RP.msg = `「${esc(r.sheet)}」に${r.count}件を書きました。<a href="${esc(r.url)}" target="_blank" rel="noopener">シートを開く</a>`; RP.status = await api("reportStatus"); }
+    } catch (e) { RP.msg = `<span class="err">${esc(e.message)}</span>`; }
+    drawReport();
+  };
+  $("#rRun").onclick = () => run(false);
+  if ($("#rOver")) $("#rOver").onclick = () => run(true);
+  if ($("#rStop")) $("#rStop").onclick = () => { RP.exists = false; RP.msg = "やめました"; drawReport(); };
+}
+
+/* ---------------- 管理（v01.05） ---------------- */
+VIEWS.admin = async function(){
+  $("#view").innerHTML = `<h2>管理</h2><section><p class="hint">読んでいます…</p></section>`;
+  let m;
+  try { m = await api("mastersFull"); } catch (e) { $("#view").innerHTML = `<h2>管理</h2><section><p class="err">${esc(e.message)}</p></section>`; return; }
+  const st = {}; m["設定"].forEach(r => st[r["項目"]] = r["値"]);
+  const unit = String(st["売価の端数処理"] ?? 1000);
+  $("#view").innerHTML = `<h2>管理</h2>
+    <section><div class="grid">
+      <div style="grid-column:span 2"><label>請求先（1行に1つ。上から順にプルダウンに出ます）</label><textarea id="aBill" rows="6">${esc(m["請求先"].join("\n"))}</textarea></div>
+      <div style="grid-column:span 2"><label>会社の休業日（1行に「YYYY-MM-DD 理由」。土日・祝日は自動で休日です）</label><textarea id="aOff" rows="6">${esc(m["休業日"].map(r => `${r["日付"]} ${r["理由"]||""}`.trim()).join("\n"))}</textarea></div>
+      <div><label>売価の端数処理</label><select id="aUnit">${[["0","端数処理しない（小数点以下切り捨て）"],["1","1円未満切り上げ"],["10","10円未満切り上げ"],["100","100円未満切り上げ"],["1000","1,000円未満切り上げ"]].map(([v,t]) => `<option value="${v}" ${v===unit?"selected":""}>${t}</option>`).join("")}</select></div>
+      <div><label>担当者（月次報告書）</label><input id="aStaff" value="${esc(st["担当者"]||"")}"></div>
+      <div><label>既定の販売区分（月次報告書）</label><select id="aKubun">${["卸売","取次","受託","買取","売却"].map(v => `<option ${v===(st["既定の販売区分"]||"卸売")?"selected":""}>${v}</option>`).join("")}</select></div>
+      <div><label>請求書番号の基準</label><input id="aSq" value="${esc(st["請求書番号の基準"]||"")}"></div>
+      <div><label>見積書番号の基準</label><input id="aMq" value="${esc(st["見積書番号の基準"]||"")}"></div>
+    </div>
+    <p class="row" style="margin-top:14px"><button class="pri" id="aSave">保存する</button><span id="aMsg"></span></p></section>`;
+  $("#aSave").onclick = async () => {
+    $("#aSave").disabled = true;
+    try {
+      await api("saveMasters", {
+        請求先: $("#aBill").value.split("\n").map(x => x.trim()).filter(Boolean),
+        休業日: $("#aOff").value.split("\n").map(x => x.trim()).filter(Boolean).map(x => { const [d, ...r] = x.split(/\s+/); return { 日付: d, 理由: r.join(" ") }; }),
+        設定: { 売価の端数処理: Number($("#aUnit").value), 担当者: $("#aStaff").value.trim(), 既定の販売区分: $("#aKubun").value, 請求書番号の基準: $("#aSq").value.trim(), 見積書番号の基準: $("#aMq").value.trim() }
+      });
+      $("#aMsg").textContent = "保存しました";
+    } catch (e) { $("#aMsg").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+    $("#aSave").disabled = false;
+  };
+};
+
+$("#appVer").textContent = VERSION;
+window.addEventListener("hashchange", () => { const id = location.hash.slice(1); if (id && id !== CUR) go(id); });
+go((location.hash || "#home").slice(1));
+</script>
+</body>
+</html>

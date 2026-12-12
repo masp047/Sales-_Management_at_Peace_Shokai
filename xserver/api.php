@@ -1,0 +1,42 @@
+<?php
+/**
+ * ピース商会売上管理（Xserver 版）：画面からの呼び出しを GAS に中継する。
+ * GAS の URL と合言葉は config.php にだけ置き、画面には出さない。
+ */
+declare(strict_types=1);
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+
+function out(array $o, int $code = 200): void { http_response_code($code); echo json_encode($o, JSON_UNESCAPED_UNICODE); exit; }
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') out(['ok' => false, 'error' => 'POST だけ受け付けます'], 405);
+$cfgFile = __DIR__ . '/config.php';
+if (!is_file($cfgFile)) out(['ok' => false, 'error' => 'config.php がありません（config.sample.php を写して作ってください）'], 500);
+$cfg = require $cfgFile;
+
+$raw = file_get_contents('php://input');
+$req = json_decode($raw ?: '', true);
+if (!is_array($req) || !isset($req['action']) || !is_string($req['action']) || !preg_match('/^[A-Za-z]{2,40}$/', $req['action'])) {
+  out(['ok' => false, 'error' => '呼び出しの形が違います'], 400);
+}
+$body = json_encode(['key' => $cfg['gas_key'], 'action' => $req['action'], 'payload' => $req['payload'] ?? new stdClass()], JSON_UNESCAPED_UNICODE);
+
+$ch = curl_init($cfg['gas_url']);
+curl_setopt_array($ch, [
+  CURLOPT_POST => true,
+  CURLOPT_POSTFIELDS => $body,
+  CURLOPT_HTTPHEADER => ['Content-Type: text/plain;charset=utf-8'],
+  CURLOPT_RETURNTRANSFER => true,
+  CURLOPT_FOLLOWLOCATION => true,   // GAS は応答を別の場所へ転送するので、たどる
+  CURLOPT_POSTREDIR => 0,           // 転送先には GET でたどる（GAS の作法）
+  CURLOPT_CONNECTTIMEOUT => 15,
+  CURLOPT_TIMEOUT => 330,           // 読み取りや報告書づくりは時間がかかる
+]);
+$res = curl_exec($ch);
+$code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+$err = curl_error($ch);
+curl_close($ch);
+if ($res === false) out(['ok' => false, 'error' => 'GAS につながりませんでした：' . $err], 502);
+$json = json_decode($res, true);
+if (!is_array($json)) out(['ok' => false, 'error' => 'GAS の答えが読めませんでした（HTTP ' . $code . '）。GAS のデプロイと公開範囲を確かめてください'], 502);
+echo $res;

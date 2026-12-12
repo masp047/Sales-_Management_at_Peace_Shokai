@@ -1,0 +1,12 @@
+# 設定ファイルを外から読めないようにする
+<FilesMatch "^(config\.php|config\.sample\.php|\.htpasswd)$">
+  Require all denied
+</FilesMatch>
+Options -Indexes
+
+# ログイン（テストの間は Basic 認証。本番の認証は後日の指示どおりに替える）
+# Xserver のサーバーパネル「アクセス制限」で設定する場合は、下の4行は不要です。
+#AuthType Basic
+#AuthName "Peace Shokai"
+#AuthUserFile /home/（サーバーID）/（ドメイン）/public_html/（サブディレクトリ）/.htpasswd
+#Require valid-user
