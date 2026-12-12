@@ -29,7 +29,7 @@ function setupTest() {
 
   Logger.log('合言葉は「プロジェクトの設定 → スクリプト プロパティ」の API_KEY です。画面の初回設定で入力してください。');
   Logger.log('準備できました。ルート: %s / マスタ: %s / %s年度の台帳: %s',
-    root.getUrl(), master.getUrl(), fy, ledger.getUrl());
+    root.getUrl(), master.getUrl(), String(fy), ledger.getUrl());
 }
 
 /** ルートフォルダ。場所はマスダさんの指示待ちなので、テスト版はマイドライブ直下に作る。 */

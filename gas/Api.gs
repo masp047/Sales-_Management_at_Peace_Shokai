@@ -29,6 +29,9 @@ function dispatch_(action, p) {
     case 'ping': return ping_();
     case 'index': return getIndex_(Number(p.fy) || fiscalYear_(new Date()));
     case 'masters': return masters_();
+    case 'readEvidence': return readEvidence_(p);
+    case 'saveEvidence': return saveEvidence_(p);
+    case 'discardEvidence': return discardEvidence_(p);
     default: throw new Error('知らない操作です: ' + action);
   }
 }
