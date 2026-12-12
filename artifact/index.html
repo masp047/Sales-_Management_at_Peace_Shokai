@@ -423,7 +423,7 @@ p{margin:12px 0}
   <p class="hint">保存先：台帳のシート「マスタ_請求先」（A列＝請求先、B列＝並び順）。</p>
 </section>
 <div id="drw" hidden><div class="dbk" data-dclose></div><aside class="dpn" role="dialog" aria-modal="true" aria-labelledby="dT"><div class="dh"><b id="dT">原本</b><span class="row" style="gap:8px"><a id="dL" href="#" target="_blank" rel="noopener" class="hint">Driveで開く</a><button type="button" class="pvclose" data-dclose>× 閉じる</button></span></div><div id="dB" class="db"></div></aside></div>
-<footer class="foot">© shintatsu 2026 ｜ <a href="#admin" class="flink" title="管理者機能（マスタのメンテナンス）">ピース商会売上管理</a> <span class="ver" id="appVer">v00.83</span></footer></main>
+<footer class="foot">© shintatsu 2026 ｜ <a href="#admin" class="flink" title="管理者機能（マスタのメンテナンス）">ピース商会売上管理</a> <span class="ver" id="appVer">v00.84</span></footer></main>
 
 <script>
 {
@@ -543,8 +543,8 @@ const ceil1000=x=>Math.ceil(Math.round(x*1000)/1000/1000)*1000;
 /* 売価の端数処理（12/12 マスダさん指示）：しない／1円／10円／100円／1,000円の単位で切り上げ。既定は1,000円 */
 const RND_KEY="peace.sellRound";
 const rndUnit=()=>num($("#pRnd").value);
-const ceilUnit=(x,u)=>{const v=Math.round(x*1000)/1000;return u>0?Math.ceil(v/u)*u:Math.round(v*100)/100};
-const rndLabel=u=>u>0?`売価（${u.toLocaleString("ja-JP")}円未満切り上げ）`:"売価（端数処理しない）";
+const ceilUnit=(x,u)=>{const v=Math.round(x*1000)/1000;return u>0?Math.ceil(v/u)*u:Math.floor(v)}; /* 端数処理しない＝小数点以下は切り捨て（12/12 マスダさん指示） */
+const rndLabel=u=>u>0?`売価（${u.toLocaleString("ja-JP")}円未満切り上げ）`:"売価（小数点以下切り捨て）";
 /* 証憑の記載をそのまま写す。計算はしない */
 function lineVal(tr){const q=k=>tr.querySelector(`[data-k=${k}]`).value;const t=q("ltax").trim();
   return {name:q("name").trim(),qty:num(q("qty")),unit:q("unit").trim(),price:num(q("price")),rate:num(q("rate")),amt:num(q("amount")),tax:t===""?null:num(t),_row:+tr.dataset.row||0}}
