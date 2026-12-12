@@ -32,6 +32,19 @@ function dispatch_(action, p) {
     case 'readEvidence': return readEvidence_(p);
     case 'saveEvidence': return saveEvidence_(p);
     case 'discardEvidence': return discardEvidence_(p);
+    case 'pricing': return pricingData_();
+    case 'decidePrice': return decidePrice_(p);
+    case 'undoPrice': return undoPrice_(p);
+    case 'issueData': return issueData_();
+    case 'saveIssued': return saveIssued_(p);
+    case 'cancelIssued': return cancelIssued_(p);
+    case 'issuedLines': return issuedLines_(p);
+    case 'home': return homeSummary_();
+    case 'reportStatus': return reportStatus_();
+    case 'previewReport': return previewReport_(p);
+    case 'runReport': return runReport_(p);
+    case 'mastersFull': return masters_full_();
+    case 'saveMasters': return saveMasters_(p);
     default: throw new Error('知らない操作です: ' + action);
   }
 }

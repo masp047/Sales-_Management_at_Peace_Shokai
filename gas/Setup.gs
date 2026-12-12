@@ -77,6 +77,10 @@ function seedMaster_(master) {
       ['請求書番号の基準', 'SQ260067', now]
     ]);
   }
+  // v01.05 で足した設定（なければ足す）
+  var have = sh.getDataRange().getValues().map(function (r) { return r[0]; });
+  [['見積書番号の基準', 'MQ260000'], ['売上報告書ID', '1oY3dqRjW1RBIw_WqN2xDBvOf753DZjOTGsSz1rwCjjE'], ['既定の販売区分', '卸売'], ['担当者', '増田']]
+    .forEach(function (kv) { if (have.indexOf(kv[0]) < 0) sh.appendRow([kv[0], kv[1], new Date()]); });
   var bill = master.getSheetByName('マスタ_請求先');
   if (bill.getLastRow() < 2) {
     var t = new Date();
