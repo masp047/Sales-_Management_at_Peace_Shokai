@@ -242,6 +242,21 @@ ul.lsup{list-style:none;margin:0;padding:0}ul.lsup li{padding:2px 0;white-space:
 .clg b.ps{color:#E8C547;margin-right:4px;font-weight:400}
 /* v00.80 備考は2段（上：仕入れ先の証憑の番号、下：ピース商会の請求書番号） */
 #xTbl td.biko{white-space:nowrap;line-height:1.6}#xTbl td.biko span{display:block}#xTbl td.biko span+span{border-top:1px dotted var(--rule)}
+/* v00.81 各画面の行間・項目の間を広げる（12/12 マスダさん指示） */
+body{line-height:2.1}
+.about{line-height:2.2;margin-bottom:34px}
+fieldset{margin:0 0 40px;padding-top:22px}
+label:not(.row){display:block;margin-bottom:6px}
+form .grid,.grid{row-gap:26px}
+.row{row-gap:14px}
+td,th{padding-top:12px;padding-bottom:12px;line-height:1.9}
+h2{margin:44px 0 18px}h3{margin:34px 0 14px}h4{margin:30px 0 12px}
+p{margin:12px 0}
+.hint{line-height:2}
+.msg,.alert{margin:18px 0;line-height:2}
+.xsteps{margin:10px 0 34px}
+.pick{padding-top:14px;padding-bottom:14px}
+.xbar{margin-top:30px;padding-top:22px}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <header class="band"><div class="wrap">
@@ -387,12 +402,13 @@ ul.lsup{list-style:none;margin:0;padding:0}ul.lsup li{padding:2px 0;white-space:
 </section>
 </div>
 <section id="v-xfer" hidden>
-  <div class="about">月次の売上を、月次の売上報告書（Excel）に入れるための画面です。<br>「台帳の内容を表示」で台帳と同じ内容を画面に出し、マスダさんが確かめます。<br>確かめた後に「売上報告書に追加」を押すと、Excelの売上報告書に書き足します（追加の仕組みは準備中）。</div>
+  <div class="about">月次の売上を、月次の売上報告書（Excel）に入れるための画面です。<br>「台帳の内容を表示」で台帳と同じ内容を画面に出し、マスダさんが確かめます。<br>確かめた後に「売上報告書に追加」を押すと、月のシートを作って「2．売上詳細」の行だけに書き込み、書いた部分を画像で見せます。<br>今の書き込み先はテスト用のスプレッドシート版です（本物のExcelは変えません）。</div>
   <ol class="xsteps" id="xSteps"><li class="on"><b>1</b>月を選んで表示</li><li><b>2</b>画面で内容を確かめる</li><li><b>3</b>売上報告書に追加</li></ol>
   <div class="row"><select id="xMonth" style="width:auto" aria-label="転記する月"></select><button class="pri" id="xShow" type="button">台帳の内容を表示</button></div>
   <div class="msg" id="msgX" role="status"></div>
+  <div class="alert" id="xWarn" hidden></div>
   <div id="xBody"><p class="hint" style="margin-top:16px">月を選んで「台帳の内容を表示」を押してください。</p></div>
-  <div class="xbar"><label class="row" style="gap:8px;font-size:14px"><input type="checkbox" id="xOk" style="width:20px;min-height:20px" disabled>内容を確かめました</label><span class="row"><span class="hint" id="xNote">追加の仕組みは、後ほどのご説明を受けて作ります。</span><button class="pri" id="xAdd" type="button" disabled>売上報告書に追加</button></span></div>
+  <div class="xbar"><label class="row" style="gap:8px;font-size:14px"><input type="checkbox" id="xOk" style="width:20px;min-height:20px" disabled>内容を確かめました</label><span class="row"><span class="hint" id="xNote">書き込み先：テスト用スプレッドシート版</span><button class="pri" id="xAdd" type="button" disabled>売上報告書に追加</button></span></div>
 </section>
 <section id="v-admin" hidden>
   <span class="adm-h">管理者機能</span>
@@ -406,11 +422,11 @@ ul.lsup{list-style:none;margin:0;padding:0}ul.lsup li{padding:2px 0;white-space:
   <p class="hint">保存先：台帳のシート「マスタ_請求先」（A列＝請求先、B列＝並び順）。</p>
 </section>
 <div id="drw" hidden><div class="dbk" data-dclose></div><aside class="dpn" role="dialog" aria-modal="true" aria-labelledby="dT"><div class="dh"><b id="dT">原本</b><span class="row" style="gap:8px"><a id="dL" href="#" target="_blank" rel="noopener" class="hint">Driveで開く</a><button type="button" class="pvclose" data-dclose>× 閉じる</button></span></div><div id="dB" class="db"></div></aside></div>
-<footer class="foot">© shintatsu 2026 ｜ <a href="#admin" class="flink" title="管理者機能（マスタのメンテナンス）">ピース商会売上管理</a> <span class="ver" id="appVer">v00.80</span></footer></main>
+<footer class="foot">© shintatsu 2026 ｜ <a href="#admin" class="flink" title="管理者機能（マスタのメンテナンス）">ピース商会売上管理</a> <span class="ver" id="appVer">v00.81</span></footer></main>
 
 <script>
 {
-const CFG={folderSales:"1jpivCXU8Wr3bD04jyy67LVuT1nz_HMoW",folderCost:"1voJ5Abh-z_OoF7jFjdMl_rVaaK7F9njp",folderTodo:"10zXloq59eSoOGsEyUWSqsr_XzuLr9fQS",folderDone:"1NBTJNEIApL3ouNHfpkjt7G_X8AER09LH",folderReport:"1VJVUbsTOXNz8_EQUXPTUvdvdpyJeWT4y",sheet:"15fRTvyg62NSZfOMwjtiGQJrVMXDS56XZwfIjnPjofkw",tab:"取引台帳",btab:"売上請求書",mtab:"マスタ_請求先"};
+const CFG={folderSales:"1jpivCXU8Wr3bD04jyy67LVuT1nz_HMoW",folderCost:"1voJ5Abh-z_OoF7jFjdMl_rVaaK7F9njp",folderTodo:"10zXloq59eSoOGsEyUWSqsr_XzuLr9fQS",folderDone:"1NBTJNEIApL3ouNHfpkjt7G_X8AER09LH",folderReport:"1VJVUbsTOXNz8_EQUXPTUvdvdpyJeWT4y",sheet:"15fRTvyg62NSZfOMwjtiGQJrVMXDS56XZwfIjnPjofkw",tab:"取引台帳",btab:"売上請求書",mtab:"マスタ_請求先",report:"1oY3dqRjW1RBIw_WqN2xDBvOf753DZjOTGsSz1rwCjjE"};
 const BK=["請求日","請求先名","請求額","支払予定日","請求書番号","登録日","請求書ID","証憑URL","紐付け","削除"];
 const DRV="Google Drive",SHT="Google Sheets";
 const K=["登録日","種類","インボイス番号","発行日","領収日","発行番号","メーカー","商品","数量","単位","単価","金額","税金","税込","粗利率","粗利額","売買価格","請求先","請求日売上","支払期日","取引ID","証憑URL","削除"];
@@ -903,7 +919,7 @@ function xfStep(n){[...$("#xSteps").children].forEach((li,i)=>{li.classList.togg
 /* 表示はExcel「ピース商会売上報告書」の月シート（2．売上詳細 A〜S列）と同じ並び。※値は仮の割り当て */
 const XCOLS=["No.","売上日","得意先","販売区分","商品分類","商品名","メーカー・仕入先","規格","数量","単位","売上単価","売上金額","仕入原価","諸経費","粗利益","利益率","担当者","請求書","備考"];
 const shortCo=v=>String(v||"").replace(/株式会社|有限会社|合同会社|（株）|\(株\)/g,"").trim();
-$("#xShow").onclick=()=>{const m=$("#xMonth").value,d=monthData(m),list=d.s.slice().sort((a,b)=>a.bill.localeCompare(b.bill));
+$("#xShow").onclick=()=>{const m=$("#xMonth").value,d=monthData(m),list=d.s.slice().sort((a,b)=>a.bill.localeCompare(b.bill));xList=list;xMon=m;$("#xWarn").hidden=true;$("#xAdd").disabled=true;
   const invNo=e=>{const b=liveBills().find(b=>String(b["紐付け"]||"").split("、").includes(e.id));return b?String(b["請求書番号"]||""):""};
   const need='<span class="tag u">要入力</span>';
   const rowsH=list.map((e,i)=>{const no=invNo(e);return `<tr><td class="r num">${i+1}</td><td class="num">${esc(e.bill)}</td><td>${esc(e.cust)}</td><td>卸売</td><td>${need}</td><td>${esc(e.r["商品"])}${e.g.length>1?` ほか${e.g.length-1}件`:""}</td><td>${esc(shortCo(e.maker))}</td><td></td><td class="r num">1</td><td>式</td><td class="r num">${yen(e.sell)}</td><td class="r num">${yen(e.sell)}</td><td class="r num">${yen(e.cost)}</td><td class="r num">${yen(0)}</td><td class="r num">${yen(e.gp)}</td><td class="r num">${pct(e.gp,e.sell)}</td><td>増田</td><td>${no?"発行済":"未発行"}</td><td class="biko"><span>${esc(String(e.r["発行番号"]||"").trim()||"―")}</span><span>${esc(no||"―")}</span></td></tr>`}).join("");
@@ -913,9 +929,87 @@ $("#xShow").onclick=()=>{const m=$("#xMonth").value,d=monthData(m),list=d.s.slic
   <h3>2．売上詳細（1取引1行）</h3><div class="scroll"><table id="xTbl"><thead><tr>${XCOLS.map(c=>`<th${/数量|単価|金額|原価|経費|粗利|利益率|No/.test(c)?' class="r"':""}>${c}</th>`).join("")}</tr></thead><tbody>${rowsH||`<tr><td colspan="${XCOLS.length}">この月の売上はありません。</td></tr>`}${list.length?`<tr class="sub"><td colspan="11">合計</td><td class="r num">${yen(d.sell)}</td><td class="r num">${yen(d.cost)}</td><td class="r num">${yen(0)}</td><td class="r num">${yen(d.gp)}</td><td class="r num">${pct(d.gp,d.sell)}</td><td colspan="3">未発行：${list.filter(e=>!invNo(e)).length}件</td></tr>`:""}</tbody></table></div>
   <p class="hint">売上報告書の決まり：売上日は納品日、請求書ごとに1取引、備考は上段に仕入れ先の証憑の番号（領収書・請求書等の発行番号）、下段にピース商会の請求書番号（記載なしは「―」）、取次は売上にしない、税込み価格。画面の金額は今は台帳の税別の値です（税込みへの直し方は仕組みのご説明の後に決めます）。</p>`;
   $("#xOk").checked=false;$("#xOk").disabled=!list.length;xfStep(list.length?2:1)};
-$("#xOk").onchange=()=>xfStep($("#xOk").checked?3:2);
-$("#xMonth").addEventListener("change",()=>{$("#xBody").innerHTML='<p class="hint" style="margin-top:16px">「台帳の内容を表示」を押してください。</p>';$("#xOk").checked=false;$("#xOk").disabled=true;xfStep(1)});
+$("#xOk").onchange=()=>{xfStep($("#xOk").checked?3:2);$("#xAdd").disabled=!$("#xOk").checked||!xList.length};
+$("#xMonth").addEventListener("change",()=>{xList=[];$("#xAdd").disabled=true;$("#xWarn").hidden=true;$("#xBody").innerHTML='<p class="hint" style="margin-top:16px">「台帳の内容を表示」を押してください。</p>';$("#xOk").checked=false;$("#xOk").disabled=true;xfStep(1)});
 
+
+/* 売上報告書に追加（12/12 マスダさんのルール）
+   ①月シートを新しく作る。同じ名前があれば警告して確かめる
+   ②「2．売上詳細」の明細行だけを書く。他は一切変えない
+   ③計算式のセルには書かない
+   ④書き終えたら売上詳細の部分を画像にしてドロワーで見せる
+   書き込み先は CFG.report（テスト用スプレッドシート版。本物のxlsmは更新禁止） */
+let xList=[],xMon="";
+const RPT=m=>`${m}_ピース商会売上報告書`;
+const pj=r=>{const p=r&&r.payload;return (p&&(p.content||p))||{}};
+const serial=d=>{const[y,mo,da]=String(d).split("-").map(Number);return (Date.UTC(y,mo-1,da)-Date.UTC(1899,11,30))/86400000};
+const colL=i=>String.fromCharCode(65+i);
+async function xSheets(){const r=await mcp.callTool(SHT,"get_spreadsheet",{spreadsheetId:CFG.report,fields:["sheets.properties.sheetId","sheets.properties.title","sheets.properties.index"]});return (pj(r).sheets||[]).map(x=>x.properties)}
+async function xLayout(title){
+  const r=await mcp.callTool(SHT,"get_spreadsheet",{spreadsheetId:CFG.report,ranges:[`'${title}'!A1:S300`],includeGridData:true,fields:["sheets.data.startRow","sheets.data.rowData.values.userEnteredValue"]});
+  const rd=(((pj(r).sheets||[])[0]||{}).data||[{}])[0].rowData||[];
+  const cell=(i,c)=>(((rd[i]||{}).values||[])[c]||{}).userEnteredValue||null;
+  const txt=(i,c)=>{const v=cell(i,c);return v?String(v.stringValue??v.numberValue??""):""};
+  const sec=rd.findIndex((_,i)=>txt(i,0).includes("売上詳細"));if(sec<0)throw{message:"シートに「2．売上詳細」が見つかりません。"};
+  let hdr=-1;for(let i=sec+1;i<rd.length;i++)if(txt(i,0)==="No."){hdr=i;break}if(hdr<0)throw{message:"売上詳細の見出し行（No.）が見つかりません。"};
+  let tot=-1;for(let i=hdr+1;i<rd.length;i++)if(txt(i,0)==="合計"){tot=i;break}if(tot<0)throw{message:"売上詳細の合計行が見つかりません。"};
+  return {sec,hdr,tot,first:hdr+1,last:tot-1,isF:(i,c)=>{const v=cell(i,c);return !!(v&&v.formulaValue)},val:cell};
+}
+function xRowVals(e){const sup=String(e.r["発行番号"]||"").trim()||"―",inv=(liveBills().find(b=>String(b["紐付け"]||"").split("、").includes(e.id))||{})["請求書番号"]||"";
+  return [null,{numberValue:serial(e.bill)},{stringValue:e.cust||""},{stringValue:"卸売"},{stringValue:""},{stringValue:(e.r["商品"]||"")+(e.g.length>1?` ほか${e.g.length-1}件`:"")},{stringValue:shortCo(e.maker)},{stringValue:""},{numberValue:1},{stringValue:"式"},{numberValue:e.sell},{numberValue:e.sell},{numberValue:e.cost},{numberValue:0},null,null,{stringValue:"増田"},{stringValue:inv?"発行済":"未発行"},{stringValue:sup+"\n"+(inv||"―")}]}
+async function xWrite(title,sheetId){
+  const L=await xLayout(title),n=L.last-L.first+1;
+  if(xList.length>n)throw{message:`売上詳細の行が${n}行しかなく、${xList.length}件を書けません。行は増やさないルールなので、止めました。`};
+  const reqs=[];let skipped=0;
+  for(let k=0;k<n;k++){const ri=L.first+k,e=xList[k],vals=e?xRowVals(e):null;let seg=null;
+    const flush=()=>{if(seg&&seg.cells.length)reqs.push({updateCells:{start:{sheetId,rowIndex:ri,columnIndex:seg.c0},rows:[{values:seg.cells}],fields:"userEnteredValue"}});seg=null};
+    for(let c=0;c<19;c++){
+      if(L.isF(ri,c)){if(e&&vals[c]&&vals[c]!==null)skipped++;flush();continue}  /* ③計算式のセルには書かない */
+      let v;if(e){v=vals[c];if(v===null){flush();continue}}
+      else{const old=L.val(ri,c);if(!old||old.numberValue===0){flush();continue}v={}} /* 使わない行は前の値だけ消す（0の既定値は残す） */
+      if(!seg)seg={c0:c,cells:[]};seg.cells.push(v.stringValue===undefined&&v.numberValue===undefined?{}:{userEnteredValue:v})}
+    flush()}
+  if(reqs.length)await mcp.callTool(SHT,"update_spreadsheet",{spreadsheetId:CFG.report,requests:reqs});
+  return {L,skipped};
+}
+function xSnap(rows,title){ /* ④売上詳細の部分を画像にする */
+  const fs=13,pad=8,ctx0=document.createElement("canvas").getContext("2d");ctx0.font=`${fs}px "Noto Sans JP",sans-serif`;
+  const lines=rows.map(r=>Array.from({length:19},(_,c)=>String(r[c]??"")));
+  const w=Array.from({length:19},(_,c)=>Math.min(260,Math.max(36,...lines.map(r=>Math.max(...r[c].split("\n").map(t=>ctx0.measureText(t).width))))+pad*2));
+  const lh=fs+6,rh=lines.map(r=>Math.max(1,...r.map(t=>t.split("\n").length))*lh+pad);
+  const W=Math.max(520,w.reduce((a,b)=>a+b,0)+2),TH=56,H=TH+rh.reduce((a,b)=>a+b,0)+2,sc=2;
+  const cv=document.createElement("canvas");cv.width=W*sc;cv.height=H*sc;const g=cv.getContext("2d");g.scale(sc,sc);
+  g.fillStyle="#fff";g.fillRect(0,0,W,H);g.fillStyle="#1C2530";g.font=`700 15px "Noto Sans JP",sans-serif`;g.fillText(title,4,22);g.font=`700 ${fs}px "Noto Sans JP",sans-serif`;g.fillText("2．売上詳細（当月の取引を1取引1行で入力）",4,46);
+  let y=TH;lines.forEach((r,i)=>{let x=1;const head=i===0,sum=i===lines.length-1;
+    if(head||sum){g.fillStyle=head?"#DCE6F2":"#F1F4F8";g.fillRect(1,y,w.reduce((a,b)=>a+b,0),rh[i])}
+    r.forEach((t,c)=>{g.strokeStyle="#C8CDD2";g.strokeRect(x,y,w[c],rh[i]);g.fillStyle="#1C2530";g.font=`${head||sum?700:400} ${fs}px "Noto Sans JP",sans-serif`;
+      const num=c!==18&&/^[-¥\d,.%]+$/.test(t.replace(/\s/g,""))&&!head;t.split("\n").forEach((tl,k)=>{const tw=g.measureText(tl).width;g.save();g.beginPath();g.rect(x,y,w[c],rh[i]);g.clip();g.fillText(tl,num?x+w[c]-pad-tw:x+pad,y+pad/2+fs+k*lh);g.restore()});x+=w[c]});
+    y+=rh[i]});
+  return new Promise(r=>cv.toBlob(r,"image/png"));
+}
+function openDrawerImg(blob,title,url){drwBack=document.activeElement;$("#dT").textContent=title;const L=$("#dL");L.href=url;L.hidden=!url;
+  const B=$("#dB");B.innerHTML="";const im=document.createElement("img");im.alt=title;im.src=URL.createObjectURL(blob);B.appendChild(im);$("#drw").hidden=false;document.body.style.overflow="hidden";$("#drw [data-dclose].pvclose").focus()}
+async function xRun(overwrite){
+  const m=xMon,title=RPT(m),b=$("#xAdd");b.disabled=true;$("#xWarn").hidden=true;document.body.classList.add("busy");
+  try{say("#msgX","売上報告書のシートを確かめています…");
+    const sh=await xSheets(),ex=sh.find(x=>x.title===title);let sid;
+    if(ex&&!overwrite){$("#xWarn").innerHTML=`<b>⚠ 「${esc(title)}」はすでにあります</b>　この月は前に処理しているようです。どうしますか。<div class="row" style="margin-top:10px;gap:8px"><button type="button" class="pri" id="xOver">このシートの売上詳細を書き直す</button><button type="button" id="xStop">やめる</button></div>`;$("#xWarn").hidden=false;say("#msgX","");$("#xOver").onclick=()=>xRun(true);$("#xStop").onclick=()=>{$("#xWarn").hidden=true;b.disabled=!$("#xOk").checked;say("#msgX","やめました。売上報告書は変えていません。")};return}
+    if(ex)sid=ex.sheetId;
+    else{const tpl=sh.filter(x=>/^\d{4}-\d{2}_ピース商会売上報告書$/.test(x.title)).sort((a,b)=>b.title.localeCompare(a.title))[0];if(!tpl)throw{message:"ひな形にする月のシートが見つかりません。"};
+      say("#msgX",`「${tpl.title}」をひな形に、新しいシート「${title}」を作っています…`);
+      const r=await mcp.callTool(SHT,"update_spreadsheet",{spreadsheetId:CFG.report,requests:[{duplicateSheet:{sourceSheetId:tpl.sheetId,insertSheetIndex:0,newSheetName:title}}]});
+      const rep=(pj(r).replies||[])[0];sid=rep&&rep.duplicateSheet&&rep.duplicateSheet.properties.sheetId;if(sid===undefined){const s2=await xSheets();sid=(s2.find(x=>x.title===title)||{}).sheetId}}
+    say("#msgX","「2．売上詳細」の行に書き込んでいます…");
+    const {L,skipped}=await xWrite(title,sid);
+    const gv=await mcp.callTool(SHT,"get_values",{spreadsheetId:CFG.report,range:`'${title}'!A${L.hdr+1}:S${L.tot+1}`});const rows=pj(gv).values||[];
+    const blob=await xSnap(rows,title);
+    const url=`https://docs.google.com/spreadsheets/d/${CFG.report}/edit#gid=${sid}`;
+    say("#msgX",`${xList.length}件を書き込みました${skipped?`（計算式のセル${skipped}か所には書かず、式の結果に任せました）`:""}。画像で確かめてください。`);
+    openDrawerImg(blob,`売上詳細　${title}`,url)}
+  catch(e){say("#msgX","売上報告書に書き込めませんでした: "+errText(e),true)}
+  finally{document.body.classList.remove("busy");if($("#xWarn").hidden)b.disabled=!$("#xOk").checked}
+}
+$("#xAdd").onclick=()=>{if(!mcp||!xList.length)return;xRun(false)};
 /* 管理者機能：マスタ（請求先） */
 function renderMaster(){if(!mDraft)mDraft=CUSTS.slice();const tb=$("#mTbl tbody");
   tb.innerHTML=mDraft.map((n,i)=>`<tr><td class="r num">${i+1}</td><td><input data-mi="${i}" value="${esc(n)}" aria-label="請求先の名称 ${i+1}"></td><td><button type="button" data-mup="${i}" ${i?"":"disabled"} aria-label="上へ">↑</button> <button type="button" data-mdn="${i}" ${i<mDraft.length-1?"":"disabled"} aria-label="下へ">↓</button> <button type="button" data-mdel="${i}">削除</button></td></tr>`).join("")||'<tr><td colspan="3">まだ登録がありません。下の欄から追加してください。</td></tr>'}
