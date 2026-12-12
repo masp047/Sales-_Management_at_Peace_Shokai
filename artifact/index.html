@@ -295,7 +295,7 @@ p{margin:12px 0}
 </section>
 
 <section id="v-register">
-  <div class="about">仕入れ先からの仕入証憑1件を読み取り、商品明細を記載どおりに台帳へ写します。<br>仕入額と粗利率を入れると売価（千円未満切り上げ）と粗利が出るので、請求先を選んで保存します。<br>まとめて処理で保存した未請求の証憑も、すぐ下の選択欄から呼び出して処理できます。</div>
+  <div class="about">仕入れ先からの仕入証憑1件を読み取り、商品明細を記載どおりに台帳へ写します。<br>仕入額と粗利率を入れると売価（選んだ単位で切り上げ）と粗利が出るので、請求先を選んで保存します。<br>まとめて処理で保存した未請求の証憑も、すぐ下の選択欄から呼び出して処理できます。</div>
   <ol class="xsteps x5" id="rSteps"><li class="on"><b>1</b>証憑を置く・選ぶ</li><li><b>2</b>Claudeで読み取る</li><li><b>3</b>仕入の内容を確かめる</li><li><b>4</b>仕入額・粗利率・請求先を入れる</li><li><b>5</b>保存</li></ol>
   <div class="pick in1">
     <span class="pkl">読み込む証憑をここに置く</span>
@@ -328,14 +328,15 @@ p{margin:12px 0}
         <div class="row" style="justify-content:space-between"><p class="hint" id="chk" style="margin:0"></p><span class="row"><button type="button" id="btnLineEdit">明細を直す</button><button type="button" id="btnAdd" hidden>行を追加</button></span></div>
       </fieldset>
       <fieldset><legend>売上（請求先への請求）</legend>
-        <div class="g5" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 14px;align-items:end">
+        <div class="g5" style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 14px;align-items:end">
           <label>仕入額（税別）<input class="num" id="pCost" inputmode="numeric"></label>
           <label>粗利率 %<input class="num" id="pGp" inputmode="decimal"></label>
-          <label>売価（千円未満切り上げ）<output class="outv" id="pSell">―</output></label>
+          <label>端数処理<select id="pRnd" aria-label="売価の端数処理"><option value="0">端数処理しない</option><option value="1">1円</option><option value="10">10円</option><option value="100">100円</option><option value="1000" selected>1,000円</option></select></label>
+          <label><span id="pSellL">売価（1,000円未満切り上げ）</span><output class="outv" id="pSell">―</output></label>
           <label>粗利額<output class="outv" id="pGpa">―</output></label>
           <label>確定粗利率<output class="outv" id="pGpr">―</output></label>
         </div>
-        <p class="hint">仕入額は明細の税別合計が自動で入ります。送料を除くなど、必要なら書き換えてください（<button type="button" id="pReset" style="min-height:28px;padding:0 10px;font-size:12px">明細の合計に戻す</button>）。売価は 仕入額 ÷（1 − 粗利率）を千円未満切り上げ、確定粗利率は切り上げ後の率です。</p>
+        <p class="hint">仕入額は明細の税別合計が自動で入ります。送料を除くなど、必要なら書き換えてください（<button type="button" id="pReset" style="min-height:28px;padding:0 10px;font-size:12px">明細の合計に戻す</button>）。売価は 仕入額 ÷（1 − 粗利率）を「端数処理」で選んだ単位で切り上げ、確定粗利率は切り上げ後の率です。</p>
         <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin-top:10px">
           <label>請求先<select name="cust" id="custSel"><option value="">（選んでください）</option></select></label>
           <label>請求日（売上）<input type="date" name="dBill"></label>
@@ -422,7 +423,7 @@ p{margin:12px 0}
   <p class="hint">保存先：台帳のシート「マスタ_請求先」（A列＝請求先、B列＝並び順）。</p>
 </section>
 <div id="drw" hidden><div class="dbk" data-dclose></div><aside class="dpn" role="dialog" aria-modal="true" aria-labelledby="dT"><div class="dh"><b id="dT">原本</b><span class="row" style="gap:8px"><a id="dL" href="#" target="_blank" rel="noopener" class="hint">Driveで開く</a><button type="button" class="pvclose" data-dclose>× 閉じる</button></span></div><div id="dB" class="db"></div></aside></div>
-<footer class="foot">© shintatsu 2026 ｜ <a href="#admin" class="flink" title="管理者機能（マスタのメンテナンス）">ピース商会売上管理</a> <span class="ver" id="appVer">v00.82</span></footer></main>
+<footer class="foot">© shintatsu 2026 ｜ <a href="#admin" class="flink" title="管理者機能（マスタのメンテナンス）">ピース商会売上管理</a> <span class="ver" id="appVer">v00.83</span></footer></main>
 
 <script>
 {
@@ -539,6 +540,11 @@ function addLine(v={}){const tr=document.createElement("tr");if(v._row)tr.datase
   LB.appendChild(tr);setLineEdit(lineEdit);totals();return tr}
 function setLineEdit(on){lineEdit=on;for(const el of [...LB.querySelectorAll("input,select"),$("#dSub"),$("#dTax"),$("#dGross")])el.disabled=!on;for(const b of LB.querySelectorAll("[data-del]"))b.hidden=!on;$("#btnAdd").hidden=!on;$("#btnLineEdit").textContent=on?"明細の編集を終える":"明細を直す";$("#itemsT").classList.toggle("ro",!on);$("#docTot").classList.toggle("ro",!on)}
 const ceil1000=x=>Math.ceil(Math.round(x*1000)/1000/1000)*1000;
+/* 売価の端数処理（12/12 マスダさん指示）：しない／1円／10円／100円／1,000円の単位で切り上げ。既定は1,000円 */
+const RND_KEY="peace.sellRound";
+const rndUnit=()=>num($("#pRnd").value);
+const ceilUnit=(x,u)=>{const v=Math.round(x*1000)/1000;return u>0?Math.ceil(v/u)*u:Math.round(v*100)/100};
+const rndLabel=u=>u>0?`売価（${u.toLocaleString("ja-JP")}円未満切り上げ）`:"売価（端数処理しない）";
 /* 証憑の記載をそのまま写す。計算はしない */
 function lineVal(tr){const q=k=>tr.querySelector(`[data-k=${k}]`).value;const t=q("ltax").trim();
   return {name:q("name").trim(),qty:num(q("qty")),unit:q("unit").trim(),price:num(q("price")),rate:num(q("rate")),amt:num(q("amount")),tax:t===""?null:num(t),_row:+tr.dataset.row||0}}
@@ -549,21 +555,24 @@ function totals(){const L=[...LB.rows].map(lineVal);const sa=L.reduce((t,x)=>t+x
   if(d.sub!==null&&d.tax!==null&&d.gross!==null&&d.sub+d.tax!==d.gross)msgs.push(`税別合計＋消費税が税込合計と合いません。読み取りを確認してください。`);
   $("#chk").textContent=msgs.join(" ");
   if(!costTouched)$("#pCost").value=(d.sub??sa)?(d.sub??sa).toLocaleString("ja-JP"):"";price()}
-/* 売価 = 仕入額 ÷ (1 − 粗利率) を千円未満切り上げ。確定粗利率 = (売価 − 仕入額) ÷ 売価 */
+/* 売価 = 仕入額 ÷ (1 − 粗利率) を選んだ単位で切り上げ。確定粗利率 = (売価 − 仕入額) ÷ 売価 */
 function priceVal(){const c=num($("#pCost").value),gi=$("#pGp").value.trim(),g=num(gi);let sell=0;
-  if(gi!==""&&c>0&&g<100)sell=ceil1000(c/(1-g/100));else if(gi===""&&fixedSell)sell=fixedSell;
+  if(gi!==""&&c>0&&g<100)sell=ceilUnit(c/(1-g/100),rndUnit());else if(gi===""&&fixedSell)sell=fixedSell;
   return {cost:c,sell,gpa:sell?sell-c:0,gpr:sell?Math.round((sell-c)/sell*1000)/10:""}}
-function price(){const p=priceVal();$("#pSell").textContent=p.sell?yen(p.sell):"―";$("#pGpa").textContent=p.sell?yen(p.gpa):"―";$("#pGpr").textContent=p.sell?p.gpr+"%":"―"}
+const yenD=v=>Number.isInteger(Math.round(v*100)/100)?yen(v):(v<0?"-¥":"¥")+Math.abs(v).toLocaleString("ja-JP",{maximumFractionDigits:2});
+function price(){$("#pSellL").textContent=rndLabel(rndUnit());const p=priceVal();$("#pSell").textContent=p.sell?yenD(p.sell):"―";$("#pGpa").textContent=p.sell?yenD(Math.round(p.gpa*100)/100):"―";$("#pGpr").textContent=p.sell?p.gpr+"%":"―"}
 $("#pCost").addEventListener("input",()=>{costTouched=true;price()});$("#pCost").addEventListener("change",()=>{const v=num($("#pCost").value);$("#pCost").value=v?v.toLocaleString("ja-JP"):""});
 for(const ev of ["input","change","keyup","compositionend"])$("#pGp").addEventListener(ev,price);
 $("#pReset").onclick=()=>{costTouched=false;totals()};
+try{const v=localStorage.getItem(RND_KEY);if(v!==null&&[...$("#pRnd").options].some(o=>o.value===v))$("#pRnd").value=v}catch(e){}
+$("#pRnd").addEventListener("change",()=>{try{localStorage.setItem(RND_KEY,$("#pRnd").value)}catch(e){}price()});
 LB.addEventListener("change",e=>{const tr=e.target.closest("tr");if(tr)calcLine(tr)});
 LB.addEventListener("click",e=>{if(e.target.closest("[data-del]")){e.target.closest("tr").remove();if(!LB.rows.length)addLine();totals()}});
 $("#btnAdd").onclick=()=>addLine();
 $("#btnLineEdit").onclick=()=>setLineEdit(!lineEdit);
 
 const F=$("#f");let editGroup=null;
-function resetForm(){F.reset();$("#dupReg").hidden=true;$("#kindBadge").hidden=true;LB.innerHTML="";$("#dSub").value="";$("#dTax").value="";$("#dGross").value="";costTouched=false;fixedSell=0;$("#pGp").value="";$("#pGp").placeholder="";lineEdit=false;addLine();setLineEdit(false);editRow=0;editGroup=null;$("#editInfo").textContent="";$("#btnSave").textContent="Driveに保存して記帳";totals()}
+function resetForm(){const keepRnd=$("#pRnd").value;F.reset();$("#pRnd").value=keepRnd;$("#dupReg").hidden=true;$("#kindBadge").hidden=true;LB.innerHTML="";$("#dSub").value="";$("#dTax").value="";$("#dGross").value="";costTouched=false;fixedSell=0;$("#pGp").value="";$("#pGp").placeholder="";lineEdit=false;addLine();setLineEdit(false);editRow=0;editGroup=null;$("#editInfo").textContent="";$("#btnSave").textContent="Driveに保存して記帳";totals()}
 /* 保存済みで未請求（請求日（売上）が空）の証憑を選んで開く */
 function pickGroups(){const m=new Map();live().forEach(r=>{const k=r["取引ID"]||"row"+r._row;if(!m.has(k))m.set(k,[]);m.get(k).push(r)});
   const d=r=>normDate(r["発行日"])||normDate(r["領収日"])||normDate(r["登録日"]);
