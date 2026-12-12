@@ -422,7 +422,7 @@ p{margin:12px 0}
   <p class="hint">保存先：台帳のシート「マスタ_請求先」（A列＝請求先、B列＝並び順）。</p>
 </section>
 <div id="drw" hidden><div class="dbk" data-dclose></div><aside class="dpn" role="dialog" aria-modal="true" aria-labelledby="dT"><div class="dh"><b id="dT">原本</b><span class="row" style="gap:8px"><a id="dL" href="#" target="_blank" rel="noopener" class="hint">Driveで開く</a><button type="button" class="pvclose" data-dclose>× 閉じる</button></span></div><div id="dB" class="db"></div></aside></div>
-<footer class="foot">© shintatsu 2026 ｜ <a href="#admin" class="flink" title="管理者機能（マスタのメンテナンス）">ピース商会売上管理</a> <span class="ver" id="appVer">v00.81</span></footer></main>
+<footer class="foot">© shintatsu 2026 ｜ <a href="#admin" class="flink" title="管理者機能（マスタのメンテナンス）">ピース商会売上管理</a> <span class="ver" id="appVer">v00.82</span></footer></main>
 
 <script>
 {
@@ -939,7 +939,9 @@ $("#xMonth").addEventListener("change",()=>{xList=[];$("#xAdd").disabled=true;$(
    ③計算式のセルには書かない
    ④書き終えたら売上詳細の部分を画像にしてドロワーで見せる
    書き込み先は CFG.report（テスト用スプレッドシート版。本物のxlsmは更新禁止） */
-let xList=[],xMon="";
+let xList=[],xMon="",xAfterAdd=false,xDoneMsg="";
+/* 追加後に画像を閉じたら、転記画面を最初の状態に戻す（12/12 マスダさん指示） */
+function xReset(){xList=[];xMon="";$("#xBody").innerHTML='<p class="hint" style="margin-top:16px">月を選んで「台帳の内容を表示」を押してください。</p>';$("#xOk").checked=false;$("#xOk").disabled=true;$("#xAdd").disabled=true;$("#xWarn").hidden=true;xfStep(1);drwBack=$("#xShow");if(xDoneMsg)say("#msgX",xDoneMsg);xDoneMsg=""}
 const RPT=m=>`${m}_ピース商会売上報告書`;
 const pj=r=>{const p=r&&r.payload;return (p&&(p.content||p))||{}};
 const serial=d=>{const[y,mo,da]=String(d).split("-").map(Number);return (Date.UTC(y,mo-1,da)-Date.UTC(1899,11,30))/86400000};
@@ -1005,7 +1007,7 @@ async function xRun(overwrite){
     const blob=await xSnap(rows,title);
     const url=`https://docs.google.com/spreadsheets/d/${CFG.report}/edit#gid=${sid}`;
     say("#msgX",`${xList.length}件を書き込みました${skipped?`（計算式のセル${skipped}か所には書かず、式の結果に任せました）`:""}。画像で確かめてください。`);
-    openDrawerImg(blob,`売上詳細　${title}`,url)}
+    xDoneMsg=`「${title}」に${xList.length}件を追加しました。表示をクリアしました。`;xAfterAdd=true;openDrawerImg(blob,`売上詳細　${title}`,url)}
   catch(e){say("#msgX","売上報告書に書き込めませんでした: "+errText(e),true)}
   finally{document.body.classList.remove("busy");if($("#xWarn").hidden)b.disabled=!$("#xOk").checked}
 }
@@ -1068,7 +1070,7 @@ async function openDrawer(url,title){const id=driveId(url);drwBack=document.acti
     if(/pdf/.test(bin.t||"")||bin.b.startsWith("JVBER")){const cs=await pdfToCanvases(blob,10);for(const c of cs){const im=document.createElement("img");im.alt="原本のページ";im.src=URL.createObjectURL(await toJpeg(c));B.appendChild(im)}}
     else{const im=document.createElement("img");im.alt="原本";im.src=URL.createObjectURL(blob);B.appendChild(im)}}
   catch(e){B.innerHTML="";const p=document.createElement("p");p.className="hint";p.textContent=(e&&e.code==="response_too_large"?"原本が大きすぎて、この画面では表示できません。":e instanceof Event?"PDFを表示する部品を読み込めませんでした。":errText(e))+"　上の「Driveで開く」から開いてください。";B.appendChild(p)}}
-function closeDrawer(){$("#drw").hidden=true;document.body.style.overflow="";$("#dB").innerHTML="";if(drwBack&&drwBack.focus)drwBack.focus()}
+function closeDrawer(){$("#drw").hidden=true;document.body.style.overflow="";$("#dB").innerHTML="";if(xAfterAdd){xAfterAdd=false;xReset()}if(drwBack&&drwBack.focus)drwBack.focus()}
 document.addEventListener("click",e=>{const o=e.target.closest("[data-drawer]");if(o){e.preventDefault();openDrawer(o.dataset.drawer,o.dataset.title);return}if(e.target.closest("[data-dclose]"))closeDrawer()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#drw").hidden)closeDrawer()});
 claude.use("mcp").then(m=>{mcp=m;if(!m){$("#conn").textContent="この表示ではGoogleに接続できません。claude.aiで開いてください。";return}loadLedger(true)});
