@@ -59,10 +59,10 @@ footer{border-top:1px solid var(--line);padding:16px 28px;color:var(--sub);font-
 <header><h1>ピース商会売上管理</h1><span class="badge">テスト版</span></header>
 <nav id="tabs" role="tablist"></nav>
 <main id="view"></main>
-<footer>ピース商会売上管理 <span id="appVer">v01.02</span>（テスト版）</footer>
+<footer>ピース商会売上管理 <span id="appVer">v01.03</span>（テスト版）</footer>
 
 <script>
-const VERSION = "v01.02";
+const VERSION = "v01.03";
 // 画面の一覧（全体設計書 6章の順）。土台の段ではホームと設定だけ動かす。
 const SCREENS = [
   ["home","ホーム"],["import","証憑を取り込む"],["price","売価を決める"],["issue","見積書・請求書を作る"],
@@ -277,6 +277,49 @@ function renderDetail(){
     try { await api("discardEvidence", { fileId: x.fileId }); } catch (e) {}
     IMP.items.splice(IMP.sel,1); IMP.sel = IMP.items.length ? 0 : -1; VIEWS.import();
   };
+}
+
+/* ---------------- 仕入証憑の一覧（v01.03） ---------------- */
+const EVL = { fy: null, month: "", type: "", state: "", q: "", data: null };
+function fyNow(){ const d = new Date(); return d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1; }
+VIEWS.evidence = async function(){
+  if (EVL.fy === null) EVL.fy = fyNow();
+  $("#view").innerHTML = `<h2>仕入証憑</h2><section><p class="hint">台帳を読んでいます…</p></section>`;
+  try { EVL.data = await api("index", { fy: EVL.fy }); }
+  catch (e) { $("#view").innerHTML = `<h2>仕入証憑</h2><section><p class="err">${esc(e.message)}</p></section>`; return; }
+  drawEvidence();
+};
+function drawEvidence(){
+  const all = (EVL.data["仕入証憑"] || []).filter(r => r["取消"] !== true && r["取消"] !== "TRUE");
+  const months = []; for (let i = 0; i < 12; i++) { const m = (i + 3) % 12 + 1, y = EVL.fy + (m < 4 ? 1 : 0); months.push(`${y}-${String(m).padStart(2,"0")}`); }
+  const q = EVL.q.trim();
+  const rows = all.filter(r => (!EVL.month || String(r["発行日"]||"").slice(0,7) === EVL.month) && (!EVL.type || r["種類"] === EVL.type) && (!EVL.state || r["状態"] === EVL.state)
+      && (!q || [r["仕入れ先"], r["発行番号"], r["証憑ID"], r["ファイル名"]].join(" ").includes(q)))
+    .sort((a,b) => String(b["発行日"]).localeCompare(String(a["発行日"])));
+  const counted = rows.filter(r => r["仕入額に数える"] === true || r["仕入額に数える"] === "TRUE");
+  const sumEx = counted.reduce((a,r) => a + (Number(r["税別合計"])||0), 0), sumIn = counted.reduce((a,r) => a + (Number(r["税込合計"])||0), 0);
+  const opt = (list, cur, all) => `<option value="">${all}</option>` + list.map(v => `<option ${v===cur?"selected":""}>${esc(v)}</option>`).join("");
+  $("#view").innerHTML = `<h2>仕入証憑</h2>
+    <section><div class="grid">
+      <div><label>年度</label><select id="eFy">${[fyNow()-1, fyNow()].map(y => `<option value="${y}" ${y===EVL.fy?"selected":""}>${y}年度</option>`).join("")}</select></div>
+      <div><label>月</label><select id="eMonth">${opt(months, EVL.month, "すべての月")}</select></div>
+      <div><label>証憑の種類</label><select id="eType">${opt(TYPES, EVL.type, "すべての種類")}</select></div>
+      <div><label>状態</label><select id="eState">${opt(["未処理","売価決定済","見積済","請求済","保存のみ"], EVL.state, "すべての状態")}</select></div>
+      <div><label>探す（仕入れ先・番号）</label><input id="eQ" value="${esc(EVL.q)}"></div>
+    </div>
+    <p class="hint">${rows.length}件　仕入額に数える物の合計：税別 ${yen(sumEx)}／税込 ${yen(sumIn)}</p></section>
+    <section><table class="list" style="cursor:default">
+      <tr><th>発行日</th><th>種類</th><th>仕入れ先</th><th>発行番号</th><th class="num">税別合計</th><th class="num">税込合計</th><th>状態</th><th>証憑ID</th><th>原本</th></tr>
+      ${rows.map(r => `<tr><td>${esc(r["発行日"])}</td><td>${esc(r["種類"])}</td><td>${esc(r["仕入れ先"])}</td><td>${esc(r["発行番号"])}</td>
+        <td class="num">${yen(r["税別合計"])}</td><td class="num">${yen(r["税込合計"])}</td><td>${esc(r["状態"])}</td><td>${esc(r["証憑ID"])}</td>
+        <td>${r["原本ファイルID"] ? `<a href="https://drive.google.com/file/d/${encodeURIComponent(r["原本ファイルID"])}/view" target="_blank" rel="noopener">開く</a>` : ""}</td></tr>`).join("")
+        || `<tr><td colspan="9" class="hint">該当する証憑はありません</td></tr>`}
+    </table></section>`;
+  $("#eFy").onchange = e => { EVL.fy = Number(e.target.value); EVL.month = ""; VIEWS.evidence(); };
+  $("#eMonth").onchange = e => { EVL.month = e.target.value; drawEvidence(); };
+  $("#eType").onchange = e => { EVL.type = e.target.value; drawEvidence(); };
+  $("#eState").onchange = e => { EVL.state = e.target.value; drawEvidence(); };
+  $("#eQ").onchange = e => { EVL.q = e.target.value; drawEvidence(); };
 }
 
 $("#appVer").textContent = VERSION;
