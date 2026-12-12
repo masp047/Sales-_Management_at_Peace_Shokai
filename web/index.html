@@ -31,6 +31,26 @@ th,td{text-align:left;border-bottom:1px solid var(--line);padding:12px 10px}
 th{color:var(--sub);font-weight:500;width:40%}
 .hint{color:var(--sub);font-size:13px}
 .err{color:var(--warn)}
+.drop{border:1px dashed var(--line);border-radius:8px;padding:28px;text-align:center;color:var(--sub);cursor:pointer}
+.drop.on{border-color:var(--pri);color:var(--pri)}
+.steps{display:flex;gap:0;margin:4px 0 18px;padding:0;list-style:none;font-size:13px;color:var(--sub)}
+.steps li{flex:1;border-top:3px solid var(--line);padding-top:4px;margin-right:6px}
+.steps li.done,.steps li.now{border-top-color:var(--pri);color:var(--ink)}
+.steps li.now{font-weight:700}
+.list{max-width:none}.list td,.list th{padding:8px 10px;font-size:14px;vertical-align:top}
+.list th{width:auto}.list tr.sel td{background:#F3F6FA}.list tr{cursor:pointer}
+.same{border:1px solid var(--pri);border-radius:8px;padding:10px 14px;margin:10px 0;color:var(--pri);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 18px;max-width:none}
+.grid input,.grid select,.lines input{max-width:none}
+select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%}
+.lines{max-width:none}.lines td{padding:4px}.lines th{width:auto;padding:4px;font-size:13px}
+.lines input{padding:4px 8px}
+.lines td:first-child{width:38%}.lines button{white-space:nowrap;padding:4px 12px}
+.num{text-align:right}
+.preview{width:100%;height:520px;border:1px solid var(--line);border-radius:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media (max-width:980px){.two{grid-template-columns:1fr}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 footer{border-top:1px solid var(--line);padding:16px 28px;color:var(--sub);font-size:13px}
 @media (max-width:760px){header,nav,main,footer{padding-left:16px;padding-right:16px}}
 </style>
@@ -39,10 +59,10 @@ footer{border-top:1px solid var(--line);padding:16px 28px;color:var(--sub);font-
 <header><h1>ピース商会売上管理</h1><span class="badge">テスト版</span></header>
 <nav id="tabs" role="tablist"></nav>
 <main id="view"></main>
-<footer>ピース商会売上管理 <span id="appVer">v01.01</span>（テスト版）</footer>
+<footer>ピース商会売上管理 <span id="appVer">v01.02</span>（テスト版）</footer>
 
 <script>
-const VERSION = "v01.01";
+const VERSION = "v01.02";
 // 画面の一覧（全体設計書 6章の順）。土台の段ではホームと設定だけ動かす。
 const SCREENS = [
   ["home","ホーム"],["import","証憑を取り込む"],["price","売価を決める"],["issue","見積書・請求書を作る"],
@@ -120,6 +140,144 @@ const VIEWS = {
     $("#view").innerHTML = `<h2>${esc(name)}</h2><section><p class="hint">この画面は、全体設計書「10.2 作る順番」に沿って、これから作ります。</p></section>`;
   }
 };
+
+
+/* ---------------- 証憑を取り込む（v01.02） ---------------- */
+const TYPES = ["見積書","発注書","請書","納品書","作業報告書","検収書","請求書","領収書","レシート","その他"];
+const COUNTED = ["請求書","領収書","レシート"]; // 仕入額に数える種類（2026-12-12 マスダさん決定）
+const IMP = { items: [], sel: -1, busy: false };
+const yen = v => v === null || v === undefined || v === "" ? "" : "¥" + Number(v).toLocaleString("ja-JP");
+const toNum = v => { const t = String(v ?? "").replace(/[,¥￥\s]/g, ""); return t === "" ? null : Number(t); };
+const fmtNum = v => v === null || v === undefined || v === "" ? "" : Number(v).toLocaleString("ja-JP");
+const fileToB64 = f => new Promise((ok, ng) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = ng; r.readAsDataURL(f); });
+const STATE = { wait:"読み取り待ち", reading:"読み取り中…", check:"確かめてください", saving:"保存中…", error:"うまくいきませんでした" };
+
+function impStep(){
+  if (!IMP.items.length) return 1;
+  if (IMP.items.some(x => x.state === "wait" || x.state === "reading")) return 2;
+  return 3;
+}
+
+VIEWS.import = function(){
+  const st = impStep();
+  const steps = ["証憑を置く","Claudeで読み取る","内容を確かめる","まとめて保存"].map((t,i) =>
+    `<li class="${i+1<st?"done":i+1===st?"now":""}">${i+1} ${t}</li>`).join("");
+  const rows = IMP.items.map((x,i) => {
+    const d = x.draft || {};
+    return `<tr data-i="${i}" class="${i===IMP.sel?"sel":""}">
+      <td>${esc(x.file.name)}</td><td>${esc(x.error ? x.error : STATE[x.state])}</td>
+      <td>${esc(d["種類"]||"")}${d["種類"] && !COUNTED.includes(d["種類"]) ? "<br><span class='hint'>保存のみ</span>" : ""}</td>
+      <td>${esc(d["仕入れ先"]||"")}</td><td>${esc(d["発行日"]||"")}</td><td class="num">${yen(d["税込合計"])}</td>
+      <td>${x.same && x.same.length ? "<span style='color:var(--pri)'>同件の可能性</span>" : ""}</td></tr>`;
+  }).join("");
+  $("#view").innerHTML = `<h2>証憑を取り込む</h2>
+    <ol class="steps">${steps}</ol>
+    <section>
+      <div class="drop" id="drop">ここに証憑（PDF・画像）をまとめて置くか、押して選んでください<input type="file" id="pick" multiple accept="application/pdf,image/jpeg,image/png,image/gif,image/webp" hidden></div>
+      <p class="hint">仕入額に数えるのは、請求書・領収書・レシートだけです。ほかの7種類は原本の保存と記録だけをします。</p>
+    </section>
+    ${IMP.items.length ? `<section>
+      <div class="row"><button class="pri" id="readAll" ${IMP.busy?"disabled":""}>Claudeで全部読み取る</button>
+      <button class="sec" id="saveAll" ${IMP.busy?"disabled":""}>確かめた物をまとめて保存</button>
+      <span class="hint" id="impMsg">${esc(IMP.msg||"")}</span></div>
+      <table class="list" style="margin-top:12px"><tr><th>ファイル</th><th>状態</th><th>種類</th><th>仕入れ先</th><th>発行日</th><th class="num">税込合計</th><th></th></tr>${rows}</table>
+    </section>` : (IMP.msg ? `<section><p>${esc(IMP.msg)}</p></section>` : "")}
+    <div id="detail"></div>`;
+  const drop = $("#drop"), pick = $("#pick");
+  drop.onclick = () => pick.click();
+  drop.ondragover = e => { e.preventDefault(); drop.classList.add("on"); };
+  drop.ondragleave = () => drop.classList.remove("on");
+  drop.ondrop = e => { e.preventDefault(); drop.classList.remove("on"); addFiles(e.dataTransfer.files); };
+  pick.onchange = () => addFiles(pick.files);
+  if ($("#readAll")) $("#readAll").onclick = readAll;
+  if ($("#saveAll")) $("#saveAll").onclick = saveAll;
+  document.querySelectorAll(".list tr[data-i]").forEach(tr => tr.onclick = () => { IMP.sel = Number(tr.dataset.i); VIEWS.import(); });
+  renderDetail();
+};
+
+function addFiles(list){
+  const ok = /^(application\/pdf|image\/(jpeg|png|gif|webp))$/;
+  [...list].forEach(f => { if (ok.test(f.type)) IMP.items.push({ file: f, state: "wait", url: URL.createObjectURL(f) }); });
+  IMP.msg = "";
+  if (IMP.sel < 0 && IMP.items.length) IMP.sel = 0;
+  VIEWS.import();
+}
+
+async function readAll(){
+  IMP.busy = true;
+  for (const x of IMP.items) {
+    if (x.state !== "wait" && x.state !== "error") continue;
+    if (x.state === "error" && x.fileId) continue;
+    x.state = "reading"; x.error = ""; VIEWS.import();
+    try {
+      const r = await api("readEvidence", { name: x.file.name, mimeType: x.file.type, base64: await fileToB64(x.file) });
+      Object.assign(x, { fileId: r.fileId, draft: r.draft, same: r.same, state: "check" });
+    } catch (e) { x.state = "error"; x.error = e.message; }
+    VIEWS.import();
+  }
+  IMP.busy = false; VIEWS.import();
+}
+
+async function saveAll(){
+  const targets = IMP.items.filter(x => x.state === "check" && x.ok);
+  if (!targets.length) { IMP.msg = "「この内容で保存する」に印を付けた証憑がありません"; VIEWS.import(); return; }
+  IMP.busy = true; let done = 0;
+  for (const x of targets) {
+    x.state = "saving"; VIEWS.import();
+    try { await api("saveEvidence", { fileId: x.fileId, fileName: x.file.name, draft: x.draft }); x.saved = true; done++; }
+    catch (e) { x.state = "check"; x.error = e.message; }
+  }
+  IMP.items = IMP.items.filter(x => !x.saved); // 保存できた物は一覧から外す（Artifact版 v00.74 と同じ）
+  IMP.sel = IMP.items.length ? 0 : -1; IMP.busy = false;
+  IMP.msg = `${done}件を保存しました` + (targets.length > done ? `（${targets.length-done}件はうまくいきませんでした）` : "");
+  VIEWS.import();
+}
+
+function renderDetail(){
+  const box = $("#detail"); const x = IMP.items[IMP.sel];
+  if (!box || !x) return;
+  const prev = x.file.type === "application/pdf" ? `<iframe class="preview" src="${x.url}"></iframe>` : `<img class="preview" style="object-fit:contain" src="${x.url}" alt="">`;
+  if (x.state !== "check") { box.innerHTML = `<section><h2>${esc(x.file.name)}</h2>${prev}</section>`; return; }
+  const d = x.draft;
+  const f = (k, type="text") => `<div><label>${k}</label><input data-k="${k}" ${type==="num"?'class="num" inputmode="numeric"':""} value="${esc(type==="num"?fmtNum(d[k]):d[k]??"")}"></div>`;
+  const lines = (d["明細"]||[]).map((m,i) => `<tr data-l="${i}">
+    <td><input data-m="商品" value="${esc(m["商品"]||"")}"></td><td><input class="num" data-m="数量" value="${esc(m["数量"]??"")}"></td>
+    <td><input data-m="単位" value="${esc(m["単位"]||"")}"></td><td><input class="num" data-m="単価" value="${esc(fmtNum(m["単価"]))}"></td>
+    <td><input class="num" data-m="金額" value="${esc(fmtNum(m["金額"]))}"></td><td><input class="num" data-m="税率" value="${esc(m["税率"]??"")}"></td>
+    <td><input class="num" data-m="税額" value="${esc(fmtNum(m["税額"]))}"></td><td><button class="sec" data-del="${i}">削除</button></td></tr>`).join("");
+  const sum = (d["明細"]||[]).reduce((a,m) => a + (Number(m["金額"])||0), 0);
+  const gap = d["税別合計"] != null && (d["明細"]||[]).length && sum !== Number(d["税別合計"]);
+  box.innerHTML = `<section><h2>${esc(x.file.name)}</h2>
+    ${x.same && x.same.length ? `<div class="same">⚠ 同件の可能性があります：${x.same.map(s => esc(`${s.仕入れ先} ${s.発行日} ${s.種類} ${yen(s.税込合計)}（${s.証憑ID}）`)).join("、")}。保存はできます。</div>` : ""}
+    ${d["気づいた点"] ? `<p class="hint">Claudeの気づいた点：${esc(d["気づいた点"])}</p>` : ""}
+    ${x.error ? `<p class="err">${esc(x.error)}</p>` : ""}
+    <div class="two"><div>
+      <div class="grid">
+        <div><label>証憑の種類</label><select data-k="種類">${TYPES.map(t => `<option ${t===d["種類"]?"selected":""}>${t}</option>`).join("")}</select></div>
+        ${f("仕入れ先")}${f("発行日")}${f("領収日")}${f("発行番号")}${f("インボイス番号")}${f("税別合計","num")}${f("消費税","num")}${f("税込合計","num")}
+      </div>
+      <p class="hint">表題：${esc(d["表題"]||"―")}　${COUNTED.includes(d["種類"]) ? "仕入額に数えます（状態＝未処理）" : "仕入額には数えません（保存のみ）"}</p>
+    </div><div>${prev}</div></div>
+      <table class="lines"><tr><th>商品</th><th>数量</th><th>単位</th><th>単価</th><th>金額</th><th>税率%</th><th>税額</th><th></th></tr>${lines}</table>
+      <p class="row"><button class="sec" id="addLine">明細を1行足す</button><span class="hint">明細の金額の合計 ${yen(sum)}${gap ? `　<span class="err">税別合計 ${yen(d["税別合計"])} と合いません</span>` : ""}</span></p>
+      <p class="row"><label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" id="okChk" style="width:auto" ${x.ok?"checked":""}>この内容で保存する</label>
+      <button class="sec" id="discard">この証憑の取り込みをやめる</button></p>
+    </section>`;
+  box.querySelectorAll("[data-k]").forEach(el => el.onchange = () => {
+    const k = el.dataset.k; d[k] = el.classList.contains("num") ? toNum(el.value) : el.value.trim(); VIEWS.import();
+  });
+  box.querySelectorAll("tr[data-l] input").forEach(el => el.onchange = () => {
+    const m = d["明細"][Number(el.closest("tr").dataset.l)], k = el.dataset.m;
+    m[k] = ["数量","単価","金額","税率","税額"].includes(k) ? toNum(el.value) : el.value.trim(); VIEWS.import();
+  });
+  box.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { d["明細"].splice(Number(b.dataset.del),1); VIEWS.import(); });
+  $("#addLine").onclick = () => { (d["明細"] = d["明細"]||[]).push({商品:"",数量:null,単位:"",単価:null,金額:null,税率:10,税額:null}); VIEWS.import(); };
+  $("#okChk").onchange = e => { x.ok = e.target.checked; };
+  $("#discard").onclick = async () => {
+    try { await api("discardEvidence", { fileId: x.fileId }); } catch (e) {}
+    IMP.items.splice(IMP.sel,1); IMP.sel = IMP.items.length ? 0 : -1; VIEWS.import();
+  };
+}
 
 $("#appVer").textContent = VERSION;
 go((location.hash || "#home").slice(1));
