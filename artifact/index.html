@@ -257,6 +257,32 @@ p{margin:12px 0}
 .xsteps{margin:10px 0 34px}
 .pick{padding-top:14px;padding-bottom:14px}
 .xbar{margin-top:30px;padding-top:22px}
+/* v00.86 請求書を作成 */
+.ivpick{margin:0 0 18px}.ivpick summary{cursor:pointer;font-weight:700;padding:6px 0}.ivbar{margin:0 0 14px}
+#ivPaper{max-width:860px;margin:0 auto;aspect-ratio:auto;min-height:1100px}
+.paper input.ivin,.paper textarea.ivin,.paper select.ivin{font:inherit;color:inherit;background:#EAF3FC;border:0;border-radius:2px;padding:1px 4px;min-height:0;height:auto;width:100%;line-height:1.5;box-shadow:none}
+.paper input.ivin:focus,.paper textarea.ivin:focus,.paper select.ivin:focus{outline:2px solid var(--pb);background:#fff}
+.paper input.ivin.r{text-align:right}.paper input.ivin.c{text-align:center}.paper .ivin.w8{width:8.5em}.paper .ivin.w10{width:10.5em}.paper select.ivin.sm{padding:0;font-size:inherit}
+.paper .pv-co{display:flex;align-items:baseline;gap:6px}.paper .pv-co input{flex:1}.paper .pv-attn{display:flex;align-items:baseline;gap:4px}.paper .pv-attn input{flex:1}
+.paper .pv-note textarea{display:block;width:calc(100% - 12px);margin:4px 6px 6px;resize:vertical}
+.paper td.ivx,.paper th.ivx{border:0!important;padding:0 0 0 4px!important;background:#fff}.paper td.ivx button{min-height:0;padding:0 4px;font-size:12px}
+.paper table td,.paper table th{line-height:1.4}
+.paper{--pb:#3A86CF;background:#fff;border:1px solid #C8CDD2;padding:40px 46px;font-size:13px;line-height:1.45;color:#111;overflow:hidden;font-family:"Noto Sans JP",sans-serif}
+.paper .pv-title{width:fit-content;margin:0 auto 6px;border:1.5px solid var(--pb);color:var(--pb);font-size:19px;letter-spacing:.45em;padding:2px 16px 2px 24px}
+.paper .pv-head{display:flex;justify-content:space-between;gap:10px}.paper .pv-left{flex:0 0 58%}.paper .pv-right{text-align:right;font-size:9.5px}
+.paper .pv-no{display:inline-block;border-bottom:1px solid var(--pb);margin-top:4px}.paper .pv-logo{margin:6px 0 2px}.paper .pv-logo svg{width:76px;height:48px}
+.paper .pv-name{font-size:12.5px}.paper .pv-sm{font-size:8px;line-height:1.5}
+.paper .pv-to{border-bottom:1px solid var(--pb);margin:10px 0 12px;padding-bottom:1px}.paper .pv-co{font-size:13.5px}.paper .pv-attn{font-size:9.5px}
+.paper .pv-info{width:100%;border-collapse:collapse}.paper .pv-info th{color:var(--pb);font-weight:400;text-align:left;width:22%;padding:2px 0;border-bottom:1px solid var(--pb);vertical-align:top}.paper .pv-info td{padding:2px 0;border-bottom:1px solid var(--pb)}
+.paper .pv-mid{display:flex;justify-content:space-between;align-items:flex-end;margin:16px 0 6px}.paper .pv-mid>div{flex:0 0 58%}
+.paper .pv-amt{display:flex;align-items:baseline;gap:10px;color:var(--pb);font-size:13px;margin-bottom:6px}.paper .pv-amt b{color:#111;font-weight:400;font-size:17px;border-bottom:2px solid var(--pb);padding:0 6px 0 40px}
+.paper table.pv-sum,.paper table.pv-stamp,.paper table.pv-items{border-collapse:collapse}
+.paper .pv-sum{width:100%;table-layout:fixed}.paper .pv-sum th{background:#CFE3F7;color:var(--pb);font-weight:400;border:1px solid var(--pb);font-size:8.5px}.paper .pv-sum td{border:1px solid var(--pb);text-align:right;font-size:12px;padding:3px 4px}
+.paper .pv-stamp th{color:var(--pb);font-weight:400;border:1px solid var(--pb);width:42px;font-size:8.5px}.paper .pv-stamp td{border:1px solid var(--pb);height:36px}
+.paper .pv-items{width:100%;table-layout:fixed;border:1px solid var(--pb)}.paper .pv-items th{color:var(--pb);font-weight:400;border:1px solid var(--pb);border-bottom-width:2px;font-size:8.5px;padding:2px}.paper .pv-items td{border:1px solid var(--pb);padding:5px 3px;font-size:8.5px;line-height:1.3}
+.paper .pv-items td.r{text-align:right}.paper .pv-items td.c{text-align:center}.paper .pv-items td.sm{font-size:7px}.paper .pv-items td.lbl{color:var(--pb)}
+.paper .pv-note{border:1px solid var(--pb);margin-top:10px;min-height:48px;font-size:8.5px}.paper .pv-nl{display:inline-block;color:var(--pb);border-right:1px solid var(--pb);border-bottom:1px solid var(--pb);padding:1px 5px}.paper .pv-note>div{padding:4px 6px}
+.paper .pv-ph{color:#A0A7AE}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <header class="band"><div class="wrap">
@@ -271,7 +297,7 @@ p{margin:12px 0}
     <div class="k"><span>支払期日を過ぎた請求</span><b id="kOver">―</b></div>
   </div>
   <div class="navbk" id="navBk"></div>
-  <nav id="mainNav" aria-label="画面の切り替え"><a href="#batch">まとめて処理</a><a href="#register">仕入証憑を登録</a><a href="#bill">売上請求書を登録</a><a href="#ledger">取引台帳</a><a href="#report">年度の売上</a><a href="#xfer">月次の売上報告書へ転記</a></nav>
+  <nav id="mainNav" aria-label="画面の切り替え"><a href="#batch">まとめて処理</a><a href="#register">仕入証憑を登録</a><a href="#invoice">請求書を作成</a><a href="#bill">売上請求書を登録</a><a href="#ledger">取引台帳</a><a href="#report">年度の売上</a><a href="#xfer">月次の売上報告書へ転記</a></nav>
 </div></header>
 
 <main class="band"><div class="wrap">
@@ -348,6 +374,18 @@ p{margin:12px 0}
   <div class="msg" id="msgReg" role="status"></div>
 </section>
 
+<section id="v-invoice" hidden>
+  <div class="about">ピース商会の請求書（御請求書）の形をそのまま画面に出し、欄に直接入力して作る画面です。<br>会社名・住所・振込先・請求書番号・請求日などは先に入れてあります。淡い青の欄が入力できる所です。<br>下の「証憑から明細に入れる」でチェックすると、売価を決めた仕入証憑が明細の行に入ります（作成と保存の仕組みは準備中）。</div>
+  <ol class="xsteps x4" id="ivSteps"><li class="on"><b>1</b>請求先を入れる</li><li><b>2</b>明細を入れる</li><li><b>3</b>請求書を確かめる</li><li><b>4</b>請求書を作成</li></ol>
+  <details class="ivpick" open><summary>証憑から明細に入れる（売価を決めた未請求の証憑）</summary>
+    <div class="scroll"><table id="ivList"><thead><tr><th></th><th>発行日（仕入）</th><th>仕入れ先</th><th>商品</th><th>請求先</th><th class="r">売価（税別）</th><th class="r">税率</th></tr></thead><tbody></tbody></table></div>
+  </details>
+  <div class="ivbar row"><button type="button" id="ivAddRow">明細の行を追加</button><button type="button" id="ivClear">入力をクリア</button><span class="hint">金額は「数量×単価」で出ます。単価を空にすると金額を直接入れられます。</span></div>
+  <div class="paper" id="ivPaper"></div>
+  <datalist id="ivCusts"></datalist>
+  <div class="row" style="margin-top:22px"><button class="pri" type="button" id="ivMake" disabled>請求書を作成</button><span class="hint">作成（PDFの保存と「売上請求書」への登録）は準備中です。</span></div>
+  <div class="msg" id="msgIv" role="status"></div>
+</section>
 <section id="v-bill" hidden>
   <div class="about">ツカエル経理で作ったピース商会の請求書を読み取り、請求日・請求先・請求額・支払期日・請求書番号を記録します。<br>この請求書に含めた仕入証憑を選ぶと、その全行に請求先・請求日（売上）・支払期日を書き込みます。<br>仕入と売上がここで紐付き、月次の売上に数えられるようになります。</div>
   <div class="pick in1">
@@ -427,7 +465,7 @@ p{margin:12px 0}
   <p class="hint">保存先：台帳のシート「マスタ_設定」（A列＝項目「売価の端数処理」、B列＝単位）。</p>
 </section>
 <div id="drw" hidden><div class="dbk" data-dclose></div><aside class="dpn" role="dialog" aria-modal="true" aria-labelledby="dT"><div class="dh"><b id="dT">原本</b><span class="row" style="gap:8px"><a id="dL" href="#" target="_blank" rel="noopener" class="hint">Driveで開く</a><button type="button" class="pvclose" data-dclose>× 閉じる</button></span></div><div id="dB" class="db"></div></aside></div>
-<footer class="foot">© shintatsu 2026 ｜ <a href="#admin" class="flink" title="管理者機能（マスタのメンテナンス）">ピース商会売上管理</a> <span class="ver" id="appVer">v00.85</span></footer></main>
+<footer class="foot">© shintatsu 2026 ｜ <a href="#admin" class="flink" title="管理者機能（マスタのメンテナンス）">ピース商会売上管理</a> <span class="ver" id="appVer">v00.86</span></footer></main>
 
 <script>
 {
@@ -470,8 +508,8 @@ let bills=[],bFile=null,bImg=null;
 let mcp=null,sample=null,rows=[],editRow=0,curFile=null,curImg=null;
 
 /* routing */
-const VIEWS=["register","batch","bill","ledger","report","xfer","admin"];
-const route=()=>{const h=(location.hash||"#register").slice(1),v=VIEWS.includes(h)?h:"register";VIEWS.forEach(s=>$("#v-"+s).hidden=s!==v);document.querySelectorAll("nav a").forEach(a=>{if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});{const a=document.querySelector(`nav a[href="#${v}"]`);$("#curTab").textContent=a?a.textContent:(v==="admin"?"管理者機能":"")}if(v==="report")renderReport();if(v==="xfer")xfInit();if(v==="admin")renderMaster()};
+const VIEWS=["register","batch","invoice","bill","ledger","report","xfer","admin"];
+const route=()=>{const h=(location.hash||"#register").slice(1),v=VIEWS.includes(h)?h:"register";VIEWS.forEach(s=>$("#v-"+s).hidden=s!==v);document.querySelectorAll("nav a").forEach(a=>{if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});{const a=document.querySelector(`nav a[href="#${v}"]`);$("#curTab").textContent=a?a.textContent:(v==="admin"?"管理者機能":"")}if(v==="report")renderReport();if(v==="xfer")xfInit();if(v==="admin")renderMaster();if(v==="invoice")ivRender()};
 addEventListener("hashchange",route);
 /* ハンバーガーメニュー */
 const navSet=o=>{$("#mainNav").classList.toggle("open",o);$("#navBk").classList.toggle("open",o);const b=$("#navBtn");b.setAttribute("aria-expanded",o);b.setAttribute("aria-label",o?"メニューを閉じる":"メニューを開く");document.body.style.overflow=o?"hidden":""};
@@ -503,7 +541,7 @@ const billedE=()=>evid(live()).filter(e=>e.bill&&e.sell);
 /* 未請求＝仕入先の請求書のうち、ピース商会がまだ販売先へ請求していないもの（12/10 マスダさん定義） */
 const isSupInv=r=>String(r["種類"]||"").trim()==="請求書";
 const unbilledE=()=>evid(live()).filter(e=>isSupInv(e.r)&&!e.bill);
-function renderAll(){renderKpi();fillFMonth();renderLedger();renderBill();renderLists();renderPick();if(!$("#v-report").hidden)renderReport()}
+function renderAll(){renderKpi();fillFMonth();renderLedger();renderBill();renderLists();renderPick();if(!$("#v-report").hidden)renderReport();if(!$("#v-invoice").hidden)ivRender()}
 function renderKpi(){
   const m=today().slice(0,7),B=billedE(),cur=B.filter(e=>ym(e.bill)===m),prev=B.filter(e=>ym(e.bill)===prevM(m));
   const S=a=>a.reduce((t,e)=>t+e.sell,0),G=a=>a.reduce((t,e)=>t+e.gp,0);
@@ -1076,6 +1114,55 @@ $("#aRndSave").onclick=async()=>{if(!mcp)return;const v=$("#aRnd").value,b=$("#a
   try{await mcp.callTool(SHT,"update_values",{spreadsheetId:CFG.sheet,range:`${CFG.stab}!A1:C2`,values:[["項目","値","更新日"],["売価の端数処理",v,today()]]});RND=Number(v);price();say("#msgR",`保存しました。売価は「${rndText(RND)}」で計算します。`)}
   catch(e){say("#msgR","保存できませんでした: "+errText(e),true)}finally{b.disabled=false}};
 rndAdmin();
+
+/* 請求書を作成（12/12 マスダさん指示）：ピース商会の請求書フォーマットを画面に出して直接入力 */
+/* フォーマットは マスダさん提供の SQ260067・SQ260013 に合わせる */
+const IVDEF={name:"有限会社ピース商会",rep:"代表取締役 増田隆宏",zip:"〒047-0008",addr:"北海道小樽市築港12番1008号",tel:"TEL (0134)65-7751",fax:"FAX (0134)51-3322",staff:"担当者：増田 隆宏",bank1:"北海道銀行 小樽支店",bank2:"(普通) 1463084 ﾕ)ﾋﾟ-ｽｼﾖｳｶｲ",last:"SQ260067"};
+let IV=null;
+const ivEnd=d=>{const[y,m]=d.split("-").map(Number);const e=new Date(Date.UTC(y,m,0));return e.toISOString().slice(0,10)};
+function ivNextNo(){const yy=String(new Date().getFullYear()).slice(2);let mx=0;[IVDEF.last,...liveBills().map(b=>b["請求書番号"])].forEach(v=>{const m=String(v||"").match(/^SQ(\d{2})(\d{4})$/);if(m&&m[1]===yy)mx=Math.max(mx,+m[2])});return `SQ${yy}${String(mx+1).padStart(4,"0")}`}
+function ivNew(){const d=today();IV={cust:"",attn:"",subj:"",no:ivNextNo(),date:d,due:ivEnd(d),note:"",lines:[{gid:"",name:"",qty:"",unit:"",price:"",amount:"",memo:"",rate:10}]}}
+const ivAmt=l=>{const q=num(l.qty),p=String(l.price).trim()!==""?num(l.price):null;return p!==null&&String(l.qty).trim()!==""?Math.round(q*p):num(l.amount)};
+function ivRender(){if(!IV)ivNew();$("#ivCusts").innerHTML=[...new Set(CUSTS.filter(Boolean))].map(n=>`<option value="${esc(n)}">`).join("");
+  const on=new Set(IV.lines.map(l=>l.gid).filter(Boolean)),list=unbilledGroups();
+  $("#ivList tbody").innerHTML=list.length?list.map(g=>{const r=g[0],gid=r["取引ID"]||"row"+r._row,sell=sum(g,"売買価格"),rt=Math.round(rateG(g)*100)>=9?10:8;
+    return `<tr><td><input type="checkbox" data-gid="${esc(gid)}" ${on.has(gid)?"checked":""} style="width:22px;min-height:22px" aria-label="この証憑を明細に入れる"></td><td class="num">${esc(normDate(r["発行日"]||r["領収日"]))}</td><td>${esc(shortCo(r["メーカー"]))}</td><td>${esc(r["商品"])}${g.length>1?` ほか${g.length-1}件`:""}</td><td>${esc(r["請求先"])}</td><td class="r num">${yen(sell)}</td><td class="r num">${rt}%</td></tr>`}).join(""):'<tr><td colspan="7">売価を決めた未請求の証憑はありません。明細は下の請求書に直接入力できます。</td></tr>';
+  ivPaint()}
+const ivI=(k,ph,cls,type)=>`<input class="ivin ${cls||""}" data-iv="${k}" ${type?`type="${type}"`:""} value="${esc(IV[k])}" placeholder="${ph||""}" aria-label="${ph||k}">`;
+function ivPaint(){const logo='<svg viewBox="0 0 128 80" aria-hidden="true"><path d="M64 2 L92 16 Q100 40 92 64 L64 78 L36 64 Q28 40 36 16 Z" fill="#A9C21C"/><path d="M52 6 Q44 40 52 74" fill="none" stroke="#fff" stroke-width="5"/><path d="M76 6 Q84 40 76 74" fill="none" stroke="#fff" stroke-width="5"/><path d="M2 40 L26 22 L26 58 Z" fill="#A9C21C"/><path d="M126 40 L102 22 L102 58 Z" fill="#A9C21C"/></svg>';
+  const rows=IV.lines.map((l,i)=>`<tr data-li="${i}"><td><input class="ivin" data-l="name" value="${esc(l.name)}" placeholder="名称" aria-label="名称"></td><td><input class="ivin r" data-l="qty" value="${esc(l.qty)}" inputmode="decimal" aria-label="数量"></td><td><input class="ivin c" data-l="unit" value="${esc(l.unit)}" aria-label="単位"></td><td><input class="ivin r" data-l="price" value="${esc(l.price===""?"":Number(num(l.price)).toLocaleString("ja-JP"))}" inputmode="numeric" aria-label="単価"></td><td><input class="ivin r" data-l="amount" value="${esc(ivAmt(l)?ivAmt(l).toLocaleString("ja-JP"):"")}" inputmode="numeric" aria-label="金額"></td><td><input class="ivin" data-l="memo" value="${esc(l.memo)}" aria-label="備考"></td><td class="c"><select class="ivin sm" data-l="rate" aria-label="税率"><option value="10"${l.rate==10?" selected":""}>10%</option><option value="8"${l.rate==8?" selected":""}>8%</option><option value="0"${l.rate==0?" selected":""}>0%</option></select></td><td class="ivx"><button type="button" class="lk" data-ldel="${i}" aria-label="この行を消す">×</button></td></tr>`).join("");
+  $("#ivPaper").innerHTML=`<div class="pv-title">御 請 求 書</div>
+  <div class="pv-head"><div class="pv-left">
+      <div class="pv-to"><div class="pv-co"><input class="ivin" data-iv="cust" list="ivCusts" value="${esc(IV.cust)}" placeholder="請求先（会社名）" aria-label="請求先"><span id="ivOnchu">${IV.attn?"":"御中"}</span></div><div class="pv-attn"><input class="ivin" data-iv="attn" value="${esc(IV.attn)}" placeholder="役職・氏名（空なら会社名に御中）" aria-label="役職・氏名"> 様</div></div>
+      <table class="pv-info"><tr><th>件　名</th><td>${ivI("subj","件名")}</td></tr><tr><th>お振込先</th><td>${esc(IVDEF.bank1)}<br>${esc(IVDEF.bank2)}</td></tr><tr><th>お支払期限</th><td>${ivI("due","お支払期限","","date")}</td></tr></table>
+    </div><div class="pv-right"><div class="pv-no">No ${ivI("no","請求書番号","w8")}</div><div>${ivI("date","請求日","w10","date")}</div><div class="pv-logo">${logo}</div>
+      <div class="pv-name">${esc(IVDEF.name)}</div><div class="pv-sm">${esc(IVDEF.rep)}<br>${esc(IVDEF.zip)}<br>${esc(IVDEF.addr)}<br>${esc(IVDEF.tel)}<br>${esc(IVDEF.fax)}</div><div>${esc(IVDEF.staff)}</div></div></div>
+  <div class="pv-mid"><div><div class="pv-amt"><span>御請求金額</span><b id="ivTotal"></b></div><table class="pv-sum" id="ivSum"></table></div>
+    <table class="pv-stamp"><tr><th>検印2</th><th>検印1</th><th>担当</th></tr><tr><td></td><td></td><td></td></tr></table></div>
+  <table class="pv-items"><thead><tr><th style="width:41%">名称</th><th style="width:7%">数量</th><th style="width:7%">単位</th><th style="width:10%">単価</th><th style="width:13%">金額</th><th style="width:14%">備考</th><th style="width:5.5%">税</th><th class="ivx" style="width:2.5%"></th></tr></thead><tbody>${rows}</tbody><tbody id="ivTail"></tbody></table>
+  <div class="pv-note"><span class="pv-nl">備考</span><textarea class="ivin" data-iv="note" rows="3" aria-label="備考">${esc(IV.note)}</textarea></div>`;
+  ivCalc()}
+function ivCalc(){const n=v=>Math.round(v).toLocaleString("ja-JP"),by={};IV.lines.forEach(l=>{const a=ivAmt(l);if(a)by[l.rate]=(by[l.rate]||0)+a});
+  const rates=Object.keys(by).map(Number).filter(r=>r>0).sort((a,b)=>b-a),tax=r=>Math.floor(by[r]*r/100),sub=Object.values(by).reduce((t,v)=>t+v,0),tt=rates.reduce((t,r)=>t+tax(r),0),total=sub+tt;
+  $("#ivTotal").textContent=`￥${n(total)}－`;
+  const sc=[["小計",sub]].concat(tt?[["消費税",tt]]:[]).concat([["合計",total]]);$("#ivSum").innerHTML=`<tr>${sc.map(c=>`<th>${c[0]}</th>`).join("")}</tr><tr>${sc.map(c=>`<td>${n(c[1])}</td>`).join("")}</tr>`;
+  const tail=sc.concat(tt?rates.flatMap(r=>[[`${r}%税抜計`,by[r]],[`${r}%消費税`,tax(r)]]):[]);
+  $("#ivTail").innerHTML=tail.map(t=>`<tr><td class="r lbl">${t[0]}</td><td></td><td></td><td></td><td class="r">${n(t[1])}</td><td></td><td></td><td class="ivx"></td></tr>`).join("");
+  $("#ivOnchu").textContent=IV.attn?"":"御中";
+  IV.lines.forEach((l,i)=>{const el=document.querySelector(`#ivPaper tr[data-li="${i}"] input[data-l="amount"]`);if(el&&String(l.price).trim()!==""&&document.activeElement!==el){const a=ivAmt(l);el.value=a?a.toLocaleString("ja-JP"):""}});
+  const st=!IV.cust?1:!sub?2:3;[...$("#ivSteps").children].forEach((li,i)=>{li.classList.toggle("on",i===st-1);li.classList.toggle("done",i<st-1)})}
+$("#ivPaper").addEventListener("input",e=>{const t=e.target;if(t.dataset.iv){IV[t.dataset.iv]=t.value}else if(t.dataset.l){const i=+t.closest("tr").dataset.li,k=t.dataset.l;IV.lines[i][k]=k==="rate"?Number(t.value):t.value}ivCalc()});
+$("#ivPaper").addEventListener("change",e=>{const t=e.target;if(t.dataset.l==="rate"){IV.lines[+t.closest("tr").dataset.li].rate=Number(t.value);ivCalc()}if(t.dataset.l==="price"||t.dataset.l==="amount"){const v=num(t.value);t.value=v?v.toLocaleString("ja-JP"):""}});
+$("#ivPaper").addEventListener("click",e=>{const b=e.target.closest("[data-ldel]");if(!b)return;IV.lines.splice(+b.dataset.ldel,1);if(!IV.lines.length)IV.lines.push({gid:"",name:"",qty:"",unit:"",price:"",amount:"",memo:"",rate:10});ivRender()});
+$("#ivAddRow").onclick=()=>{IV.lines.push({gid:"",name:"",qty:"",unit:"",price:"",amount:"",memo:"",rate:10});ivPaint()};
+$("#ivClear").onclick=()=>{ivNew();ivRender();say("#msgIv","入力をクリアしました。")};
+$("#ivList").addEventListener("change",e=>{const c=e.target.closest("input[data-gid]");if(!c)return;const gid=c.dataset.gid;
+  if(c.checked){const g=unbilledGroups().find(g=>(g[0]["取引ID"]||"row"+g[0]._row)===gid);if(!g)return;const r=g[0];
+    IV.lines=IV.lines.filter(l=>l.gid||l.name||String(l.amount).trim()||String(l.price).trim());
+    IV.lines.push({gid,name:(r["商品"]||"")+(g.length>1?` ほか${g.length-1}件`:""),qty:1,unit:"式",price:"",amount:sum(g,"売買価格"),memo:"",rate:Math.round(rateG(g)*100)>=9?10:8});
+    if(!IV.cust&&r["請求先"])IV.cust=String(r["請求先"]).trim()}
+  else IV.lines=IV.lines.filter(l=>l.gid!==gid);
+  if(!IV.lines.length)IV.lines.push({gid:"",name:"",qty:"",unit:"",price:"",amount:"",memo:"",rate:10});ivPaint()});
 /* boot */
 resetForm();route();renderAll();renderQ();
 /* ドロワー：Driveの原本をページの中で見る（別ウィンドウを開かない） */
