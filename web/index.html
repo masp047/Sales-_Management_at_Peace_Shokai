@@ -50,6 +50,8 @@ select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:
 .preview{width:100%;height:520px;border:1px solid var(--line);border-radius:3px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 @media (max-width:980px){.two{grid-template-columns:1fr}}
+.sim td,.sim th{padding:6px 10px;font-size:14px}.sim tr.pick td{background:#F3F6FA}.sim tbody tr{cursor:pointer}
+.big{font-size:22px;font-weight:700}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 footer{border-top:1px solid var(--line);padding:16px 28px;color:var(--sub);font-size:13px}
 @media (max-width:760px){header,nav,main,footer{padding-left:16px;padding-right:16px}}
@@ -59,10 +61,10 @@ footer{border-top:1px solid var(--line);padding:16px 28px;color:var(--sub);font-
 <header><h1>ピース商会売上管理</h1><span class="badge">テスト版</span></header>
 <nav id="tabs" role="tablist"></nav>
 <main id="view"></main>
-<footer>ピース商会売上管理 <span id="appVer">v01.03</span>（テスト版）</footer>
+<footer>ピース商会売上管理 <span id="appVer">v01.04</span>（テスト版）</footer>
 
 <script>
-const VERSION = "v01.03";
+const VERSION = "v01.04";
 // 画面の一覧（全体設計書 6章の順）。土台の段ではホームと設定だけ動かす。
 const SCREENS = [
   ["home","ホーム"],["import","証憑を取り込む"],["price","売価を決める"],["issue","見積書・請求書を作る"],
@@ -320,6 +322,104 @@ function drawEvidence(){
   $("#eType").onchange = e => { EVL.type = e.target.value; drawEvidence(); };
   $("#eState").onchange = e => { EVL.state = e.target.value; drawEvidence(); };
   $("#eQ").onchange = e => { EVL.q = e.target.value; drawEvidence(); };
+}
+
+/* ---------------- 売価を決める（v01.04） ---------------- */
+const PR = { data: null, pick: {}, rate: "", price: null, last: "rate", q: "", msg: "" };
+function roundPrice(v, unit){
+  if (!(v > 0)) return null;
+  if (!unit) return Math.floor(v);               // 端数処理しない＝小数点以下切り捨て
+  return Math.ceil(Math.round(v * 100) / 100 / unit) * unit;  // 指定の単位で切り上げ
+}
+function prCost(){ return Object.values(PR.pick).reduce((a,x) => a + (Number(x.amount)||0), 0); }
+function prCalc(){
+  const cost = prCost(), unit = PR.data ? PR.data["端数処理"] : 1000;
+  if (PR.last === "rate") {
+    const r = Number(PR.rate) / 100;
+    PR.price = cost > 0 && r >= 0 && r < 1 && PR.rate !== "" ? roundPrice(cost / (1 - r), unit) : null;
+  }
+  const price = PR.price;
+  return { cost, price, gross: price != null ? price - cost : null, rate: price ? (price - cost) / price * 100 : null, unit };
+}
+const unitLabel = u => !u ? "端数処理しない（小数点以下切り捨て）" : `${Number(u).toLocaleString("ja-JP")}円未満切り上げ`;
+
+VIEWS.price = async function(){
+  $("#view").innerHTML = `<h2>売価を決める</h2><section><p class="hint">台帳を読んでいます…</p></section>`;
+  try { PR.data = await api("pricing"); }
+  catch (e) { $("#view").innerHTML = `<h2>売価を決める</h2><section><p class="err">${esc(e.message)}</p></section>`; return; }
+  Object.keys(PR.pick).forEach(id => { if (!PR.data["候補"].some(c => c["証憑ID"] === id)) delete PR.pick[id]; });
+  drawPrice();
+};
+
+function drawPrice(){
+  const d = PR.data, c = prCalc(), q = PR.q.trim();
+  const cands = d["候補"].filter(x => !q || [x["仕入れ先"], x["発行番号"], x["証憑ID"]].join(" ").includes(q))
+    .sort((a,b) => String(a["発行日"]).localeCompare(String(b["発行日"])));
+  const picked = Object.values(PR.pick);
+  const sims = [10,15,20,25,30,35,40].map(r => { const p = c.cost > 0 ? roundPrice(c.cost / (1 - r/100), c.unit) : null;
+    return { r, p, g: p != null ? p - c.cost : null, rr: p ? (p - c.cost) / p * 100 : null }; });
+  $("#view").innerHTML = `<h2>売価を決める</h2>
+    <ol class="steps"><li class="${picked.length?"done":"now"}">1 証憑を選ぶ</li><li class="${picked.length && !c.price?"now":c.price?"done":""}">2 粗利率か売価を入れる</li><li class="${c.price?"now":""}">3 決める</li></ol>
+    ${PR.msg ? `<p>${esc(PR.msg)}</p>` : ""}
+    <section><h2 style="font-size:16px">売価を決める証憑（請求書・領収書・レシートで、仕入額が残っている物）</h2>
+      <div class="row"><input id="pQ" placeholder="仕入れ先・番号で探す" value="${esc(PR.q)}" style="max-width:320px"><span class="hint">${cands.length}件</span></div>
+      <table class="list" style="margin-top:8px"><tr><th></th><th>発行日</th><th>種類</th><th>仕入れ先</th><th>発行番号</th><th class="num">税別合計</th><th class="num">未配分額</th><th>原本</th></tr>
+      ${cands.map(x => `<tr><td><input type="checkbox" data-pick="${esc(x["証憑ID"])}" style="width:auto" ${PR.pick[x["証憑ID"]]?"checked":""}></td>
+        <td>${esc(x["発行日"])}</td><td>${esc(x["種類"])}</td><td>${esc(x["仕入れ先"])}</td><td>${esc(x["発行番号"])}</td>
+        <td class="num">${yen(x["税別合計"])}</td><td class="num">${yen(x["未配分額"])}</td>
+        <td>${x["原本ファイルID"] ? `<a href="https://drive.google.com/file/d/${encodeURIComponent(x["原本ファイルID"])}/view" target="_blank" rel="noopener">開く</a>` : ""}</td></tr>`).join("")
+        || `<tr><td colspan="8" class="hint">売価を決める証憑はありません。「証憑を取り込む」で請求書などを保存してください。</td></tr>`}
+      </table></section>
+    ${picked.length ? `<section><h2 style="font-size:16px">選んだ証憑と、充てる仕入額（税別）</h2>
+      <table class="list">${picked.map(x => `<tr><td>${esc(x.c["仕入れ先"])}　${esc(x.c["発行日"])}　${esc(x.c["種類"])}</td>
+        <td style="width:220px"><input class="num" data-amt="${esc(x.c["証憑ID"])}" value="${esc(fmtNum(x.amount))}"></td>
+        <td class="hint" style="width:200px">未配分 ${yen(x.c["未配分額"])}</td></tr>`).join("")}</table>
+      <p class="hint">1通を分けて別々の請求にするときは、充てる仕入額を減らしてください。残りは後で別に決められます。</p>
+      <div class="grid" style="margin-top:12px">
+        <div><label>仕入額（税別）</label><div class="big">${yen(c.cost)}</div></div>
+        <div><label>粗利率（%）</label><input id="pRate" class="num" inputmode="decimal" value="${PR.last==="rate" ? esc(PR.rate) : (c.rate!=null ? c.rate.toFixed(1) : "")}"></div>
+        <div><label>売価（税別）</label><input id="pPrice" class="num" inputmode="numeric" value="${esc(fmtNum(c.price))}"></div>
+        <div><label>粗利額</label><div class="big">${c.gross!=null ? yen(c.gross) : "―"}</div><span class="hint">確定粗利率 ${c.rate!=null ? c.rate.toFixed(1)+"%" : "―"}</span></div>
+      </div>
+      <p class="hint">粗利率を入れると売価を、売価を入れると粗利率を出します（後から入れた方を優先）。売価の端数処理：${unitLabel(c.unit)}（テスト版では「マスタ」スプレッドシートの「マスタ_設定」で変更。0＝端数処理しない）。</p>
+      <table class="list sim" style="max-width:640px;margin-top:8px"><thead><tr><th>粗利率で見比べる</th><th class="num">売価</th><th class="num">粗利額</th><th class="num">確定粗利率</th></tr></thead>
+        <tbody>${sims.map(x => `<tr data-r="${x.r}" class="${PR.last==="rate" && Number(PR.rate)===x.r?"pick":""}"><td>${x.r}%</td><td class="num">${yen(x.p)}</td><td class="num">${yen(x.g)}</td><td class="num">${x.rr!=null?x.rr.toFixed(1)+"%":""}</td></tr>`).join("")}</tbody></table>
+      <p class="row" style="margin-top:14px"><button class="pri" id="pGo" ${c.price && c.cost>0 ? "" : "disabled"}>この売価で決める</button><span class="err" id="pErr"></span></p>
+    </section>` : ""}
+    <section><h2 style="font-size:16px">決めた売価（まだ請求書に使っていない物）</h2>
+      <table class="list"><tr><th>決定日</th><th>仕入れ先</th><th>発行日</th><th class="num">充てた仕入額</th><th class="num">売価</th><th class="num">粗利額</th><th class="num">粗利率</th><th></th></tr>
+      ${d["決めた売価"].map(l => `<tr><td>${esc(l["決定日"])}</td><td>${esc(l["仕入れ先"])}</td><td>${esc(l["発行日"])}</td><td class="num">${yen(l["充てた仕入額"])}</td>
+        <td class="num">${yen(l["売価"])}</td><td class="num">${yen(l["粗利額"])}</td><td class="num">${esc(l["粗利率"])}%</td>
+        <td>${l["見積ID"] ? "見積済" : `<button class="sec" data-undo="${esc(l["紐付けID"])}">取り消す</button>`}</td></tr>`).join("")
+        || `<tr><td colspan="8" class="hint">まだありません</td></tr>`}</table></section>`;
+
+  $("#pQ").onchange = e => { PR.q = e.target.value; drawPrice(); };
+  document.querySelectorAll("[data-pick]").forEach(el => el.onchange = () => {
+    const id = el.dataset.pick, cand = d["候補"].find(x => x["証憑ID"] === id);
+    if (el.checked) PR.pick[id] = { c: cand, amount: cand["未配分額"] }; else delete PR.pick[id];
+    PR.msg = ""; drawPrice();
+  });
+  document.querySelectorAll("[data-amt]").forEach(el => el.onchange = () => {
+    const x = PR.pick[el.dataset.amt]; const v = toNum(el.value);
+    x.amount = v == null ? 0 : Math.min(Math.max(v, 0), x.c["未配分額"]); drawPrice();
+  });
+  if ($("#pRate")) $("#pRate").onchange = e => { PR.rate = e.target.value.replace(/[%％\s]/g, ""); PR.last = "rate"; drawPrice(); };
+  if ($("#pPrice")) $("#pPrice").onchange = e => { PR.price = toNum(e.target.value); PR.last = "price"; drawPrice(); };
+  document.querySelectorAll(".sim tbody tr").forEach(tr => tr.onclick = () => { PR.rate = tr.dataset.r; PR.last = "rate"; drawPrice(); });
+  if ($("#pGo")) $("#pGo").onclick = async () => {
+    const c2 = prCalc(); $("#pGo").disabled = true;
+    try {
+      const r = await api("decidePrice", { items: Object.values(PR.pick).map(x => ({ 証憑ID: x.c["証憑ID"], 年度: x.c["年度"], 充てた仕入額: x.amount })), 売価: c2.price });
+      PR.pick = {}; PR.rate = ""; PR.price = null; PR.last = "rate";
+      PR.msg = `売価を決めました：仕入額 ${yen(r["仕入額"])} → 売価 ${yen(r["売価"])}（粗利率 ${r["粗利率"]}%）`;
+      VIEWS.price();
+    } catch (e) { $("#pErr").textContent = e.message; $("#pGo").disabled = false; }
+  };
+  document.querySelectorAll("[data-undo]").forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    try { await api("undoPrice", { 紐付けID: b.dataset.undo }); PR.msg = "決めた売価を取り消しました"; VIEWS.price(); }
+    catch (e) { PR.msg = e.message; drawPrice(); }
+  });
 }
 
 $("#appVer").textContent = VERSION;

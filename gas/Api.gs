@@ -32,6 +32,9 @@ function dispatch_(action, p) {
     case 'readEvidence': return readEvidence_(p);
     case 'saveEvidence': return saveEvidence_(p);
     case 'discardEvidence': return discardEvidence_(p);
+    case 'pricing': return pricingData_();
+    case 'decidePrice': return decidePrice_(p);
+    case 'undoPrice': return undoPrice_(p);
     default: throw new Error('知らない操作です: ' + action);
   }
 }
