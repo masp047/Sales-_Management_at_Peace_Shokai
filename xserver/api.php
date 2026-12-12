@@ -40,8 +40,15 @@ curl_setopt_array($ch, [
 $res = curl_exec($ch);
 $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
 $err = curl_error($ch);
+$eff = curl_getinfo($ch, CURLINFO_EFFECTIVE_URL);
 curl_close($ch);
 if ($res === false) out(['ok' => false, 'error' => 'GAS につながりませんでした：' . $err], 502);
 $json = json_decode($res, true);
-if (!is_array($json)) out(['ok' => false, 'error' => 'GAS の答えが読めませんでした（HTTP ' . $code . '）。GAS のデプロイと公開範囲を確かめてください'], 502);
+if (!is_array($json)) {
+  // 何が返ってきたかの手がかり（ページの題名と、最後にたどり着いた場所）を添える
+  $title = preg_match('/<title>(.*?)<\/title>/is', (string)$res, $m) ? trim(html_entity_decode(strip_tags($m[1]))) : '';
+  $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(preg_replace('/<(script|style)\b.*?<\/\1>/is', '', (string)$res)))));
+  $host = (string)parse_url((string)$eff, PHP_URL_HOST);
+  out(['ok' => false, 'error' => 'GAS の答えが読めませんでした（HTTP ' . $code . '、行き先 ' . $host . '、題名「' . mb_substr($title, 0, 80) . '」、中身「' . mb_substr($text, 0, 160) . '」）'], 502);
+}
 echo $res;
