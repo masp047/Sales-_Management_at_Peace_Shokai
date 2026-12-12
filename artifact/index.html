@@ -240,6 +240,8 @@ ul.lsup{list-style:none;margin:0;padding:0}ul.lsup li{padding:2px 0;white-space:
 .clg i.pz{display:inline-block;width:10px;height:12px;margin-right:2px;border-radius:3px;vertical-align:-1px}.clg i.pz+i.pz{margin-left:0}.clg span i.pz:last-of-type{margin-right:6px}
 .clg i.pl{display:inline-block;width:18px;height:4px;margin-right:6px;border-radius:2px;background:#B79BE8;vertical-align:3px}
 .clg b.ps{color:#E8C547;margin-right:4px;font-weight:400}
+/* v00.80 備考は2段（上：仕入れ先の証憑の番号、下：ピース商会の請求書番号） */
+#xTbl td.biko{white-space:nowrap;line-height:1.6}#xTbl td.biko span{display:block}#xTbl td.biko span+span{border-top:1px dotted var(--rule)}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <header class="band"><div class="wrap">
@@ -404,7 +406,7 @@ ul.lsup{list-style:none;margin:0;padding:0}ul.lsup li{padding:2px 0;white-space:
   <p class="hint">保存先：台帳のシート「マスタ_請求先」（A列＝請求先、B列＝並び順）。</p>
 </section>
 <div id="drw" hidden><div class="dbk" data-dclose></div><aside class="dpn" role="dialog" aria-modal="true" aria-labelledby="dT"><div class="dh"><b id="dT">原本</b><span class="row" style="gap:8px"><a id="dL" href="#" target="_blank" rel="noopener" class="hint">Driveで開く</a><button type="button" class="pvclose" data-dclose>× 閉じる</button></span></div><div id="dB" class="db"></div></aside></div>
-<footer class="foot">© shintatsu 2026 ｜ <a href="#admin" class="flink" title="管理者機能（マスタのメンテナンス）">ピース商会売上管理</a> <span class="ver" id="appVer">v00.79</span></footer></main>
+<footer class="foot">© shintatsu 2026 ｜ <a href="#admin" class="flink" title="管理者機能（マスタのメンテナンス）">ピース商会売上管理</a> <span class="ver" id="appVer">v00.80</span></footer></main>
 
 <script>
 {
@@ -904,12 +906,12 @@ const shortCo=v=>String(v||"").replace(/株式会社|有限会社|合同会社|�
 $("#xShow").onclick=()=>{const m=$("#xMonth").value,d=monthData(m),list=d.s.slice().sort((a,b)=>a.bill.localeCompare(b.bill));
   const invNo=e=>{const b=liveBills().find(b=>String(b["紐付け"]||"").split("、").includes(e.id));return b?String(b["請求書番号"]||""):""};
   const need='<span class="tag u">要入力</span>';
-  const rowsH=list.map((e,i)=>{const no=invNo(e);return `<tr><td class="r num">${i+1}</td><td class="num">${esc(e.bill)}</td><td>${esc(e.cust)}</td><td>卸売</td><td>${need}</td><td>${esc(e.r["商品"])}${e.g.length>1?` ほか${e.g.length-1}件`:""}</td><td>${esc(shortCo(e.maker))}</td><td></td><td class="r num">1</td><td>式</td><td class="r num">${yen(e.sell)}</td><td class="r num">${yen(e.sell)}</td><td class="r num">${yen(e.cost)}</td><td class="r num">${yen(0)}</td><td class="r num">${yen(e.gp)}</td><td class="r num">${pct(e.gp,e.sell)}</td><td>増田</td><td>${no?"発行済":"未発行"}</td><td>${esc(no)}</td></tr>`}).join("");
+  const rowsH=list.map((e,i)=>{const no=invNo(e);return `<tr><td class="r num">${i+1}</td><td class="num">${esc(e.bill)}</td><td>${esc(e.cust)}</td><td>卸売</td><td>${need}</td><td>${esc(e.r["商品"])}${e.g.length>1?` ほか${e.g.length-1}件`:""}</td><td>${esc(shortCo(e.maker))}</td><td></td><td class="r num">1</td><td>式</td><td class="r num">${yen(e.sell)}</td><td class="r num">${yen(e.sell)}</td><td class="r num">${yen(e.cost)}</td><td class="r num">${yen(0)}</td><td class="r num">${yen(e.gp)}</td><td class="r num">${pct(e.gp,e.sell)}</td><td>増田</td><td>${no?"発行済":"未発行"}</td><td class="biko"><span>${esc(String(e.r["発行番号"]||"").trim()||"―")}</span><span>${esc(no||"―")}</span></td></tr>`}).join("");
   const sumH=`<div class="scroll"><table><thead><tr><th>販売区分</th><th class="r">件数</th><th class="r">売上金額</th><th class="r">仕入原価</th><th class="r">諸経費</th><th class="r">粗利益</th><th class="r">利益率</th></tr></thead><tbody>${["卸売","取次","受託","買取","売却"].map(k=>{const on=k==="卸売"&&list.length;return `<tr><td>${k}</td><td class="r num">${on?list.length:0}</td><td class="r num">${yen(on?d.sell:0)}</td><td class="r num">${yen(on?d.cost:0)}</td><td class="r num">${yen(0)}</td><td class="r num">${yen(on?d.gp:0)}</td><td class="r num">${on?pct(d.gp,d.sell):""}</td></tr>`}).join("")}<tr class="sub"><td>合計</td><td class="r num">${list.length}</td><td class="r num">${yen(d.sell)}</td><td class="r num">${yen(d.cost)}</td><td class="r num">${yen(0)}</td><td class="r num">${yen(d.gp)}</td><td class="r num">${d.sell?pct(d.gp,d.sell):""}</td></tr></tbody></table></div>`;
   $("#xBody").innerHTML=`<h2>${m.slice(0,4)}年${+m.slice(5)}月　売上報告書のシート「${m}_ピース商会売上報告書」に入る内容</h2>
   <h3>1．売上概要</h3>${sumH}
   <h3>2．売上詳細（1取引1行）</h3><div class="scroll"><table id="xTbl"><thead><tr>${XCOLS.map(c=>`<th${/数量|単価|金額|原価|経費|粗利|利益率|No/.test(c)?' class="r"':""}>${c}</th>`).join("")}</tr></thead><tbody>${rowsH||`<tr><td colspan="${XCOLS.length}">この月の売上はありません。</td></tr>`}${list.length?`<tr class="sub"><td colspan="11">合計</td><td class="r num">${yen(d.sell)}</td><td class="r num">${yen(d.cost)}</td><td class="r num">${yen(0)}</td><td class="r num">${yen(d.gp)}</td><td class="r num">${pct(d.gp,d.sell)}</td><td colspan="3">未発行：${list.filter(e=>!invNo(e)).length}件</td></tr>`:""}</tbody></table></div>
-  <p class="hint">売上報告書の決まり：売上日は納品日、請求書ごとに1取引、備考に請求書No.、取次は売上にしない、税込み価格。画面の金額は今は台帳の税別の値です（税込みへの直し方は仕組みのご説明の後に決めます）。</p>`;
+  <p class="hint">売上報告書の決まり：売上日は納品日、請求書ごとに1取引、備考は上段に仕入れ先の証憑の番号（領収書・請求書等の発行番号）、下段にピース商会の請求書番号（記載なしは「―」）、取次は売上にしない、税込み価格。画面の金額は今は台帳の税別の値です（税込みへの直し方は仕組みのご説明の後に決めます）。</p>`;
   $("#xOk").checked=false;$("#xOk").disabled=!list.length;xfStep(list.length?2:1)};
 $("#xOk").onchange=()=>xfStep($("#xOk").checked?3:2);
 $("#xMonth").addEventListener("change",()=>{$("#xBody").innerHTML='<p class="hint" style="margin-top:16px">「台帳の内容を表示」を押してください。</p>';$("#xOk").checked=false;$("#xOk").disabled=true;xfStep(1)});
