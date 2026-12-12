@@ -93,7 +93,6 @@ function undoPrice_(p) {
   if (link['見積ID'] || link['請求ID']) throw new Error('見積書・請求書に使った売価は、ここでは取り消せません');
   var now = new Date();
   updateById_(getLedger_(link._fy, false), '紐付け', link['紐付けID'], { 取消: true });
-  var y = Number(link['証憑の年度']) || fy;
-  updateById_(getLedger_(y, false), '仕入証憑', link['証憑ID'], { 状態: '未処理', 更新日: now });
+  refreshEvidenceState_(link['証憑ID'], Number(link['証憑の年度']) || fy);
   return true;
 }
