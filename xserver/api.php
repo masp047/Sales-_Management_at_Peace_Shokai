@@ -4,12 +4,16 @@
  * GAS の URL と合言葉は config.php にだけ置き、画面には出さない。
  */
 declare(strict_types=1);
+require __DIR__ . '/_sso.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
 function out(array $o, int $code = 200): void { http_response_code($code); echo json_encode($o, JSON_UNESCAPED_UNICODE); exit; }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') out(['ok' => false, 'error' => 'POST だけ受け付けます'], 405);
+// データの読み書きは、ログイン中の人だけ
+$user = psm_user();
+if (!$user) out(['ok' => false, 'login' => false, 'error' => 'テラから開き直してください', 'terra' => TERRA_TOP], 401);
 $cfgFile = __DIR__ . '/config.php';
 if (!is_file($cfgFile)) out(['ok' => false, 'error' => 'config.php がありません（config.sample.php を写して作ってください）'], 500);
 $cfg = require $cfgFile;
@@ -19,7 +23,8 @@ $req = json_decode($raw ?: '', true);
 if (!is_array($req) || !isset($req['action']) || !is_string($req['action']) || !preg_match('/^[A-Za-z]{2,40}$/', $req['action'])) {
   out(['ok' => false, 'error' => '呼び出しの形が違います'], 400);
 }
-$body = json_encode(['key' => $cfg['gas_key'], 'action' => $req['action'], 'payload' => $req['payload'] ?? new stdClass()], JSON_UNESCAPED_UNICODE);
+$body = json_encode(['key' => $cfg['gas_key'], 'action' => $req['action'], 'payload' => $req['payload'] ?? new stdClass(),
+  'user' => ['staff_id' => $user['sid'], 'name' => $user['name']]], JSON_UNESCAPED_UNICODE);
 
 $ch = curl_init($cfg['gas_url']);
 curl_setopt_array($ch, [

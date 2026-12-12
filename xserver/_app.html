@@ -73,10 +73,10 @@ footer{border-top:1px solid var(--line);padding:16px 28px;color:var(--sub);font-
 <header><h1>ピース商会売上管理</h1><span class="badge">テスト版</span></header>
 <nav id="tabs" role="tablist"></nav>
 <main id="view"></main>
-<footer>ピース商会売上管理 <span id="appVer">v01.06</span>（テスト版）</footer>
+<footer>ピース商会売上管理 <span id="appVer">v01.07</span>（テスト版）</footer>
 
 <script>
-const VERSION = "v01.06";
+const VERSION = "v01.07";
 // 画面の一覧（全体設計書 6章の順）。土台の段ではホームと設定だけ動かす。
 const SCREENS = [
   ["home","ホーム"],["import","証憑を取り込む"],["price","売価を決める"],["issue","見積書・請求書を作る"],
@@ -102,9 +102,19 @@ async function api(action, payload = {}) {
   });
   let out;
   try { out = await res.json(); } catch (e) { throw new Error("サーバーの答えが読めませんでした（" + res.status + "）"); }
+  if (PROXY && out.login === false) { showRelogin(out.terra); throw new Error(out.error); }
   if (!out.ok) throw new Error(out.error || "うまくいきませんでした");
   return out.data;
 }
+
+/** Xserver 版：テラのログインが切れたら、エラーではなく開き直しの案内を出す */
+function showRelogin(url){
+  const top = /^https:\/\//.test(url || "") ? url : "https://ns-scoring.vercel.app/";
+  document.body.innerHTML = `<main style="max-width:28rem;margin:20vh auto;padding:2rem;border-top:1px solid #D9DDE1;border-bottom:1px solid #D9DDE1">
+    <h1 style="font-size:1.2rem">ピース商会売上管理</h1><p>テラから開き直してください。</p>
+    <p>ログインの期限が切れました。</p><a href="${top}" style="display:inline-block;padding:6px 18px;border-radius:8px;background:#1656A5;color:#fff;text-decoration:none">テラを開く</a></main>`;
+}
+const USER = (document.querySelector('meta[name="psm-user"]') || {}).content || "";
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -784,6 +794,7 @@ VIEWS.admin = async function(){
 };
 
 $("#appVer").textContent = VERSION;
+if (USER) $("#appVer").insertAdjacentHTML("afterend", `　${esc(USER)} さん　<a href="logout.php">ログアウト</a>`);
 window.addEventListener("hashchange", () => { const id = location.hash.slice(1); if (id && id !== CUR) go(id); });
 go((location.hash || "#home").slice(1));
 </script>

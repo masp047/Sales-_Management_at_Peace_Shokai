@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>ピース商会売上管理｜ログイン中</title>
+<style>
+body{font-family:"Noto Sans JP",sans-serif;color:#1C2530;background:#fff;line-height:2.1;margin:0;display:grid;place-items:center;min-height:100vh}
+main{max-width:28rem;padding:2rem;border-top:1px solid #D9DDE1;border-bottom:1px solid #D9DDE1}
+h1{font-size:1.2rem;margin:0 0 .5rem}
+a.btn{display:inline-block;margin-top:1rem;padding:.5rem 1.2rem;border-radius:8px;background:#1656A5;color:#fff;text-decoration:none}
+</style>
+</head>
+<body>
+<main><h1>ピース商会売上管理</h1><p id="msg">テラのログインを確かめています…</p><p id="more"></p></main>
+<script>
+// テラの受け口：アドレスの # の後ろ（#t=通行証）を読み、すぐにアドレスから消してからサーバーに渡す。
+(async () => {
+  const m = location.hash.match(/(?:^#|&)t=([^&]+)/);
+  let token = m ? decodeURIComponent(m[1]) : "";
+  history.replaceState(null, "", location.pathname);           // 通行証をアドレスから消す
+  const fail = (text) => {
+    document.getElementById("msg").textContent = text;
+    document.getElementById("more").innerHTML = '<a class="btn" href="https://ns-scoring.vercel.app/">テラを開く</a>';
+  };
+  if (!token) return fail("テラから開き直してください。");
+  try {
+    const res = await fetch("sso.php", {
+      method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token })
+    });
+    token = "";                                                 // 使い終わったら捨てる
+    const out = await res.json().catch(() => ({}));
+    if (out.ok) location.replace("./");
+    else fail((out.error || "ログインできませんでした") + "　テラから開き直してください。");
+  } catch (e) {
+    fail("通信できませんでした。テラから開き直してください。");
+  }
+})();
+</script>
+</body>
+</html>
