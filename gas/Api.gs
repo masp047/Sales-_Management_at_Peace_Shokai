@@ -1,0 +1,54 @@
+/**
+ * 画面からの窓口。
+ * テスト版の画面は GitHub Pages（公開リポジトリ）に置き、ここへ JSON を POST する（2026-12-12 マスダさん決定）。
+ * 本番で画面を Xserver に移しても、同じ doPost を呼ぶだけで済む。
+ * Webアプリの公開範囲は「全員」だが、合言葉（スクリプトプロパティ API_KEY）が合わない呼び出しは何もしない。
+ * 合言葉は画面に書かず、マスダさんが最初に1回だけ画面で入力する（端末に記憶）。
+ */
+function doGet() {
+  return json_({ ok: true, name: APP.NAME, version: APP.VERSION, env: APP.ENV, note: '画面はGitHub Pagesから開いてください' });
+}
+
+function doPost(e) {
+  try {
+    // 画面からは Content-Type: text/plain で送る（ブラウザの事前確認を起こさないため）
+    var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (!body.key || body.key !== prop_('API_KEY')) throw new Error('合言葉が違います');
+    return json_({ ok: true, data: dispatch_(body.action, body.payload || {}) });
+  } catch (err) {
+    return json_({ ok: false, error: String(err.message || err) });
+  }
+}
+
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function dispatch_(action, p) {
+  switch (action) {
+    case 'ping': return ping_();
+    case 'index': return getIndex_(Number(p.fy) || fiscalYear_(new Date()));
+    case 'masters': return masters_();
+    default: throw new Error('知らない操作です: ' + action);
+  }
+}
+
+/** つながりの確認：版・環境・台帳の場所・件数 */
+function ping_() {
+  if (!prop_('MASTER_ID')) throw new Error('準備がまだです。GASエディタで setupTest を実行してください');
+  var fy = fiscalYear_(new Date());
+  var idx = getIndex_(fy);
+  var ledger = getLedger_(fy, false);
+  return {
+    name: APP.NAME, version: APP.VERSION, env: APP.ENV, fiscalYear: fy,
+    rootUrl: DriveApp.getFolderById(prop_('ROOT_FOLDER_ID')).getUrl(),
+    ledgerUrl: ledger ? ledger.getUrl() : '',
+    counts: { 仕入証憑: idx.仕入証憑.length, 見積書: idx.見積書.length, 請求書: idx.請求書.length, 紐付け: idx.紐付け.length },
+    claudeKey: !!prop_('CLAUDE_API_KEY')
+  };
+}
+
+function masters_() {
+  var m = SpreadsheetApp.openById(prop_('MASTER_ID'));
+  return { 請求先: readTable_(m, 'マスタ_請求先'), 設定: readTable_(m, 'マスタ_設定'), 種類: EVIDENCE_TYPES };
+}
