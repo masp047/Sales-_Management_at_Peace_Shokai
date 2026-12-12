@@ -283,6 +283,8 @@ p{margin:12px 0}
 .paper .pv-items td.r{text-align:right}.paper .pv-items td.c{text-align:center}.paper .pv-items td.sm{font-size:7px}.paper .pv-items td.lbl{color:var(--pb)}
 .paper .pv-note{border:1px solid var(--pb);margin-top:10px;min-height:48px;font-size:8.5px}.paper .pv-nl{display:inline-block;color:var(--pb);border-right:1px solid var(--pb);border-bottom:1px solid var(--pb);padding:1px 5px}.paper .pv-note>div{padding:4px 6px}
 .paper .pv-ph{color:#A0A7AE}
+.pvp{position:fixed;left:-10000px;top:0;width:860px;min-height:1216px;max-width:none!important;background:#fff}
+.pvp .ivx{display:none}.pvp .ivv{display:inline-block;min-height:1.5em;line-height:1.5;padding:1px 4px;white-space:pre-wrap}.pvp .ivv.r{display:block;text-align:right}.pvp .ivv.c{display:block;text-align:center}.pvp .pv-note .ivv{display:block;min-height:4.5em}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <header class="band"><div class="wrap">
@@ -383,7 +385,7 @@ p{margin:12px 0}
   <div class="ivbar row"><button type="button" id="ivAddRow">明細の行を追加</button><button type="button" id="ivClear">入力をクリア</button><span class="hint">金額は「数量×単価」で出ます。単価を空にすると金額を直接入れられます。</span></div>
   <div class="paper" id="ivPaper"></div>
   <datalist id="ivCusts"></datalist>
-  <div class="row" style="margin-top:22px"><button class="pri" type="button" id="ivMake" disabled>請求書を作成</button><span class="hint">作成（PDFの保存と「売上請求書」への登録）は準備中です。</span></div>
+  <div class="row" style="margin-top:22px"><button class="pri" type="button" id="ivPrint">印刷用PDFを作る</button><button type="button" id="ivMake" disabled>請求書を作成</button><span class="hint">印刷用PDFは、この請求書をA4で1枚にしたファイルです。開いて印刷してください。「請求書を作成」（Driveへの保存と「売上請求書」への登録）は準備中です。</span></div>
   <div class="msg" id="msgIv" role="status"></div>
 </section>
 <section id="v-bill" hidden>
@@ -465,7 +467,7 @@ p{margin:12px 0}
   <p class="hint">保存先：台帳のシート「マスタ_設定」（A列＝項目「売価の端数処理」、B列＝単位）。</p>
 </section>
 <div id="drw" hidden><div class="dbk" data-dclose></div><aside class="dpn" role="dialog" aria-modal="true" aria-labelledby="dT"><div class="dh"><b id="dT">原本</b><span class="row" style="gap:8px"><a id="dL" href="#" target="_blank" rel="noopener" class="hint">Driveで開く</a><button type="button" class="pvclose" data-dclose>× 閉じる</button></span></div><div id="dB" class="db"></div></aside></div>
-<footer class="foot">© shintatsu 2026 ｜ <a href="#admin" class="flink" title="管理者機能（マスタのメンテナンス）">ピース商会売上管理</a> <span class="ver" id="appVer">v00.86</span></footer></main>
+<footer class="foot">© shintatsu 2026 ｜ <a href="#admin" class="flink" title="管理者機能（マスタのメンテナンス）">ピース商会売上管理</a> <span class="ver" id="appVer">v00.87</span></footer></main>
 
 <script>
 {
@@ -1155,6 +1157,27 @@ $("#ivPaper").addEventListener("input",e=>{const t=e.target;if(t.dataset.iv){IV[
 $("#ivPaper").addEventListener("change",e=>{const t=e.target;if(t.dataset.l==="rate"){IV.lines[+t.closest("tr").dataset.li].rate=Number(t.value);ivCalc()}if(t.dataset.l==="price"||t.dataset.l==="amount"){const v=num(t.value);t.value=v?v.toLocaleString("ja-JP"):""}});
 $("#ivPaper").addEventListener("click",e=>{const b=e.target.closest("[data-ldel]");if(!b)return;IV.lines.splice(+b.dataset.ldel,1);if(!IV.lines.length)IV.lines.push({gid:"",name:"",qty:"",unit:"",price:"",amount:"",memo:"",rate:10});ivRender()});
 $("#ivAddRow").onclick=()=>{IV.lines.push({gid:"",name:"",qty:"",unit:"",price:"",amount:"",memo:"",rate:10});ivPaint()};
+const H2C="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",JSPDF="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+const ivJDate=v=>{const m=String(v||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?`${m[1]}年${+m[2]}月${+m[3]}日`:String(v||"")};
+function ivPrintClone(){const src=$("#ivPaper"),cl=src.cloneNode(true);cl.removeAttribute("id");cl.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));cl.classList.add("pvp");
+  const a=[...src.querySelectorAll("input,select,textarea")],b=[...cl.querySelectorAll("input,select,textarea")];
+  a.forEach((el,i)=>{const sp=document.createElement("span");sp.className="ivv"+(el.classList.contains("r")?" r":"")+(el.classList.contains("c")?" c":"");
+    sp.textContent=el.tagName==="SELECT"?(el.selectedOptions[0]?.textContent||""):el.type==="date"?ivJDate(el.value):el.value;b[i].replaceWith(sp)});
+  if(!IV.attn.trim()){const at=cl.querySelector(".pv-attn");if(at)at.remove()}
+  document.body.appendChild(cl);return cl}
+$("#ivPrint").onclick=async()=>{const btn=$("#ivPrint");if(!IV.cust.trim()){say("#msgIv","請求先を入れてから作ってください。",true);return}
+  btn.disabled=true;let cl;
+  try{const dl=await claude.use("downloads");if(!dl){say("#msgIv","この画面ではファイルを保存できません。ブラウザでアプリを開いてお試しください。",true);return}
+    say("#msgIv","印刷用PDFを作っています…");
+    if(!window.html2canvas)await loadScript(H2C);if(!window.jspdf)await loadScript(JSPDF);
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    cl=ivPrintClone();const cv=await html2canvas(cl,{scale:2,backgroundColor:"#ffffff",useCORS:true,logging:false});
+    const pdf=new jspdf.jsPDF({unit:"mm",format:"a4",orientation:"portrait"}),W=210,Hh=297,r=cv.height/cv.width;let w=W,h=W*r;if(h>Hh){h=Hh;w=Hh/r}
+    pdf.addImage(cv.toDataURL("image/jpeg",0.95),"JPEG",(W-w)/2,0,w,h);
+    const fn=`御請求書_${(IV.no||"").trim()||"番号なし"}_${IV.cust.trim()}.pdf`.replace(/[\\/:*?"<>|]/g,"_");
+    await dl.save({filename:fn,data:pdf.output("blob")});say("#msgIv",`「${fn}」を保存しました。開いて印刷してください（用紙A4・倍率100%）。`)}
+  catch(e){const c=e&&e.code;say("#msgIv",c==="declined"?"保存を取りやめました。":c==="rate_limited"?"保存の確認が開いたままです。少し待ってからもう一度押してください。":"PDFを作れませんでした："+(e&&e.message||e),true)}
+  finally{if(cl)cl.remove();btn.disabled=false}};
 $("#ivClear").onclick=()=>{ivNew();ivRender();say("#msgIv","入力をクリアしました。")};
 $("#ivList").addEventListener("change",e=>{const c=e.target.closest("input[data-gid]");if(!c)return;const gid=c.dataset.gid;
   if(c.checked){const g=unbilledGroups().find(g=>(g[0]["取引ID"]||"row"+g[0]._row)===gid);if(!g)return;const r=g[0];
