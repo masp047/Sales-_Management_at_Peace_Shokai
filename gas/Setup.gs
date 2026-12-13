@@ -115,3 +115,18 @@ function monthFolder_(kindPropKey, d) {
   var fyFolder = getOrCreateChild_(base, fiscalYear_(d) + '年度');
   return getOrCreateChild_(fyFolder, Utilities.formatDate(d, 'Asia/Tokyo', 'yyyy-MM'));
 }
+
+/**
+ * 許可を出すための関数（何も書き換えない）。
+ * GAS の画面でこれを選んで「実行」し、出てきた許可の画面で「許可」を押す。
+ * 外から（画面から）呼ばれたとき、台帳や Drive を読む許可がまだだと Google に断られるため。
+ */
+function authorizeOnce() {
+  var mid = prop_('MASTER_ID');
+  if (mid) SpreadsheetApp.openById(mid).getName();
+  DriveApp.getRootFolder().getName();
+  CalendarApp.getCalendarById('ja.japanese#holiday@group.v.calendar.google.com');
+  ScriptApp.getProjectTriggers();
+  UrlFetchApp.getRequest('https://api.anthropic.com/');
+  Logger.log('許可が済みました（' + APP.VERSION + '）。画面を開き直してください。' + (mid ? '' : '（MASTER_ID がないので setupTest も実行してください）'));
+}

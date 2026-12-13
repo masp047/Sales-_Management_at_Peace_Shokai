@@ -85,10 +85,10 @@ footer a.co:hover{text-decoration:underline}
 <header><h1>ピース商会売上管理</h1><span class="badge">テスト版</span><span id="who" class="who"></span></header>
 <nav id="tabs" role="tablist"></nav>
 <main id="view"></main>
-<footer><span id="appVer">v01.12</span>｜<a href="#admin" class="co">有限会社ピース商会</a> 売上管理（テスト版）</footer>
+<footer><span id="appVer">v01.13</span>｜<a href="#admin" class="co">有限会社ピース商会</a> 売上管理（テスト版）</footer>
 
 <script>
-const VERSION = "v01.12";
+const VERSION = "v01.13";
 // 画面の一覧（全体設計書 6章の順）。土台の段ではホームと設定だけ動かす。
 const SCREENS = [
   ["home","ホーム"],["import","証憑を取り込む"],["price","売価を決める"],["issue","見積書・請求書を作る"],
@@ -133,7 +133,7 @@ async function api(action, payload = {}) {
     // 直接つながらないとき、どこで止まるかを調べて出す
     let get = "失敗";
     try { const r = await fetch(url); const j = await r.json(); get = j.ok ? "成功（" + (j.version || "") + "）" : "答えが変"; } catch (e2) { get = "失敗（" + e2.message + "）"; }
-    throw new Error("GAS に直接つながりませんでした。POST：失敗（" + e.message + "）、GET：" + get + "、呼び先 …" + url.split("/s/")[1].slice(-12, -5));
+    throw new Error("GAS に直接つながりませんでした。POST：失敗（" + e.message + "）、GET：" + get + "、呼び先 …" + url.split("/s/")[1].slice(-12, -5) + "。GET だけ成功しているときは、GAS の画面で authorizeOnce を実行して許可してください");
   }
   let out;
   try { out = await res.json(); } catch (e) { throw new Error("サーバーの答えが読めませんでした（" + res.status + "）"); }
