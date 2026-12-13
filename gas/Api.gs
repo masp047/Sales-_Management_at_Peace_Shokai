@@ -16,7 +16,10 @@ function diag_() {
   var r = {};
   try { SpreadsheetApp.openById(prop_('MASTER_ID')).getName(); r.master = 'ok'; } catch (err) { r.master = String(err.message || err).slice(0, 120); }
   try { DriveApp.getFolderById(prop_('ROOT_FOLDER_ID')).getName(); r.root = 'ok'; } catch (err) { r.root = String(err.message || err).slice(0, 120); }
-  try { r.user = Session.getEffectiveUser().getEmail() ? 'あり' : 'なし'; } catch (err) { r.user = 'err'; }
+  var t = function (k, f) { try { f(); r[k] = 'ok'; } catch (err) { r[k] = String(err.message || err).slice(0, 120); } };
+  t('ping', function () { ping_(); });
+  t('home', function () { homeSummary_(); });
+  t('report', function () { reportStatus_(); });
   return r;
 }
 
