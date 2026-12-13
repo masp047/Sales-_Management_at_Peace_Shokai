@@ -35,6 +35,7 @@ curl_setopt_array($ch, [
   CURLOPT_POSTFIELDS => $body,
   CURLOPT_HTTPHEADER => ['Content-Type: text/plain;charset=utf-8', 'Accept: application/json'],
   CURLOPT_USERAGENT => 'PeaceShokaiSales/1.0 (+Xserver)',
+  CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,  // IPv6 で Google に断られることがあるため IPv4 でつなぐ
   CURLOPT_RETURNTRANSFER => true,
   CURLOPT_FOLLOWLOCATION => true,   // GAS は応答を別の場所へ転送するので、たどる
   CURLOPT_POSTREDIR => 0,           // 転送先には GET でたどる（GAS の作法）
