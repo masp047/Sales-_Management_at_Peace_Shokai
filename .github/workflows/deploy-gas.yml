@@ -33,6 +33,18 @@ jobs:
           printf '%s' "$CLASPRC" > ~/.clasprc.json
           printf '{"scriptId":"%s","rootDir":"gas"}' "$SID" > .clasp.json
           npm i -g @google/clasp@2.4.2 >/dev/null
+      - name: どのアカウントで上げているか（ドメインだけ出す）
+        run: |
+          node -e '
+            const c=JSON.parse(require("fs").readFileSync(process.env.HOME+"/.clasprc.json","utf8"));
+            const t=c.token||{}, o=c.oauth2ClientSettings||{};
+            (async()=>{
+              const r=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:o.clientId,client_secret:o.clientSecret,refresh_token:t.refresh_token,grant_type:"refresh_token"})});
+              const a=(await r.json()).access_token;
+              const u=await (await fetch("https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)",{headers:{authorization:"Bearer "+a}})).json();
+              const e=(u.user&&u.user.emailAddress)||"";
+              console.log("clasp のアカウントのドメイン: @"+(e.split("@")[1]||"(わからない)")+"　drive-mgr か: "+(e.startsWith("drive-mgr@")?"はい":"いいえ"));
+            })().catch(e=>console.log("調べられませんでした",e.message));'
       - name: 貼り付ける（clasp push）
         run: clasp push -f
       - name: 同じデプロイを新バージョンにする
