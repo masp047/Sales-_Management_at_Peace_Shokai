@@ -5,14 +5,26 @@
  * Webアプリの公開範囲は「全員」だが、合言葉（スクリプトプロパティ API_KEY）が合わない呼び出しは何もしない。
  * 合言葉は画面に書かず、マスダさんが最初に1回だけ画面で入力する（端末に記憶）。
  */
-function doGet() {
-  return json_({ ok: true, name: APP.NAME, version: APP.VERSION, env: APP.ENV, note: '画面はGitHub Pagesから開いてください' });
+function doGet(e) {
+  var o = { ok: true, name: APP.NAME, version: APP.VERSION, env: APP.ENV };
+  if (e && e.parameter && e.parameter.diag) o.diag = diag_();
+  return json_(o);
+}
+
+/** 原因調べ：外から呼ばれたときに、台帳と Drive が開けるか（中身は返さない） */
+function diag_() {
+  var r = {};
+  try { SpreadsheetApp.openById(prop_('MASTER_ID')).getName(); r.master = 'ok'; } catch (err) { r.master = String(err.message || err).slice(0, 120); }
+  try { DriveApp.getFolderById(prop_('ROOT_FOLDER_ID')).getName(); r.root = 'ok'; } catch (err) { r.root = String(err.message || err).slice(0, 120); }
+  try { r.user = Session.getEffectiveUser().getEmail() ? 'あり' : 'なし'; } catch (err) { r.user = 'err'; }
+  return r;
 }
 
 function doPost(e) {
   try {
     // 画面からは Content-Type: text/plain で送る（ブラウザの事前確認を起こさないため）
     var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (body.action === 'diag') return json_({ ok: true, diag: diag_() });
     if (body.ticket) body.user = checkTicket_(String(body.ticket));   // Xserver が出した通行証（画面から直接呼ぶとき）
     else if (!body.key || body.key !== prop_('API_KEY')) throw new Error('合言葉が違います');
     return json_({ ok: true, data: dispatch_(body.action, body.payload || {}) });

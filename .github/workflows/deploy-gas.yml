@@ -66,6 +66,8 @@ jobs:
           # 画面と同じ POST でも答えるか（合言葉なしなので「合言葉が違う」というデータが返れば正常）
           P=$(curl -sL -H 'Content-Type: text/plain;charset=utf-8' --data '{"action":"ping"}' "https://script.google.com/macros/s/$DID/exec")
           echo "POST: $(echo "$P" | head -c 300)"
+          echo "GET diag: $(curl -sL "https://script.google.com/macros/s/$DID/exec?diag=1" | head -c 400)"
+          echo "POST diag: $(curl -sL -H 'Content-Type: text/plain;charset=utf-8' --data '{"action":"diag"}' "https://script.google.com/macros/s/$DID/exec" | sed 's/<[^>]*>/ /g' | tr -s ' \n' ' ' | head -c 400)"
           echo "$P" | grep -q '"ok"' || { echo "::error::POST に答えがデータで返りませんでした"; exit 1; }
       - name: 後片付け
         if: always()
