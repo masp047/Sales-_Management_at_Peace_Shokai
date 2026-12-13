@@ -41,22 +41,21 @@ thead th,.list tr:first-child th,.lines tr:first-child th{background:#EAF2FB;col
 .err{color:var(--warn)}
 .drop{border:1px dashed var(--line);border-radius:8px;padding:28px;text-align:center;color:var(--sub);cursor:pointer}
 .drop.on{border-color:var(--pri);color:var(--pri)}
-/* 横のタイムライン（12/13 マスダさん指示）：丸＝段階、線＝つながり。済み＝青の丸にチェック、いま＝青の輪 */
-.tl{margin:4px 0 20px}
-.tl ol{display:flex;margin:0;padding:0;list-style:none}
-.tl li{flex:1;position:relative;text-align:center;font-size:13px;color:var(--sub);line-height:1.6}
-.tl li::before{content:"";position:absolute;top:13px;left:-50%;width:100%;height:3px;background:var(--line);z-index:0}
-.tl li:first-child::before{display:none}
-.tl li.done::before,.tl li.now::before{background:var(--pri)}
-.tl .dot{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:#fff;font-size:13px;color:var(--sub);margin-bottom:4px}
-.tl li.done .dot{background:var(--pri);border-color:var(--pri);color:#fff}
-.tl li.now .dot{border-color:var(--pri);color:var(--pri);box-shadow:0 0 0 4px #EAF2FB}
-.tl li.done,.tl li.now{color:var(--ink)}
-.tl li.now{font-weight:700}
-.tl li small{display:block;font-weight:400;color:var(--sub);font-size:12px}
-.tl .bar{height:6px;border-radius:3px;background:#EEF1F4;margin:10px 0 4px;overflow:hidden}
-.tl .bar i{display:block;height:100%;background:var(--pri)}
-.tl .pct{font-size:12px;color:var(--sub)}
+/* 横のタイムライン（12/13 マスダさん指示、見本 タイムライン見本_v01.18.html と同じ形）
+   左から右へ1本の直線、その上に等間隔の丸4つ。完了＝青の塗りつぶし、いま＝青の輪、まだ＝白抜き */
+.tl{margin:6px 0 22px}
+.tl .track{position:relative}
+.tl .track::before{content:"";position:absolute;left:12.5%;right:12.5%;top:15px;height:3px;background:var(--line)}
+.tl .track::after{content:"";position:absolute;left:12.5%;top:15px;height:3px;background:var(--pri);width:calc(75% * var(--done,0))}
+.tl ol{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,1fr);margin:0;padding:0;list-style:none}
+.tl li{text-align:center;padding:0 6px;line-height:1.6}
+.tl .dot{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;box-sizing:border-box;border:3px solid var(--line);background:#fff;color:var(--sub);font-size:14px;font-weight:700}
+.tl .done .dot{background:var(--pri);border-color:var(--pri);color:#fff}
+.tl .now .dot{border-color:var(--pri);color:var(--pri);box-shadow:0 0 0 5px #EAF2FB}
+.tl .name{display:block;margin-top:8px;font-size:14px;font-weight:700}
+.tl li:not(.done):not(.now) .name{color:var(--sub);font-weight:400}
+.tl .date,.tl .desc{display:block;font-size:12px;color:var(--sub)}
+.tl .pct{display:block;margin-top:10px;font-size:12px;color:var(--sub)}
 .list{max-width:none}.list td,.list th{padding:8px 10px;font-size:14px;vertical-align:top}
 .list th{width:auto}.list tr.sel td{background:#F3F6FA}.list tr{cursor:pointer}
 .same{border:1px solid var(--pri);border-radius:8px;padding:10px 14px;margin:10px 0;color:var(--pri);font-size:14px}
@@ -91,13 +90,13 @@ footer a.co:hover{text-decoration:underline}
 </style>
 </head>
 <body>
-<header><h1>有限会社ピース商会｜売上管理</h1><span id="appVer" class="ver">v01.17</span><span class="badge">テスト版</span><span id="who" class="who"></span></header>
+<header><h1>有限会社ピース商会｜売上管理</h1><span id="appVer" class="ver">v01.18</span><span class="badge">テスト版</span><span id="who" class="who"></span></header>
 <nav id="tabs" role="tablist"></nav>
 <main id="view"></main>
 <footer><a href="#admin" class="co">有限会社ピース商会</a> 売上管理（テスト版）</footer>
 
 <script>
-const VERSION = "v01.17";
+const VERSION = "v01.18";
 // 画面の一覧（全体設計書 6章の順）。土台の段ではホームと設定だけ動かす。
 const SCREENS = [
   ["home","ホーム"],["import","証憑を取り込む"],["price","売価を決める"],["issue","見積書・請求書を作る"],
@@ -216,11 +215,13 @@ function impStep(){
   return 3;
 }
 
-// 横のタイムライン。labels=[[名前, 補足]]、st=いまの段階(1から)、done=済みの割合(0〜100)
+// 横のタイムライン。labels=[[名前, 日付や件数, 説明]] を4つ、st=いまの段階(1から、5＝全部完了)、pct=進み具合(0〜100)
 function timeline(labels, st, pct, note){
-  const li = labels.map(([t, sub], i) => { const n = i + 1, cls = n < st ? "done" : n === st ? "now" : "";
-    return `<li class="${cls}"><span class="dot">${n < st ? "✓" : n}</span><br>${esc(t)}${sub ? `<small>${esc(sub)}</small>` : ""}</li>`; }).join("");
-  return `<div class="tl"><ol>${li}</ol><div class="bar"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></div><span class="pct">進み具合 ${Math.round(pct)}%${note ? "　" + esc(note) : ""}</span></div>`;
+  const li = labels.map(([t, sub, desc], i) => { const n = i + 1, cls = n < st ? "done" : n === st ? "now" : "";
+    return `<li class="${cls}"><span class="dot">${n < st ? "✓" : n}</span><span class="name">${esc(t)}</span>`
+      + `<span class="date">${esc(sub || (n === st ? "いまここ" : n > st ? "―" : ""))}</span>${desc ? `<span class="desc">${esc(desc)}</span>` : ""}</li>`; }).join("");
+  const done = Math.max(0, Math.min(labels.length - 1, st - 1)) / (labels.length - 1);
+  return `<div class="tl"><div class="track" style="--done:${done.toFixed(4)}"><ol>${li}</ol></div><span class="pct">進み具合 ${Math.round(Math.max(0, Math.min(100, pct)))}%${note ? "　" + esc(note) : ""}</span></div>`;
 }
 
 VIEWS.import = function(){
@@ -229,7 +230,7 @@ VIEWS.import = function(){
   const saved = IMP.savedN || 0, left = IMP.items.length, all = left + saved;
   const read = IMP.items.filter(x => x.state === "check" || x.state === "saving").length + saved;
   const pct = !all ? 0 : 25 + (read / all) * 40 + (saved / all) * 35;
-  const steps = timeline([["証憑を置く", all ? all + "件" : ""],["Claudeで読み取る", all ? read + "/" + all + "件" : ""],["内容を確かめる",""],["まとめて保存", all ? saved + "/" + all + "件" : ""]],
+  const steps = timeline([["証憑を置く", all ? all + "件" : "", "PDF・画像をまとめて置きます"],["Claudeで読み取る", all ? read + "/" + all + "件" : "", "種類・金額・明細を読みます"],["内容を確かめる", "", "読み取り結果を見直します"],["まとめて保存", all ? saved + "/" + all + "件" : "", "台帳と Drive に保存します"]],
     st, pct, all ? `読み取り ${read}/${all}件・保存 ${saved}/${all}件` : "まず証憑を置いてください");
   const rows = IMP.items.map((x,i) => {
     const d = x.draft || {};
@@ -428,8 +429,8 @@ function drawPrice(){
     return { r, p, g: p != null ? p - c.cost : null, rr: p ? (p - c.cost) / p * 100 : null }; });
   $("#view").innerHTML = `<h2>売価を決める</h2>
     ${(() => { const pst = !picked.length ? 1 : !c.price ? 2 : 3;
-      return timeline([["証憑を選ぶ", picked.length ? picked.length + "通" : ""],["粗利率か売価を入れる", c.rate != null ? c.rate.toFixed(1) + "%" : ""],["決める", c.price ? yen(c.price) : ""]],
-        pst, (pst - 1) * 33.3 + (pst === 3 ? 16.7 : 0), `売価を決める証憑 ${d["候補"].length}件・決めた売価 ${d["決めた売価"].length}件`); })()}
+      return timeline([["証憑を選ぶ", picked.length ? picked.length + "通" : "", "売価を決める仕入れの証憑"],["粗利率か売価を入れる", c.rate != null ? c.rate.toFixed(1) + "%" : "", "どちらかを入れると片方が出ます"],["売価を決める", c.price ? yen(c.price) : "", "決めた売価を台帳に残します"],["見積書・請求書へ", "", "決めた売価で書類を作ります"]],
+        pst, (pst - 1) * 25 + (pst === 3 ? 12.5 : 0), `売価を決める証憑 ${d["候補"].length}件・決めた売価 ${d["決めた売価"].length}件`); })()}
     ${PR.msg ? `<p>${esc(PR.msg)}</p>` : ""}
     <section><h2 style="font-size:16px">売価を決める証憑（請求書・領収書・レシートで、仕入額が残っている物）</h2>
       <div class="row"><input id="pQ" placeholder="仕入れ先・番号で探す" value="${esc(PR.q)}" style="max-width:320px"><span class="hint">${cands.length}件</span></div>
