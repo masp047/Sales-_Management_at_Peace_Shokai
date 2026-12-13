@@ -41,6 +41,14 @@ jobs:
         run: |
           VER=$(grep -o "VERSION: *'[^']*'" gas/Config.gs | grep -o "v[0-9.]*" || echo "")
           clasp deploy -i "$DID" -d "テスト版 ${VER} $(date -u +%Y-%m-%dT%H:%MZ) ${GITHUB_SHA::7}"
+      - name: 外からつながるか確かめる
+        env:
+          DID: ${{ secrets.GAS_DEPLOYMENT_ID }}
+        run: |
+          sleep 5
+          OUT=$(curl -sL "https://script.google.com/macros/s/$DID/exec")
+          echo "$OUT" | head -c 300; echo
+          echo "$OUT" | grep -q '"ok":true' || { echo "::error::GAS の答えがデータではありませんでした（公開範囲かデプロイ ID を確かめてください）"; exit 1; }
       - name: 後片付け
         if: always()
         run: rm -f ~/.clasprc.json .clasp.json
