@@ -31,7 +31,9 @@ jobs:
           DIR:  ${{ secrets.XSERVER_FTP_DIR }}
         run: |
           if [ -z "$HOST" ] || [ -z "$USER" ] || [ -z "$PASS" ]; then echo "Secrets がまだ入っていません"; exit 1; fi
-          lftp -u "$USER","$PASS" "$HOST" -e "
+          H=$(printf '%s' "$HOST" | sed -E 's#^[a-zA-Z]+://##; s#/.*$##; s/[[:space:]]//g')   # 書き方の揺れ（https:// や末尾の / ）を直す
+          echo "接続先: ftp://${H%%.*}.…"
+          lftp -u "$USER","$PASS" "ftp://$H" -e "
             set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate yes; set net:max-retries 2; set net:timeout 30;
             cd ${DIR:-/};
             mirror -R --verbose --no-perms --exclude-glob config.php --exclude-glob config.sample.php xserver/ ./;
