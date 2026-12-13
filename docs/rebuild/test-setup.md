@@ -50,3 +50,19 @@
 2. **setupTest** をもう一度実行する（作成済みの物は作り直さず、マスタ_設定に足りない項目だけ足します）。
 3. **installMonthlyTrigger** を1回実行する（毎日23時台に「今日が月次報告書を作る日か」を確かめる自動実行が入ります）。カレンダーの許可を求められたら許可します（日本の祝日を見るため）。
 4. 「デプロイを管理」→ 鉛筆 →「新バージョン」で更新。
+
+## 7. GAS を自動で更新する（v01.10〜）
+
+GitHub に GAS のコードが入るたびに、GitHub Actions（`.github/workflows/deploy-gas.yml`）が GAS に貼り付け、**今のデプロイを新バージョンにします**。URL は変わらないので、config.php も直さなくてよくなります。
+
+最初に一度だけ（GAS を持っている Google アカウントで）：
+
+1. https://script.google.com/home/usersettings を開き、「Google Apps Script API」を **オン** にする。
+2. パソコンの PowerShell で `npx @google/clasp@2.4.2 login` を実行し、開いたブラウザで許可する。
+3. できたファイル `C:\Users\（名前）\.clasprc.json` をメモ帳で開き、中身を全部コピーする。
+4. GitHub のリポジトリの Settings → Secrets and variables → Actions に3つ入れる。
+   - `CLASPRC_JSON`：3 でコピーした中身
+   - `GAS_SCRIPT_ID`：GAS の「プロジェクトの設定」の「スクリプト ID」
+   - `GAS_DEPLOYMENT_ID`：config.php の gas_url のうち `/s/` と `/exec` の間の文字
+
+これ以降、GAS を手で貼り直したり「デプロイを管理」で新バージョンにしたりする作業はいりません。「新しいデプロイ」を作ると URL が変わってつながらなくなるので、作らないでください。
