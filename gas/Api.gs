@@ -7,12 +7,12 @@
  */
 function doGet(e) {
   var o = { ok: true, name: APP.NAME, version: APP.VERSION, env: APP.ENV };
-  if (e && e.parameter && e.parameter.diag) o.diag = diag_(e.parameter.diag);
+  if (e && e.parameter && e.parameter.diag) o.diag = diag_(e.parameter.diag, e.parameter.id);
   return json_(o);
 }
 
 /** 原因調べ：外から呼ばれたときに、どこまで動くか（中身は返さない）。?diag=段階 で1段だけ試す */
-function diag_(n) {
+function diag_(n, id) {
   var steps = {
     '1': function () { return SpreadsheetApp.openById(prop_('MASTER_ID')).getName().length; },
     '2': function () { return SpreadsheetApp.openById(prop_('MASTER_ID')).getSheetByName('台帳一覧').getDataRange().getValues().length; },
@@ -24,7 +24,9 @@ function diag_(n) {
     '8': function () { return reportStatus_() ? 1 : 0; },
     '9': function () { return canOpenFile_(REPORT_DEFAULT_ID); },
     '10': function () { return Object.keys(homeSummary_()).length; },
-    '11': function () { return ping_().fiscalYear; }
+    '11': function () { return ping_().fiscalYear; },
+    // 12：ファイルを画面へ渡せるか（中身は返さず、種類と大きさだけ）
+    '12': function () { var r = fileData_({ id: id }); return r.mime + ' ' + r.base64.length; }
   };
   var f = steps[String(n)] || steps['1'];
   try { return { step: String(n), ok: true, v: f() }; } catch (err) { return { step: String(n), ok: false, e: String(err.message || err).slice(0, 160) }; }
@@ -52,6 +54,7 @@ function dispatch_(action, p) {
     case 'index': return getIndex_(Number(p.fy) || fiscalYear_(new Date()));
     case 'masters': return masters_();
     case 'readEvidence': return readEvidence_(p);
+    case 'fileData': return fileData_(p);
     case 'saveEvidence': return saveEvidence_(p);
     case 'discardEvidence': return discardEvidence_(p);
     case 'pricing': return pricingData_();
@@ -89,4 +92,29 @@ function ping_() {
 function masters_() {
   var m = SpreadsheetApp.openById(prop_('MASTER_ID'));
   return { 請求先: readTable_(m, 'マスタ_請求先'), 設定: readTable_(m, 'マスタ_設定'), 種類: EVIDENCE_TYPES };
+}
+
+
+/**
+ * 画面のドロワーでファイルを見せるため、中身を base64 で返す（v01.25）。
+ * Drive のプレビューを別サイトの枠の中で開くと、ブラウザの設定（他サイトの Cookie を止める）で
+ * 「ファイルをプレビューできませんでした」になるため、GAS の持ち主が読んで画面へ渡す。
+ * テスト版のフォルダ（ROOT_FOLDER_ID）の中にあるファイルだけを、20MB まで返す。
+ */
+function fileData_(p) {
+  var f = DriveApp.getFileById(String(p.id || ''));
+  if (!underRoot_(f)) throw new Error('このファイルは売上管理のフォルダの外にあるため開けません');
+  if (f.getSize() > 20 * 1024 * 1024) throw new Error('ファイルが大きすぎます（20MB まで）');
+  var b = f.getBlob();
+  return { name: f.getName(), mime: b.getContentType(), base64: Utilities.base64Encode(b.getBytes()) };
+}
+function underRoot_(f) {
+  var root = prop_('ROOT_FOLDER_ID'), seen = 0, it = f.getParents();
+  var stack = []; while (it.hasNext()) stack.push(it.next());
+  while (stack.length && seen < 30) {
+    var d = stack.shift(); seen++;
+    if (d.getId() === root) return true;
+    var up = d.getParents(); while (up.hasNext()) stack.push(up.next());
+  }
+  return false;
 }
