@@ -49,6 +49,10 @@ jobs:
           OUT=$(curl -sL "https://script.google.com/macros/s/$DID/exec")
           echo "$OUT" | head -c 300; echo
           echo "$OUT" | grep -q '"ok":true' || { echo "::error::GAS の答えがデータではありませんでした（公開範囲かデプロイ ID を確かめてください）"; exit 1; }
+          # 画面と同じ POST でも答えるか（合言葉なしなので「合言葉が違う」というデータが返れば正常）
+          P=$(curl -sL -H 'Content-Type: text/plain;charset=utf-8' --data '{"action":"ping"}' "https://script.google.com/macros/s/$DID/exec")
+          echo "POST: $(echo "$P" | head -c 300)"
+          echo "$P" | grep -q '"ok"' || { echo "::error::POST に答えがデータで返りませんでした"; exit 1; }
       - name: 後片付け
         if: always()
         run: rm -f ~/.clasprc.json .clasp.json
