@@ -49,6 +49,11 @@ jobs:
           done
           if [ -z "$T" ]; then echo "::error::config.php のある peace-sales が見つかりません。FTP アカウントの接続先ディレクトリを確かめてください"; exit 1; fi
           echo "上げ先: $T"
+          # 一度だけの後片付け：最初の数回に誤ってホームの直下に上げた、このシステムのファイルだけを消す（公開場所ではない）
+          if [ "$T" != "." ]; then
+            lftp -u "$USER","$PASS" "ftp://$H" -e "set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate yes; set cmd:fail-exit no; cd ${DIR:-/};
+              rm -f .htaccess _app.html _gas.php _sso.php api.php index.php logout.php manifest.webmanifest offline.html sso.html sso.php sw.js test-login.php icons/apple-touch-icon.png icons/icon-192.png icons/icon-512.png icons/maskable-512.png; rmdir icons; cls -1; bye"
+          fi
           lftp -u "$USER","$PASS" "ftp://$H" -e "
             set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate yes; set net:max-retries 2; set net:timeout 30;
             cd ${DIR:-/}; cd $T;
