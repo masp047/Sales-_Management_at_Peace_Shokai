@@ -85,10 +85,10 @@ footer a.co:hover{text-decoration:underline}
 <header><h1>ピース商会売上管理</h1><span class="badge">テスト版</span><span id="who" class="who"></span></header>
 <nav id="tabs" role="tablist"></nav>
 <main id="view"></main>
-<footer><span id="appVer">v01.15</span>｜<a href="#admin" class="co">有限会社ピース商会</a> 売上管理（テスト版）</footer>
+<footer><span id="appVer">v01.16</span>｜<a href="#admin" class="co">有限会社ピース商会</a> 売上管理（テスト版）</footer>
 
 <script>
-const VERSION = "v01.15";
+const VERSION = "v01.16";
 // 画面の一覧（全体設計書 6章の順）。土台の段ではホームと設定だけ動かす。
 const SCREENS = [
   ["home","ホーム"],["import","証憑を取り込む"],["price","売価を決める"],["issue","見積書・請求書を作る"],
@@ -104,42 +104,15 @@ const store = {
   save(url,key){ localStorage.setItem("psm.gasUrl",url.trim()); localStorage.setItem("psm.key",key.trim()); }
 };
 
-let TICKET = null;
-async function gasTicket(){
-  if (TICKET && TICKET.exp - 60 > Date.now() / 1000) return TICKET;
-  const res = await fetch(PROXY, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "ticket" }) });
-  let out; try { out = await res.json(); } catch (e) { throw new Error("サーバーの答えが読めませんでした（" + res.status + "）"); }
-  if (out.login === false) { showRelogin(out.terra); throw new Error(out.error); }
-  if (!out.ok) throw new Error(out.error || "通行証をもらえませんでした");
-  if (out.data.name && !$("#who").innerHTML) $("#who").innerHTML = `${esc(out.data.name)} さん　<a href="logout.php">ログアウト</a>`;
-  return (TICKET = out.data);
-}
-
 /** GASへの呼び出し。本番で Xserver に移すときは、この関数の呼び先だけを変える。 */
 async function api(action, payload = {}) {
   if (!store.url || !store.key) throw new Error("接続の設定がまだです");
-  // Xserver 版：Xserver から短い時間だけ使える通行証をもらい、画面から直接 GAS を呼ぶ（合言葉は画面に出ない）
-  let url = store.url, body = { key: store.key, action, payload };
-  if (PROXY) { const t = await gasTicket(); url = t.gasUrl; body = { ticket: t.ticket, action, payload }; }
-  let res;
-  try {
-    res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(body)
-    });
-  } catch (e) {
-    if (!PROXY) throw e;
-    // 直接つながらないとき、どこで止まるかを調べて出す
-    let get = "失敗";
-    try { const r = await fetch(url); const j = await r.json(); get = j.ok ? "成功（" + (j.version || "") + "）" : "答えが変"; } catch (e2) { get = "失敗（" + e2.message + "）"; }
-    // 合言葉なしの POST（diag）と、Xserver 経由の POST も試す
-    let pd = "失敗";
-    try { const r = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: '{"action":"diag"}' }); const j = await r.json(); pd = j.ok ? "成功" : "答えが変"; } catch (e3) { pd = "失敗（" + e3.message + "）"; }
-    let sv = "失敗";
-    try { const r = await fetch(PROXY, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: '{"action":"diagRelay"}' }); const j = await r.json(); sv = j.ok ? "成功" : (j.error || "失敗").slice(0, 80); } catch (e4) { sv = "失敗（" + e4.message + "）"; }
-    throw new Error("【調べた結果】通行証つき POST：失敗（" + e.message + "）／GET：" + get + "／合言葉なし POST：" + pd + "／Xserver 経由の POST：" + sv + "／送った大きさ " + JSON.stringify(body).length + " 文字");
-  }
+  // Xserver 版は同じサーバーの api.php が GAS に中継する（GAS の URL と合言葉はサーバーだけが持つ）
+  const res = await fetch(store.url, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(PROXY ? { action, payload } : { key: store.key, action, payload })
+  });
   let out;
   try { out = await res.json(); } catch (e) { throw new Error("サーバーの答えが読めませんでした（" + res.status + "）"); }
   if (PROXY && out.login === false) { showRelogin(out.terra); throw new Error(out.error); }
@@ -775,7 +748,7 @@ function drawReport(){
       <tr><th>次に作る日</th><td>${esc(s["次の作成日"])}（${esc(s["次の対象月"])}の1日〜末日分。月末日、休日なら次の営業日）</td></tr>
       <tr><th>自動実行</th><td>${s["自動実行"] ? "オン（毎日23時台に確かめます）" : "<span class='err'>まだ入れていません。GASエディタで installMonthlyTrigger を1回実行してください</span>"}</td></tr>
       <tr><th>前回作った報告書</th><td>${s["前回"] ? `${esc(s["前回"].ym)}（${s["前回"].count}件、${esc(String(s["前回"].at).slice(0,16).replace("T"," "))}）` : "まだありません"}</td></tr>
-      <tr><th>書き込み先</th><td><a href="${esc(s["書き込み先"])}" target="_blank" rel="noopener">売上報告書（テスト用スプシ版）を開く</a>　月シート：${esc(s["月シート"].join("、") || "なし")}</td></tr>
+      <tr><th>書き込み先</th><td><a href="${esc(s["書き込み先"])}" target="_blank" rel="noopener">売上報告書（テスト用スプシ版）を開く</a>　月シート：${esc(s["月シート"].join("、") || "なし")}${s["開ける"] === false ? "<br><span class='err'>GAS の持ち主（drive-mgr）がこのスプレッドシートを開けません。drive-mgr に編集の共有をしてください</span>" : ""}</td></tr>
     </table></section>
     <section><div class="row"><div style="width:220px"><label>対象の月</label><input id="rYm" type="month" value="${esc(RP.ym)}"></div>
       <button class="sec" id="rPrev" style="margin-top:22px">内容を見る</button>

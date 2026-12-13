@@ -35,24 +35,11 @@ function doPost(e) {
     // 画面からは Content-Type: text/plain で送る（ブラウザの事前確認を起こさないため）
     var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (body.action === 'diag') return json_({ ok: true, diag: diag_(body.step || 1) });
-    if (body.ticket) body.user = checkTicket_(String(body.ticket));   // Xserver が出した通行証（画面から直接呼ぶとき）
-    else if (!body.key || body.key !== prop_('API_KEY')) throw new Error('合言葉が違います');
+    if (!body.key || body.key !== prop_('API_KEY')) throw new Error('合言葉が違います');
     return json_({ ok: true, data: dispatch_(body.action, body.payload || {}) });
   } catch (err) {
     return json_({ ok: false, error: String(err.message || err) });
   }
-}
-
-/** Xserver の api.php が合言葉で署名した通行証を確かめる（10分で切れる） */
-function checkTicket_(t) {
-  var parts = t.split('.');
-  if (parts.length !== 2 || t.length > 2048) throw new Error('通行証の形が違います');
-  var sig = Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(parts[0], prop_('API_KEY'))).replace(/=+$/, '');
-  if (sig !== parts[1]) throw new Error('通行証が正しくありません');
-  var pad = parts[0] + '==='.slice((parts[0].length + 3) % 4);
-  var u = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(pad)).getDataAsString());
-  if (!u.exp || u.exp * 1000 < Date.now()) throw new Error('通行証の期限が切れました。画面を開き直してください');
-  return { staff_id: u.sid, name: u.name };
 }
 
 function json_(o) {
