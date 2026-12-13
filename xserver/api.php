@@ -23,12 +23,18 @@ $req = json_decode($raw ?: '', true);
 if (!is_array($req) || !isset($req['action']) || !is_string($req['action']) || !preg_match('/^[A-Za-z]{2,40}$/', $req['action'])) {
   out(['ok' => false, 'error' => '呼び出しの形が違います'], 400);
 }
+// 画面が直接 GAS を呼ぶための通行証（10分）。合言葉そのものは渡さず、合言葉で署名した札を渡す
+$gasUrl = (string)($cfg['gas_url'] ?? '');
+if (is_file(__DIR__ . '/_gas.php')) { $g = require __DIR__ . '/_gas.php'; if (!empty($g['gas_url'])) $gasUrl = (string)$g['gas_url']; }
+if ($req['action'] === 'ticket') {
+  $exp = time() + 600;
+  $p = rtrim(strtr(base64_encode(json_encode(['sid' => $user['sid'], 'name' => $user['name'], 'exp' => $exp], JSON_UNESCAPED_UNICODE)), '+/', '-_'), '=');
+  $sig = rtrim(strtr(base64_encode(hash_hmac('sha256', $p, (string)$cfg['gas_key'], true)), '+/', '-_'), '=');
+  out(['ok' => true, 'data' => ['gasUrl' => $gasUrl, 'ticket' => $p . '.' . $sig, 'exp' => $exp]]);
+}
 $body = json_encode(['key' => $cfg['gas_key'], 'action' => $req['action'], 'payload' => $req['payload'] ?? new stdClass(),
   'user' => ['staff_id' => $user['sid'], 'name' => $user['name']]], JSON_UNESCAPED_UNICODE);
 
-// GAS の呼び先：自動アップロードが作る _gas.php（GitHub に登録したデプロイ ID から作る）を優先する
-$gasUrl = (string)($cfg['gas_url'] ?? '');
-if (is_file(__DIR__ . '/_gas.php')) { $g = require __DIR__ . '/_gas.php'; if (!empty($g['gas_url'])) $gasUrl = (string)$g['gas_url']; }
 $ch = curl_init($gasUrl);
 curl_setopt_array($ch, [
   CURLOPT_POST => true,

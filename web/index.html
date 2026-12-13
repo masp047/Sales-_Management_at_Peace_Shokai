@@ -7,13 +7,14 @@
 <title>ピース商会売上管理（テスト版）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#FFFFFF;--ink:#1C2530;--sub:#5B6570;--line:#D9DDE1;--pri:#1656A5;--warn:#B3261E}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",sans-serif;font-size:15px;line-height:2.1}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Old Mincho",serif;font-size:15px;line-height:2.1}
 header{display:flex;align-items:center;gap:14px;padding:18px 28px;border-bottom:1px solid var(--line)}
 header h1{margin:0;font-size:20px;font-weight:700}
+header .who{margin-left:auto;font-size:13px;color:var(--sub)}header .who a{color:var(--pri)}
 .badge{border:1px solid var(--warn);color:var(--warn);border-radius:3px;padding:0 8px;font-size:12px;line-height:22px}
 nav{display:flex;flex-wrap:wrap;gap:4px;padding:0 28px;border-bottom:1px solid var(--line)}
 nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;font:inherit;color:var(--sub);cursor:pointer}
@@ -29,6 +30,8 @@ button.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
 table{border-collapse:collapse;width:100%;max-width:640px}
 th,td{text-align:left;border-bottom:1px solid var(--line);padding:12px 10px}
 th{color:var(--sub);font-weight:500;width:40%}
+/* 表の見出し行は淡いブルー（12/13 マスダさん指示） */
+thead th,.list tr:first-child th,.lines tr:first-child th{background:#EAF2FB;color:var(--ink)}
 .hint{color:var(--sub);font-size:13px}
 .err{color:var(--warn)}
 .drop{border:1px dashed var(--line);border-radius:8px;padding:28px;text-align:center;color:var(--sub);cursor:pointer}
@@ -71,13 +74,13 @@ footer a.co:hover{text-decoration:underline}
 </style>
 </head>
 <body>
-<header><h1>ピース商会売上管理</h1><span class="badge">テスト版</span></header>
+<header><h1>ピース商会売上管理</h1><span class="badge">テスト版</span><span id="who" class="who"></span></header>
 <nav id="tabs" role="tablist"></nav>
 <main id="view"></main>
-<footer><span id="appVer">v01.10</span>｜<a href="#admin" class="co">有限会社ピース商会</a> 売上管理（テスト版）</footer>
+<footer><span id="appVer">v01.11</span>｜<a href="#admin" class="co">有限会社ピース商会</a> 売上管理（テスト版）</footer>
 
 <script>
-const VERSION = "v01.10";
+const VERSION = "v01.11";
 // 画面の一覧（全体設計書 6章の順）。土台の段ではホームと設定だけ動かす。
 const SCREENS = [
   ["home","ホーム"],["import","証憑を取り込む"],["price","売価を決める"],["issue","見積書・請求書を作る"],
@@ -93,13 +96,26 @@ const store = {
   save(url,key){ localStorage.setItem("psm.gasUrl",url.trim()); localStorage.setItem("psm.key",key.trim()); }
 };
 
+let TICKET = null;
+async function gasTicket(){
+  if (TICKET && TICKET.exp - 60 > Date.now() / 1000) return TICKET;
+  const res = await fetch(PROXY, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "ticket" }) });
+  let out; try { out = await res.json(); } catch (e) { throw new Error("サーバーの答えが読めませんでした（" + res.status + "）"); }
+  if (out.login === false) { showRelogin(out.terra); throw new Error(out.error); }
+  if (!out.ok) throw new Error(out.error || "通行証をもらえませんでした");
+  return (TICKET = out.data);
+}
+
 /** GASへの呼び出し。本番で Xserver に移すときは、この関数の呼び先だけを変える。 */
 async function api(action, payload = {}) {
   if (!store.url || !store.key) throw new Error("接続の設定がまだです");
-  const res = await fetch(store.url, {
+  // Xserver 版：Xserver から短い時間だけ使える通行証をもらい、画面から直接 GAS を呼ぶ（合言葉は画面に出ない）
+  let url = store.url, body = { key: store.key, action, payload };
+  if (PROXY) { const t = await gasTicket(); url = t.gasUrl; body = { ticket: t.ticket, action, payload }; }
+  const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify(PROXY ? { action, payload } : { key: store.key, action, payload })
+    body: JSON.stringify(body)
   });
   let out;
   try { out = await res.json(); } catch (e) { throw new Error("サーバーの答えが読めませんでした（" + res.status + "）"); }
@@ -157,7 +173,7 @@ const VIEWS = {
         </table></section>`;
       document.querySelectorAll("[data-go]").forEach(a => a.onclick = e => { e.preventDefault(); go(a.dataset.go); });
     } catch (e) {
-      $("#view").innerHTML = `<h2>ホーム</h2><section><p class="err">${esc(e.message)}</p><p class="hint">「接続の設定」で、GASのURLと合言葉を確かめてください。GASを新しい版に入れ替えた直後なら、「デプロイを管理」で新バージョンにしたかも確かめてください。</p></section>`;
+      $("#view").innerHTML = `<h2>ホーム</h2><section><p class="err">${esc(e.message)}</p><p class="hint">${PROXY ? "画面を開き直してください。直らないときは、この赤い文字をクロちゃんに送ってください。" : "「接続の設定」で、GASのURLと合言葉を確かめてください。"}</p></section>`;
     }
   },
   settings(){
@@ -798,7 +814,7 @@ VIEWS.admin = async function(){
 $("#appVer").textContent = VERSION;
 // Xserver 版は PWA（ホーム画面に追加できる）。画面と API はキャッシュしない（sw.js）
 if (PROXY && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-if (USER) $("footer").insertAdjacentHTML("beforeend", `　${esc(USER)} さん　<a href="logout.php">ログアウト</a>`);
+if (USER) $("#who").innerHTML = `${esc(USER)} さん　<a href="logout.php">ログアウト</a>`;
 window.addEventListener("hashchange", () => { const id = location.hash.slice(1); if (id && id !== CUR) go(id); });
 go((location.hash || "#home").slice(1));
 </script>
