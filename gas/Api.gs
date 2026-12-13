@@ -21,7 +21,10 @@ function diag_(n) {
     '5': function () { return CacheService.getScriptCache().get('x') === null; },
     '6': function () { return DriveApp.getFolderById(prop_('ROOT_FOLDER_ID')).getName().length; },
     '7': function () { return Object.keys(getIndex_(fiscalYear_(new Date()))).length; },
-    '8': function () { return reportStatus_() ? 1 : 0; }
+    '8': function () { return reportStatus_() ? 1 : 0; },
+    '9': function () { return canOpenFile_(REPORT_DEFAULT_ID); },
+    '10': function () { return Object.keys(homeSummary_()).length; },
+    '11': function () { return ping_().fiscalYear; }
   };
   var f = steps[String(n)] || steps['1'];
   try { return { step: String(n), ok: true, v: f() }; } catch (err) { return { step: String(n), ok: false, e: String(err.message || err).slice(0, 160) }; }

@@ -767,7 +767,7 @@ function drawReport(){
       <tr><th>次に作る日</th><td>${esc(s["次の作成日"])}（${esc(s["次の対象月"])}の1日〜末日分。月末日、休日なら次の営業日）</td></tr>
       <tr><th>自動実行</th><td>${s["自動実行"] ? "オン（毎日23時台に確かめます）" : "<span class='err'>まだ入れていません。GASエディタで installMonthlyTrigger を1回実行してください</span>"}</td></tr>
       <tr><th>前回作った報告書</th><td>${s["前回"] ? `${esc(s["前回"].ym)}（${s["前回"].count}件、${esc(String(s["前回"].at).slice(0,16).replace("T"," "))}）` : "まだありません"}</td></tr>
-      <tr><th>書き込み先</th><td><a href="${esc(s["書き込み先"])}" target="_blank" rel="noopener">売上報告書（テスト用スプシ版）を開く</a>　月シート：${esc(s["月シート"].join("、") || "なし")}</td></tr>
+      <tr><th>書き込み先</th><td><a href="${esc(s["書き込み先"])}" target="_blank" rel="noopener">売上報告書（テスト用スプシ版）を開く</a>　月シート：${esc(s["月シート"].join("、") || "なし")}${s["開ける"] === false ? "<br><span class='err'>GAS の持ち主（drive-mgr）がこのスプレッドシートを開けません。drive-mgr に編集の共有をしてください</span>" : ""}</td></tr>
     </table></section>
     <section><div class="row"><div style="width:220px"><label>対象の月</label><input id="rYm" type="month" value="${esc(RP.ym)}"></div>
       <button class="sec" id="rPrev" style="margin-top:22px">内容を見る</button>

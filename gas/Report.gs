@@ -59,6 +59,7 @@ function runReport_(p) {
   if (!/^\d{4}-\d{2}$/.test(ym)) throw new Error('月を YYYY-MM で指定してください');
   var id = String(settings_()['売上報告書ID'] || REPORT_DEFAULT_ID);
   if (id === NEVER_TOUCH_ID) throw new Error('本物の売上報告書（xlsm）には書き込みません');
+  if (!canOpenFile_(id)) throw new Error('売上報告書のスプレッドシートを開けません。GAS の持ち主（drive-mgr）に編集の共有をしてください');
   var book = SpreadsheetApp.openById(id);
   var name = reportSheetName_(ym);
   var sh = book.getSheetByName(name);
@@ -196,13 +197,20 @@ function reportStatus_() {
     ym = Utilities.formatDate(n, 'Asia/Tokyo', 'yyyy-MM'); day = reportDayOf_(ym);
   }
   var id = String(settings_()['売上報告書ID'] || REPORT_DEFAULT_ID);
-  var sheets = [];
-  try { sheets = SpreadsheetApp.openById(id).getSheets().map(function (s) { return s.getName(); }).filter(function (n) { return /_ピース商会売上報告書$/.test(n); }); } catch (e) {}
+  // 注意：GAS の持ち主が開けないファイルを openById すると、try でも止められず、
+  // Web アプリ全体が「アクセスする権限がありません」のページになる。先に開けるかを確かめる。
+  var sheets = [], canOpen = canOpenFile_(id);
+  if (canOpen) { try { sheets = SpreadsheetApp.openById(id).getSheets().map(function (s) { return s.getName(); }).filter(function (n) { return /_ピース商会売上報告書$/.test(n); }); } catch (e) {} }
   return {
     次の対象月: ym, 次の作成日: Utilities.formatDate(day, 'Asia/Tokyo', 'yyyy-MM-dd'),
     自動実行: ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'monthlyJob'; }),
-    前回: JSON.parse(prop_('LAST_REPORT') || 'null'), 書き込み先: 'https://docs.google.com/spreadsheets/d/' + id + '/edit', 月シート: sheets
+    前回: JSON.parse(prop_('LAST_REPORT') || 'null'), 書き込み先: 'https://docs.google.com/spreadsheets/d/' + id + '/edit', 月シート: sheets, 開ける: canOpen
   };
+}
+
+/** GAS の持ち主がそのファイルを開けるか（openById の前に必ず確かめる） */
+function canOpenFile_(id) {
+  try { DriveApp.getFileById(id).getName(); return true; } catch (e) { return false; }
 }
 
 function previewReport_(p) { return { rows: reportRows_(String(p.ym)) }; }
