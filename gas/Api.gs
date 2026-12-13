@@ -7,27 +7,31 @@
  */
 function doGet(e) {
   var o = { ok: true, name: APP.NAME, version: APP.VERSION, env: APP.ENV };
-  if (e && e.parameter && e.parameter.diag) o.diag = diag_();
+  if (e && e.parameter && e.parameter.diag) o.diag = diag_(e.parameter.diag);
   return json_(o);
 }
 
-/** 原因調べ：外から呼ばれたときに、台帳と Drive が開けるか（中身は返さない） */
-function diag_() {
-  var r = {};
-  try { SpreadsheetApp.openById(prop_('MASTER_ID')).getName(); r.master = 'ok'; } catch (err) { r.master = String(err.message || err).slice(0, 120); }
-  try { DriveApp.getFolderById(prop_('ROOT_FOLDER_ID')).getName(); r.root = 'ok'; } catch (err) { r.root = String(err.message || err).slice(0, 120); }
-  var t = function (k, f) { try { f(); r[k] = 'ok'; } catch (err) { r[k] = String(err.message || err).slice(0, 120); } };
-  t('ping', function () { ping_(); });
-  t('home', function () { homeSummary_(); });
-  t('report', function () { reportStatus_(); });
-  return r;
+/** 原因調べ：外から呼ばれたときに、どこまで動くか（中身は返さない）。?diag=段階 で1段だけ試す */
+function diag_(n) {
+  var steps = {
+    '1': function () { return SpreadsheetApp.openById(prop_('MASTER_ID')).getName().length; },
+    '2': function () { return SpreadsheetApp.openById(prop_('MASTER_ID')).getSheetByName('台帳一覧').getDataRange().getValues().length; },
+    '3': function () { var rows = SpreadsheetApp.openById(prop_('MASTER_ID')).getSheetByName('台帳一覧').getDataRange().getValues(); return rows.slice(1).map(function (r) { return String(r[0]) + ':' + String(r[1]).length; }).join(','); },
+    '4': function () { var rows = SpreadsheetApp.openById(prop_('MASTER_ID')).getSheetByName('台帳一覧').getDataRange().getValues(); return SpreadsheetApp.openById(String(rows[1][1])).getName().length; },
+    '5': function () { return CacheService.getScriptCache().get('x') === null; },
+    '6': function () { return DriveApp.getFolderById(prop_('ROOT_FOLDER_ID')).getName().length; },
+    '7': function () { return Object.keys(getIndex_(fiscalYear_(new Date()))).length; },
+    '8': function () { return reportStatus_() ? 1 : 0; }
+  };
+  var f = steps[String(n)] || steps['1'];
+  try { return { step: String(n), ok: true, v: f() }; } catch (err) { return { step: String(n), ok: false, e: String(err.message || err).slice(0, 160) }; }
 }
 
 function doPost(e) {
   try {
     // 画面からは Content-Type: text/plain で送る（ブラウザの事前確認を起こさないため）
     var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    if (body.action === 'diag') return json_({ ok: true, diag: diag_() });
+    if (body.action === 'diag') return json_({ ok: true, diag: diag_(body.step || 1) });
     if (body.ticket) body.user = checkTicket_(String(body.ticket));   // Xserver が出した通行証（画面から直接呼ぶとき）
     else if (!body.key || body.key !== prop_('API_KEY')) throw new Error('合言葉が違います');
     return json_({ ok: true, data: dispatch_(body.action, body.payload || {}) });
