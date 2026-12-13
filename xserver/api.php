@@ -33,7 +33,8 @@ $ch = curl_init($gasUrl);
 curl_setopt_array($ch, [
   CURLOPT_POST => true,
   CURLOPT_POSTFIELDS => $body,
-  CURLOPT_HTTPHEADER => ['Content-Type: text/plain;charset=utf-8'],
+  CURLOPT_HTTPHEADER => ['Content-Type: text/plain;charset=utf-8', 'Accept: application/json'],
+  CURLOPT_USERAGENT => 'PeaceShokaiSales/1.0 (+Xserver)',
   CURLOPT_RETURNTRANSFER => true,
   CURLOPT_FOLLOWLOCATION => true,   // GAS は応答を別の場所へ転送するので、たどる
   CURLOPT_POSTREDIR => 0,           // 転送先には GET でたどる（GAS の作法）
@@ -52,6 +53,6 @@ if (!is_array($json)) {
   $title = preg_match('/<title>(.*?)<\/title>/is', (string)$res, $m) ? trim(html_entity_decode(strip_tags($m[1]))) : '';
   $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(preg_replace('/<(script|style)\b.*?<\/\1>/is', '', (string)$res)))));
   $host = (string)parse_url((string)$eff, PHP_URL_HOST);
-  out(['ok' => false, 'error' => 'GAS の答えが読めませんでした（HTTP ' . $code . '、行き先 ' . $host . '、題名「' . mb_substr($title, 0, 80) . '」、中身「' . mb_substr($text, 0, 160) . '」）'], 502);
+  out(['ok' => false, 'error' => 'GAS の答えが読めませんでした（HTTP ' . $code . '、行き先 ' . $host . '、呼び先 ' . substr((string)preg_replace('#^.*/s/([^/]{6}).*$#', '$1', $gasUrl), 0, 6) . '…（' . (is_file(__DIR__ . '/_gas.php') ? '自動' : 'config.php') . '）、題名「' . mb_substr($title, 0, 80) . '」、中身「' . mb_substr($text, 0, 160) . '」）'], 502);
 }
 echo $res;
