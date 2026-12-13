@@ -1,0 +1,38 @@
+# Xserver（テスト版 peace-sales）へ自動で上げる。
+# FTP の接続先・ユーザー・パスワードは GitHub の Secrets にだけ置く（リポジトリには書かない）。
+#   XSERVER_FTP_HOST  例: sv12345.xbiz.ne.jp
+#   XSERVER_FTP_USER  peace-sales 専用の FTP アカウント
+#   XSERVER_FTP_PASS
+#   XSERVER_FTP_DIR   上げ先のフォルダ（専用アカウントなら空のままでよい）。空なら /
+# config.php はサーバーにだけあり、ここでは上げも消しもしない。
+name: Xserver に上げる
+
+on:
+  push:
+    branches: [main, claude/project-thread-s2izz8]
+    paths: ["xserver/**", ".github/workflows/deploy-xserver.yml"]
+  workflow_dispatch:
+
+concurrency: { group: deploy-xserver, cancel-in-progress: false }
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v4
+      - name: 準備
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+      - name: FTPS で上げる
+        env:
+          HOST: ${{ secrets.XSERVER_FTP_HOST }}
+          USER: ${{ secrets.XSERVER_FTP_USER }}
+          PASS: ${{ secrets.XSERVER_FTP_PASS }}
+          DIR:  ${{ secrets.XSERVER_FTP_DIR }}
+        run: |
+          if [ -z "$HOST" ] || [ -z "$USER" ] || [ -z "$PASS" ]; then echo "Secrets がまだ入っていません"; exit 1; fi
+          lftp -u "$USER","$PASS" "$HOST" -e "
+            set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate yes; set net:max-retries 2; set net:timeout 30;
+            cd ${DIR:-/};
+            mirror -R --verbose --no-perms --exclude-glob config.php --exclude-glob config.sample.php xserver/ ./;
+            bye"
