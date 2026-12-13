@@ -2,7 +2,7 @@
 DirectoryIndex index.php
 
 # 設定ファイル・共通部品・画面本体は外から直接開けない
-<FilesMatch "^(config\.php|config\.sample\.php|_sso\.php|_app\.html|index\.html|\.htpasswd)$">
+<FilesMatch "^(config\.php|config\.sample\.php|_sso\.php|_gas\.php|_app\.html|index\.html|\.htpasswd)$">
   Require all denied
 </FilesMatch>
 Options -Indexes

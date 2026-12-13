@@ -29,13 +29,29 @@ jobs:
           USER: ${{ secrets.XSERVER_FTP_USER }}
           PASS: ${{ secrets.XSERVER_FTP_PASS }}
           DIR:  ${{ secrets.XSERVER_FTP_DIR }}
+          DID:  ${{ secrets.GAS_DEPLOYMENT_ID }}
         run: |
+          # GAS の呼び先を、GAS の自動更新と同じデプロイ ID から作る（config.php の gas_url より優先）
+          if [ -n "$DID" ]; then printf "<?php return ['gas_url' => 'https://script.google.com/macros/s/%s/exec'];\n" "$DID" > xserver/_gas.php; fi
           if [ -z "$HOST" ] || [ -z "$USER" ] || [ -z "$PASS" ]; then echo "Secrets がまだ入っていません"; exit 1; fi
           H=$(printf '%s' "$HOST" | sed -E 's#^[a-zA-Z]+://##; s#/.*$##; s/[[:space:]]//g')   # 書き方の揺れ（https:// や末尾の / ）を直す
           echo "接続先: ftp://${H%%.*}.…"
           lftp -u "$USER","$PASS" "ftp://$H" -e "
             set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate yes; set net:max-retries 2; set net:timeout 30;
             cd ${DIR:-/};
+            echo 置き場所の候補を探す; pwd;
+            cls -1;
+            bye" | tee /tmp/ls.txt
+          # config.php がある場所だけを正しい置き場所とみなす（間違った場所に上げないため）
+          T=""
+          for d in "." "public_html/peace-sales" "xb014135.xbiz.jp/public_html/peace-sales"; do
+            if lftp -u "$USER","$PASS" "ftp://$H" -e "set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate yes; cd ${DIR:-/}; cd $d && cls -1 config.php; bye" 2>/dev/null | grep -q '^config.php$'; then T="$d"; break; fi
+          done
+          if [ -z "$T" ]; then echo "::error::config.php のある peace-sales が見つかりません。FTP アカウントの接続先ディレクトリを確かめてください"; exit 1; fi
+          echo "上げ先: $T"
+          lftp -u "$USER","$PASS" "ftp://$H" -e "
+            set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate yes; set net:max-retries 2; set net:timeout 30;
+            cd ${DIR:-/}; cd $T;
             mirror -R --verbose --no-perms --exclude-glob config.php --exclude-glob config.sample.php xserver/ ./;
             bye"
       - name: 上がったか確かめる

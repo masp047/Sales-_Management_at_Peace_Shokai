@@ -26,7 +26,10 @@ if (!is_array($req) || !isset($req['action']) || !is_string($req['action']) || !
 $body = json_encode(['key' => $cfg['gas_key'], 'action' => $req['action'], 'payload' => $req['payload'] ?? new stdClass(),
   'user' => ['staff_id' => $user['sid'], 'name' => $user['name']]], JSON_UNESCAPED_UNICODE);
 
-$ch = curl_init($cfg['gas_url']);
+// GAS の呼び先：自動アップロードが作る _gas.php（GitHub に登録したデプロイ ID から作る）を優先する
+$gasUrl = (string)($cfg['gas_url'] ?? '');
+if (is_file(__DIR__ . '/_gas.php')) { $g = require __DIR__ . '/_gas.php'; if (!empty($g['gas_url'])) $gasUrl = (string)$g['gas_url']; }
+$ch = curl_init($gasUrl);
 curl_setopt_array($ch, [
   CURLOPT_POST => true,
   CURLOPT_POSTFIELDS => $body,
