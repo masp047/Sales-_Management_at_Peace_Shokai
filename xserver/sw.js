@@ -3,7 +3,7 @@
  * 守ること：ログイン後の画面・API の答え・テラの受け口と通行証は、絶対にキャッシュしない。
  * キャッシュするのは、アイコン・manifest・つながらないときの案内ページだけ。
  */
-const VERSION = "v01.29";
+const VERSION = "v01.30";
 const CACHE = "psm-static-" + VERSION;
 const STATIC = ["offline.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png", "favicon.ico"];
 

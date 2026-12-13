@@ -55,6 +55,26 @@ thead th,.list tr:first-child th,.lines tr:first-child th{background:#EAF2FB;col
 /* 処理中のしるし：押してから 0.4 秒以上かかるときだけ、画面の真ん中に出す */
 .busy{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(255,255,255,.55)}
 .busy span{font-size:13px;color:var(--sub)}
+/* 検索の1段目：探す言葉を広く、日付は日にちが見える幅（12/13 マスダさん指示） */
+.srow{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.srow .sq{flex:1 1 420px}.srow .sd{flex:0 0 160px}
+.srow .sd input{cursor:pointer;background:#fff}
+.srow .sq input{max-width:none;width:100%}
+/* 日付を選ぶカレンダー（年度の切り替えつき） */
+.dp{position:absolute;z-index:70;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.12);padding:10px 12px;width:300px;font-size:13px;line-height:1.4}
+.dp .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.dp .hd b{font-size:14px}
+.dp button{font:inherit;cursor:pointer;border:1px solid transparent;background:#fff;border-radius:4px;padding:2px 6px;color:var(--ink)}
+.dp button:hover{border-color:var(--pri)}
+.dp .ms{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin-bottom:6px}
+.dp .ms button.on{background:var(--pri);color:#fff}
+.dp table{width:100%;border-collapse:collapse;table-layout:fixed}
+.dp th,.dp td{border:0 !important;padding:1px !important;text-align:center;background:none !important;font-weight:400;color:var(--sub)}
+.dp td button{width:100%;padding:4px 0}
+.dp td button.sun,.dp td button.hol{color:#B3261E}.dp td button.sat{color:#1656A5}
+.dp td button.on{background:var(--pri);color:#fff}
+.dp td button.today{outline:2px solid #F5B400;outline-offset:-2px}
+.dp .ft{display:flex;gap:6px;justify-content:space-between;margin-top:6px;flex-wrap:wrap}
 /* 休業日カレンダー（12/13 マスダさん指示）：1年分（4月〜翌3月）をポップアップで出し、日付を押して休業日にする */
 .cal-bg{position:fixed;inset:0;background:rgba(28,37,48,.45);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto;z-index:50}
 .cal-box{background:#fff;border-radius:8px;width:min(1040px,100%);padding:18px 22px 22px}
@@ -129,13 +149,13 @@ footer a.co:hover{text-decoration:underline}
 </style>
 </head>
 <body>
-<header><h1><img class="logo" alt="ピース商会のロゴ" src="data:image/png;base64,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">有限会社ピース商会｜売上管理</h1><span id="appVer" class="ver">v01.29</span><span class="badge">テスト版</span><span id="who" class="who"></span></header>
+<header><h1><img class="logo" alt="ピース商会のロゴ" src="data:image/png;base64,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">有限会社ピース商会｜売上管理</h1><span id="appVer" class="ver">v01.30</span><span class="badge">テスト版</span><span id="who" class="who"></span></header>
 <nav id="tabs" role="tablist"></nav>
 <main id="view"></main>
 <footer><a href="#admin" class="co">有限会社ピース商会</a> 売上管理（テスト版）</footer>
 
 <script>
-const VERSION = "v01.29";
+const VERSION = "v01.30";
 // 画面の一覧（全体設計書 6章の順）。土台の段ではホームと設定だけ動かす。
 const SCREENS = [
   ["home","ホーム"],["import","証憑を取り込む"],["price","売価を決める"],["issue","見積書・請求書を作る"],
@@ -692,23 +712,29 @@ async function saveIssued(){
 function alertLine(msg){ const p = document.createElement("p"); p.className = "err"; p.textContent = msg; $("#view").prepend(p); }
 
 /* ---------------- 検索（v01.05） ---------------- */
-const SR = { q:"", fy:null, from:"", to:"", data:{}, confirm:null, msg:"" };
+const SR = { q:"", from:"", to:"", data:{}, confirm:null, msg:"" };
 VIEWS.search = function(){
-  if (SR.fy === null) SR.fy = "both";
   $("#view").innerHTML = `<h2>検索</h2>
-    <section><div class="grid">
-      <div style="grid-column:span 2"><label>探す言葉や金額（仕入れ先・請求先・番号・件名・金額）</label><input id="sQ" value="${esc(SR.q)}"></div>
-      <div><label>年度</label><select id="sFy"><option value="both" ${SR.fy==="both"?"selected":""}>今年度と前年度</option>${[fyNow(), fyNow()-1, fyNow()-2].map(y => `<option value="${y}" ${String(SR.fy)===String(y)?"selected":""}>${y}年度</option>`).join("")}</select></div>
-      <div><label>日付から</label><input id="sFrom" type="date" value="${esc(SR.from)}"></div>
-      <div><label>日付まで</label><input id="sTo" type="date" value="${esc(SR.to)}"></div>
-    </div><p><button class="pri" id="sGo">探す</button></p></section><div id="sOut"></div>`;
+    <section><div class="srow">
+      <div class="sq"><label>探す言葉や金額（仕入れ先・請求先・番号・件名・金額）</label><input id="sQ" value="${esc(SR.q)}"></div>
+      <div class="sd"><label>日付から</label><input id="sFrom" readonly placeholder="選ぶ" value="${esc(SR.from)}" data-pick="from"></div>
+      <div class="sd"><label>日付まで</label><input id="sTo" readonly placeholder="選ぶ" value="${esc(SR.to)}" data-pick="to"></div>
+    </div>
+    <p class="hint">${SR.from || SR.to ? "" : "日付を選ばないときは、今年度と前年度から探します。"}日付の欄を押すとカレンダーが開き、年度も切り替えられます。</p>
+    <p><button class="pri" id="sGo">探す</button></p></section><div id="sOut"></div>`;
+  document.querySelectorAll("[data-pick]").forEach(el => el.onclick = () => openDp(el));
   $("#sGo").onclick = () => { SR.msg = ""; SR.confirm = null; runSearch(); };
   $("#sQ").onkeydown = e => { if (e.key === "Enter") runSearch(); };
   if (SR.q) runSearch();
 };
 async function runSearch(){
-  SR.q = $("#sQ").value.trim(); SR.fy = $("#sFy").value; SR.from = $("#sFrom").value; SR.to = $("#sTo").value;
-  const fys = SR.fy === "both" ? [fyNow(), fyNow()-1] : [Number(SR.fy)];
+  SR.q = $("#sQ").value.trim(); SR.from = $("#sFrom").value; SR.to = $("#sTo").value;
+  // 読む年度：日付を選んだらその範囲の年度（年度ごとの台帳）、選ばないときは今年度と前年度。多くても5年度まで
+  let fys;
+  if (SR.from || SR.to) {
+    const a = SR.from ? fyOf(new Date(SR.from + "T00:00")) : fyNow() - 1, b = SR.to ? fyOf(new Date(SR.to + "T00:00")) : fyNow();
+    fys = []; for (let y = Math.max(a, b); y >= Math.min(a, b) && fys.length < 5; y--) fys.push(y);
+  } else fys = [fyNow(), fyNow() - 1];
   $("#sOut").innerHTML = `<section><p class="hint">探しています…</p></section>`;
   try {
     for (const y of fys) if (!SR.data[y]) SR.data[y] = await api("index", { fy: y });
@@ -868,6 +894,44 @@ document.addEventListener("click", e => {
   e.preventDefault(); e.stopPropagation();
   openFile(a.dataset.src || "", a.dataset.kind, a.dataset.file);
 }, true);
+
+/* ---------------- 日付を選ぶカレンダー（v01.30） ---------------- */
+// 年度（4月〜翌3月）を ◀ ▶ で切り替え、月を選び、日を押す。「この年度の全部」で から・まで に年度の初日と末日を入れる
+const DP = { el: null, fy: 0, m: 0 };
+function openDp(el){
+  closeDp(); DP.el = el;
+  const v = el.value ? new Date(el.value + "T00:00") : new Date();
+  DP.fy = fyOf(v); DP.m = v.getMonth();
+  const box = document.createElement("div"); box.id = "dp"; box.className = "dp";
+  const r = el.getBoundingClientRect(); box.style.left = Math.max(8, Math.min(r.left + scrollX, innerWidth - 316)) + "px"; box.style.top = (r.bottom + scrollY + 4) + "px";
+  document.body.appendChild(box); drawDp();
+  setTimeout(() => document.addEventListener("mousedown", dpOutside), 0);
+}
+function dpOutside(e){ if (!e.target.closest("#dp") && e.target !== DP.el) closeDp(); }
+function closeDp(){ const b = $("#dp"); if (b) b.remove(); document.removeEventListener("mousedown", dpOutside); }
+function drawDp(){
+  const y = DP.m >= 3 ? DP.fy : DP.fy + 1, mo = DP.m, first = new Date(y, mo, 1).getDay(), days = new Date(y, mo + 1, 0).getDate();
+  const cur = DP.el.value, today = ymd(new Date());
+  const months = [3,4,5,6,7,8,9,10,11,0,1,2].map(m => `<button type="button" data-m="${m}" class="${m === mo ? "on" : ""}">${m + 1}月</button>`).join("");
+  let rows = "", row = ""; for (let i = 0; i < first; i++) row += "<td></td>";
+  for (let d = 1; d <= days; d++) {
+    const dt = new Date(y, mo, d), k = ymd(dt), w = dt.getDay();
+    const cls = [w === 0 ? "sun" : w === 6 ? "sat" : isJpHol(dt) ? "hol" : "", k === cur ? "on" : "", k === today ? "today" : ""].join(" ").trim();
+    row += `<td><button type="button" class="${cls}" data-d="${k}">${d}</button></td>`;
+    if (w === 6 || d === days) { if (w !== 6) for (let j = w + 1; j <= 6; j++) row += "<td></td>"; rows += `<tr>${row}</tr>`; row = ""; }
+  }
+  $("#dp").innerHTML = `<div class="hd"><button type="button" id="dpPrev" title="前の年度">◀</button><b>${DP.fy}年度（${y}年${mo + 1}月）</b><button type="button" id="dpNext" title="次の年度">▶</button></div>
+    <div class="ms">${months}</div>
+    <table><tr>${"日月火水木金土".split("").map(x => `<th>${x}</th>`).join("")}</tr>${rows}</table>
+    <div class="ft"><button type="button" id="dpFy">${DP.fy}年度の全部</button><button type="button" id="dpToday">今日</button><button type="button" id="dpClr">消す</button></div>`;
+  $("#dpPrev").onclick = () => { DP.fy--; drawDp(); };
+  $("#dpNext").onclick = () => { DP.fy++; drawDp(); };
+  $("#dp").querySelectorAll("[data-m]").forEach(b => b.onclick = () => { DP.m = Number(b.dataset.m); drawDp(); });
+  $("#dp").querySelectorAll("[data-d]").forEach(b => b.onclick = () => { DP.el.value = b.dataset.d; closeDp(); });
+  $("#dpToday").onclick = () => { DP.el.value = today; closeDp(); };
+  $("#dpClr").onclick = () => { DP.el.value = ""; closeDp(); };
+  $("#dpFy").onclick = () => { if ($("#sFrom")) $("#sFrom").value = `${DP.fy}-04-01`; if ($("#sTo")) $("#sTo").value = `${DP.fy + 1}-03-31`; closeDp(); };
+}
 
 /* ---------------- 休業日カレンダー（v01.20） ---------------- */
 const OFF = { list: [], fy: 0, timer: 0, saving: false };
