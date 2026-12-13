@@ -1,0 +1,17 @@
+{
+  "name": "ピース商会売上管理",
+  "short_name": "売上管理",
+  "description": "仕入れ先の証憑を読み取り、売価を決めて見積書・請求書を作り、月末に売上報告書を作る",
+  "lang": "ja",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#1656A5",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

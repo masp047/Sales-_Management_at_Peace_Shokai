@@ -7,6 +7,14 @@ DirectoryIndex index.php
 </FilesMatch>
 Options -Indexes
 
+# PWA：manifest の種類、sw.js はいつも最新を取りに行く
+AddType application/manifest+json .webmanifest
+<IfModule mod_headers.c>
+  <FilesMatch "^(sw\.js|manifest\.webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
 # 通行証がほかのサイトへ漏れないように
 <IfModule mod_headers.c>
   Header always set Referrer-Policy "no-referrer"
