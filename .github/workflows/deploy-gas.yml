@@ -1,0 +1,46 @@
+# GAS（テスト版）へ自動で貼り付けて、同じデプロイを新バージョンにする（URL は変わらない）。
+# 手で「デプロイを管理 → 新バージョン」をしなくてよくするための仕組み。
+# Secrets（GitHub の設定にだけ置く）:
+#   CLASPRC_JSON       clasp 2.4.2 で login したときにできる .clasprc.json の中身
+#   GAS_SCRIPT_ID      GAS の「プロジェクトの設定」にあるスクリプト ID
+#   GAS_DEPLOYMENT_ID  いま使っているデプロイの ID（config.php の gas_url の /s/ と /exec の間）
+name: GAS に上げる
+
+on:
+  push:
+    branches: [main, claude/project-thread-s2izz8]
+    paths: ["gas/**", ".github/workflows/deploy-gas.yml"]
+  workflow_dispatch:
+
+concurrency: { group: deploy-gas, cancel-in-progress: false }
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: 準備
+        env:
+          CLASPRC: ${{ secrets.CLASPRC_JSON }}
+          SID: ${{ secrets.GAS_SCRIPT_ID }}
+          DID: ${{ secrets.GAS_DEPLOYMENT_ID }}
+        run: |
+          if [ -z "$CLASPRC" ] || [ -z "$SID" ] || [ -z "$DID" ]; then echo "Secrets がまだ入っていません"; exit 1; fi
+          umask 077
+          printf '%s' "$CLASPRC" > ~/.clasprc.json
+          printf '{"scriptId":"%s","rootDir":"gas"}' "$SID" > .clasp.json
+          npm i -g @google/clasp@2.4.2 >/dev/null
+      - name: 貼り付ける（clasp push）
+        run: clasp push -f
+      - name: 同じデプロイを新バージョンにする
+        env:
+          DID: ${{ secrets.GAS_DEPLOYMENT_ID }}
+        run: |
+          VER=$(grep -o "VERSION: *'[^']*'" gas/Config.gs | grep -o "v[0-9.]*" || echo "")
+          clasp deploy -i "$DID" -d "テスト版 ${VER} $(date -u +%Y-%m-%dT%H:%MZ) ${GITHUB_SHA::7}"
+      - name: 後片付け
+        if: always()
+        run: rm -f ~/.clasprc.json .clasp.json
