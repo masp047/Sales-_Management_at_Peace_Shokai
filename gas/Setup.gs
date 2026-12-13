@@ -125,7 +125,6 @@ function authorizeOnce() {
   var mid = prop_('MASTER_ID');
   if (mid) SpreadsheetApp.openById(mid).getName();
   DriveApp.getRootFolder().getName();
-  CalendarApp.getCalendarById('ja.japanese#holiday@group.v.calendar.google.com');
   ScriptApp.getProjectTriggers();
   UrlFetchApp.getRequest('https://api.anthropic.com/');
   Logger.log('許可が済みました（' + APP.VERSION + '）。画面を開き直してください。' + (mid ? '' : '（MASTER_ID がないので setupTest も実行してください）'));

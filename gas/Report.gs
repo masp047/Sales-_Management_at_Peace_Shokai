@@ -115,13 +115,47 @@ function runReport_(p) {
 function isHoliday_(d) {
   var w = d.getDay();
   if (w === 0 || w === 6) return true;
+  if (isJpHoliday_(d)) return true;   // 祝日は計算で出す（Google カレンダーは使わない：会社のアカウントで無効のため）
   var key = Utilities.formatDate(d, 'Asia/Tokyo', 'yyyy-MM-dd');
-  var closed = readTable_(SpreadsheetApp.openById(prop_('MASTER_ID')), 'マスタ_休業日').some(function (r) { return String(r['日付']) === key; });
-  if (closed) return true;
-  try {
-    var cal = CalendarApp.getCalendarById('ja.japanese#holiday@group.v.calendar.google.com');
-    if (cal && cal.getEventsForDay(d).length) return true;
-  } catch (e) {}
+  return readTable_(SpreadsheetApp.openById(prop_('MASTER_ID')), 'マスタ_休業日').some(function (r) {
+    var v = r['日付'];
+    return (v instanceof Date ? Utilities.formatDate(v, 'Asia/Tokyo', 'yyyy-MM-dd') : String(v)) === key;
+  });
+}
+
+/** 日本の祝日か（祝日法どおりに計算。振替休日・国民の休日を含む。2020年以降の決まり） */
+function isJpHoliday_(d) {
+  var y = d.getFullYear(), m = d.getMonth() + 1, day = d.getDate();
+  if (baseJpHoliday_(y, m, day)) return true;
+  // 振替休日：祝日が日曜なら、その後の最初の祝日でない日
+  if (d.getDay() !== 0) {
+    var k = new Date(y, m - 1, day - 1);
+    while (baseJpHoliday_(k.getFullYear(), k.getMonth() + 1, k.getDate())) {
+      if (k.getDay() === 0) return true;
+      k = new Date(k.getFullYear(), k.getMonth(), k.getDate() - 1);
+    }
+  }
+  // 国民の休日：前後が祝日にはさまれた平日
+  var a = new Date(y, m - 1, day - 1), b = new Date(y, m - 1, day + 1);
+  return d.getDay() !== 0 && baseJpHoliday_(a.getFullYear(), a.getMonth() + 1, a.getDate()) && baseJpHoliday_(b.getFullYear(), b.getMonth() + 1, b.getDate());
+}
+
+function baseJpHoliday_(y, m, d) {
+  var nthMon = function (n) { var first = new Date(y, m - 1, 1).getDay(); return 1 + ((8 - first) % 7) + (n - 1) * 7; };
+  var spring = Math.floor(20.8431 + 0.242194 * (y - 1980) - Math.floor((y - 1980) / 4));
+  var autumn = Math.floor(23.2488 + 0.242194 * (y - 1980) - Math.floor((y - 1980) / 4));
+  switch (m) {
+    case 1: return d === 1 || d === nthMon(2);
+    case 2: return d === 11 || d === 23;
+    case 3: return d === spring;
+    case 4: return d === 29;
+    case 5: return d === 3 || d === 4 || d === 5;
+    case 7: return d === nthMon(3);
+    case 8: return d === 11;
+    case 9: return d === nthMon(3) || d === autumn;
+    case 10: return d === nthMon(2);
+    case 11: return d === 3 || d === 23;
+  }
   return false;
 }
 
