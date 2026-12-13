@@ -36,3 +36,13 @@ jobs:
             cd ${DIR:-/};
             mirror -R --verbose --no-perms --exclude-glob config.php --exclude-glob config.sample.php xserver/ ./;
             bye"
+      - name: 上がったか確かめる
+        env:
+          SITE: https://xb014135.xbiz.jp/peace-sales/
+        run: |
+          set -e
+          code() { curl -s -o /dev/null -w "%{http_code}" "$SITE$1"; }
+          echo "manifest: $(code manifest.webmanifest)  sw.js: $(code sw.js)  アイコン: $(code icons/icon-192.png)"
+          echo "config.php（403 が正しい）: $(code config.php)  _app.html（403 が正しい）: $(code _app.html)"
+          [ "$(code manifest.webmanifest)" = 200 ] && [ "$(code sw.js)" = 200 ] && [ "$(code config.php)" = 403 ] && [ "$(code _app.html)" = 403 ]
+          curl -s "${SITE}sw.js" | grep -o 'VERSION = "[^"]*"'
