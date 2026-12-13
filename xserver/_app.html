@@ -50,6 +50,29 @@ th{color:var(--sub);font-weight:500;width:40%}
 thead th,.list tr:first-child th,.lines tr:first-child th{background:#EAF2FB;color:var(--ink)}
 .hint{color:var(--sub);font-size:13px}
 .err{color:var(--warn)}
+/* 休業日カレンダー（12/13 マスダさん指示）：1年分（4月〜翌3月）をポップアップで出し、日付を押して休業日にする */
+.cal-bg{position:fixed;inset:0;background:rgba(28,37,48,.45);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto;z-index:50}
+.cal-box{background:#fff;border-radius:8px;width:min(1040px,100%);padding:18px 22px 22px}
+.cal-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.cal-hd h3{margin:0;font-size:17px}
+.cal-hd .sp{flex:1}
+.cal-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:4px 0 12px}
+.cal-legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid var(--line)}
+.cal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 18px}
+@media (max-width:900px){.cal-grid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:640px){.cal-grid{grid-template-columns:repeat(2,1fr)}}
+.cal-m h4{margin:0 0 4px;font-size:14px}
+.cal-m table{border-collapse:collapse;width:100%;font-size:12px;line-height:1.2;table-layout:fixed}
+.cal-m th,.cal-m td{width:14.2857%;border:0 !important;padding:1px !important;text-align:center}
+.cal-m th{font-weight:400;color:var(--sub);padding:2px 0;background:none !important}
+.cal-m td{padding:1px;text-align:center}
+.cal-m td button{width:100%;aspect-ratio:1/1;max-height:30px;border:1px solid transparent;border-radius:4px;background:#fff;font:inherit;font-size:12px;cursor:pointer;color:var(--ink);padding:0}
+.cal-m td button:hover{border-color:var(--pri)}
+.cal-m td button.sun,.cal-m td button.hol{color:#B3261E;background:#FCEEEE;cursor:default}
+.cal-m td button.sat{color:#1656A5;background:#EEF3FA;cursor:default}
+.cal-m td button.sun:hover,.cal-m td button.sat:hover,.cal-m td button.hol:hover{border-color:transparent}
+.cal-m td button.off{background:var(--pri);color:#fff;font-weight:700}
+.cal-m td button.today{outline:2px solid #F5B400;outline-offset:-2px}
 .drop{border:1px dashed var(--line);border-radius:8px;padding:28px;text-align:center;color:var(--sub);cursor:pointer}
 .drop.on{border-color:var(--pri);color:var(--pri)}
 /* 横のタイムライン（12/13 マスダさん指示、見本 タイムライン見本_v01.18.html と同じ形）
@@ -101,13 +124,13 @@ footer a.co:hover{text-decoration:underline}
 </style>
 </head>
 <body>
-<header><h1><img class="logo" alt="ピース商会のロゴ" src="data:image/png;base64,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">有限会社ピース商会｜売上管理</h1><span id="appVer" class="ver">v01.19</span><span class="badge">テスト版</span><span id="who" class="who"></span></header>
+<header><h1><img class="logo" alt="ピース商会のロゴ" src="data:image/png;base64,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">有限会社ピース商会｜売上管理</h1><span id="appVer" class="ver">v01.20</span><span class="badge">テスト版</span><span id="who" class="who"></span></header>
 <nav id="tabs" role="tablist"></nav>
 <main id="view"></main>
 <footer><a href="#admin" class="co">有限会社ピース商会</a> 売上管理（テスト版）</footer>
 
 <script>
-const VERSION = "v01.19";
+const VERSION = "v01.20";
 // 画面の一覧（全体設計書 6章の順）。土台の段ではホームと設定だけ動かす。
 const SCREENS = [
   ["home","ホーム"],["import","証憑を取り込む"],["price","売価を決める"],["issue","見積書・請求書を作る"],
@@ -821,7 +844,8 @@ VIEWS.admin = async function(){
   $("#view").innerHTML = `<h2>管理</h2>
     <section><div class="grid">
       <div style="grid-column:span 2"><label>請求先（1行に1つ。上から順にプルダウンに出ます）</label><textarea id="aBill" rows="6">${esc(m["請求先"].join("\n"))}</textarea></div>
-      <div style="grid-column:span 2"><label>会社の休業日（1行に「YYYY-MM-DD 理由」。土日・祝日は自動で休日です）</label><textarea id="aOff" rows="6">${esc(m["休業日"].map(r => `${r["日付"]} ${r["理由"]||""}`.trim()).join("\n"))}</textarea></div>
+      <div style="grid-column:span 2"><label>会社の休業日（土日・祝日は自動で休日です。ほかの休みをカレンダーで選びます）</label>
+        <div class="row"><button class="sec" id="aCal">カレンダーで休業日を選ぶ</button><span class="hint" id="aOffSum"></span></div></div>
       <div><label>売価の端数処理</label><select id="aUnit">${[["0","端数処理しない（小数点以下切り捨て）"],["1","1円未満切り上げ"],["10","10円未満切り上げ"],["100","100円未満切り上げ"],["1000","1,000円未満切り上げ"]].map(([v,t]) => `<option value="${v}" ${v===unit?"selected":""}>${t}</option>`).join("")}</select></div>
       <div><label>担当者（月次報告書）</label><input id="aStaff" value="${esc(st["担当者"]||"")}"></div>
       <div><label>既定の販売区分（月次報告書）</label><select id="aKubun">${["卸売","取次","受託","買取","売却"].map(v => `<option ${v===(st["既定の販売区分"]||"卸売")?"selected":""}>${v}</option>`).join("")}</select></div>
@@ -834,14 +858,95 @@ VIEWS.admin = async function(){
     try {
       await api("saveMasters", {
         請求先: $("#aBill").value.split("\n").map(x => x.trim()).filter(Boolean),
-        休業日: $("#aOff").value.split("\n").map(x => x.trim()).filter(Boolean).map(x => { const [d, ...r] = x.split(/\s+/); return { 日付: d, 理由: r.join(" ") }; }),
         設定: { 売価の端数処理: Number($("#aUnit").value), 担当者: $("#aStaff").value.trim(), 既定の販売区分: $("#aKubun").value, 請求書番号の基準: $("#aSq").value.trim(), 見積書番号の基準: $("#aMq").value.trim() }
       });
       $("#aMsg").textContent = "保存しました";
     } catch (e) { $("#aMsg").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
     $("#aSave").disabled = false;
   };
+  OFF.list = m["休業日"].map(r => ({ 日付: normDate(r["日付"]), 理由: r["理由"] || "" })).filter(r => /^\d{4}-\d{2}-\d{2}$/.test(r["日付"]));
+  offSummary();
+  $("#aCal").onclick = () => openOffCal();
 };
+
+/* ---------------- 休業日カレンダー（v01.20） ---------------- */
+const OFF = { list: [], fy: 0, timer: 0, saving: false };
+function normDate(v){ const s = String(v ?? ""); if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;   // 日時で届いたとき（例 2026-12-12T15:00:00Z）は日本時間の日付に直す
+  const d = new Date(s); return isNaN(d) ? s : `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+function fyOf(d){ return d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1; }
+function offSummary(){
+  const fy = fyOf(new Date()), n = OFF.list.filter(r => fyOf(new Date(r["日付"] + "T00:00")) === fy).length;
+  if ($("#aOffSum")) $("#aOffSum").textContent = `${fy}年度の休業日 ${n}日（ほかの年度も含め全部で ${OFF.list.length}日）`;
+}
+// 日本の祝日（GAS の Report.gs isJpHoliday_ と同じ計算。振替休日・国民の休日を含む）
+function baseJpHol(y, m, d){
+  const nthMon = n => { const f = new Date(y, m-1, 1).getDay(); return 1 + ((8 - f) % 7) + (n - 1) * 7; };
+  const spring = Math.floor(20.8431 + 0.242194 * (y - 1980) - Math.floor((y - 1980) / 4));
+  const autumn = Math.floor(23.2488 + 0.242194 * (y - 1980) - Math.floor((y - 1980) / 4));
+  switch (m) { case 1: return d === 1 || d === nthMon(2); case 2: return d === 11 || d === 23; case 3: return d === spring;
+    case 4: return d === 29; case 5: return d >= 3 && d <= 5; case 7: return d === nthMon(3); case 8: return d === 11;
+    case 9: return d === nthMon(3) || d === autumn; case 10: return d === nthMon(2); case 11: return d === 3 || d === 23; }
+  return false;
+}
+function isJpHol(dt){
+  const y = dt.getFullYear(), m = dt.getMonth() + 1, d = dt.getDate();
+  if (baseJpHol(y, m, d)) return true;
+  if (dt.getDay() !== 0) { let k = new Date(y, m-1, d-1);
+    while (baseJpHol(k.getFullYear(), k.getMonth()+1, k.getDate())) { if (k.getDay() === 0) return true; k = new Date(k.getFullYear(), k.getMonth(), k.getDate()-1); } }
+  const a = new Date(y, m-1, d-1), b = new Date(y, m-1, d+1);
+  return dt.getDay() !== 0 && baseJpHol(a.getFullYear(), a.getMonth()+1, a.getDate()) && baseJpHol(b.getFullYear(), b.getMonth()+1, b.getDate());
+}
+function openOffCal(){
+  OFF.fy = OFF.fy || fyOf(new Date());
+  let bg = $("#calBg"); if (!bg) { bg = document.createElement("div"); bg.id = "calBg"; bg.className = "cal-bg"; document.body.appendChild(bg); }
+  bg.onclick = e => { if (e.target === bg) closeOffCal(); };
+  drawOffCal();
+}
+function closeOffCal(){ const bg = $("#calBg"); if (bg) bg.remove(); offSummary(); }
+function drawOffCal(){
+  const off = new Set(OFF.list.map(r => r["日付"])), today = ymd(new Date());
+  const months = Array.from({length: 12}, (_, i) => new Date(OFF.fy, 3 + i, 1));
+  const cnt = OFF.list.filter(r => fyOf(new Date(r["日付"] + "T00:00")) === OFF.fy).length;
+  const html = months.map(m0 => {
+    const y = m0.getFullYear(), mo = m0.getMonth(), first = m0.getDay(), days = new Date(y, mo + 1, 0).getDate();
+    let cells = "", row = "";
+    for (let i = 0; i < first; i++) row += "<td></td>";
+    for (let d = 1; d <= days; d++) {
+      const dt = new Date(y, mo, d), key = ymd(dt), w = dt.getDay(), hol = isJpHol(dt);
+      const cls = [w === 0 ? "sun" : w === 6 ? "sat" : hol ? "hol" : "", off.has(key) ? "off" : "", key === today ? "today" : ""].join(" ").trim();
+      const tip = w === 0 || w === 6 ? "土日（自動で休日）" : hol ? "祝日（自動で休日）" : off.has(key) ? "休業日（押すと外します）" : "押すと休業日にします";
+      row += `<td><button type="button" class="${cls}" data-d="${key}" title="${key} ${tip}" ${w === 0 || w === 6 || hol ? "tabindex='-1'" : ""}>${d}</button></td>`;
+      if (w === 6 || d === days) { if (w !== 6) for (let k = w + 1; k <= 6; k++) row += "<td></td>"; cells += `<tr>${row}</tr>`; row = ""; }
+    }
+    return `<div class="cal-m"><h4>${y}年${mo + 1}月</h4><table><tr>${"日月火水木金土".split("").map(x => `<th>${x}</th>`).join("")}</tr>${cells}</table></div>`;
+  }).join("");
+  $("#calBg").innerHTML = `<div class="cal-box" role="dialog" aria-label="休業日カレンダー">
+    <div class="cal-hd"><button class="sec" id="cPrev">◀ 前の年度</button><h3>${OFF.fy}年度（${OFF.fy}年4月〜${OFF.fy + 1}年3月）の休業日</h3><button class="sec" id="cNext">次の年度 ▶</button>
+      <span class="sp"></span><span class="hint" id="cMsg">${OFF.saving ? "記録しています…" : `休業日 ${cnt}日`}</span><button class="pri" id="cClose">閉じる</button></div>
+    <div class="cal-legend"><span><i style="background:var(--pri);border-color:var(--pri)"></i>会社の休業日（押すと外します）</span><span><i style="background:#FCEEEE"></i>日曜・祝日</span><span><i style="background:#EEF3FA"></i>土曜</span><span>平日の日付を押すと休業日になり、すぐに記録します。</span></div>
+    <div class="cal-grid">${html}</div></div>`;
+  $("#cPrev").onclick = () => { OFF.fy--; drawOffCal(); };
+  $("#cNext").onclick = () => { OFF.fy++; drawOffCal(); };
+  $("#cClose").onclick = closeOffCal;
+  $("#calBg").querySelectorAll("button[data-d]").forEach(b => b.onclick = () => {
+    if (b.classList.contains("sun") || b.classList.contains("sat") || b.classList.contains("hol")) return;
+    const key = b.dataset.d, i = OFF.list.findIndex(r => r["日付"] === key);
+    if (i >= 0) OFF.list.splice(i, 1); else OFF.list.push({ 日付: key, 理由: "休業日" });
+    OFF.list.sort((a, c) => a["日付"].localeCompare(c["日付"]));
+    b.classList.toggle("off"); saveOffSoon();
+  });
+}
+// 押すたびに台帳へ記録（続けて押したときはまとめて1回）
+function saveOffSoon(){
+  clearTimeout(OFF.timer); if ($("#cMsg")) $("#cMsg").textContent = "記録しています…";
+  OFF.timer = setTimeout(async () => {
+    OFF.saving = true;
+    try { await api("saveMasters", { 休業日: OFF.list }); if ($("#cMsg")) $("#cMsg").textContent = `記録しました（休業日 ${OFF.list.filter(r => fyOf(new Date(r["日付"] + "T00:00")) === OFF.fy).length}日）`; }
+    catch (e) { if ($("#cMsg")) $("#cMsg").innerHTML = `<span class="err">記録できませんでした：${esc(e.message)}</span>`; }
+    OFF.saving = false; offSummary();
+  }, 800);
+}
 
 $("#appVer").textContent = VERSION;
 // Xserver 版は PWA（ホーム画面に追加できる）。画面と API はキャッシュしない（sw.js）
