@@ -65,6 +65,8 @@ textarea{font:inherit;width:100%;padding:8px 12px;border:1px solid var(--line);b
 .kpi b{display:block;font-size:22px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 footer{border-top:1px solid var(--line);padding:16px 28px;color:var(--sub);font-size:13px}
+footer a.co{color:inherit;text-decoration:none}
+footer a.co:hover{text-decoration:underline}
 @media (max-width:760px){header,nav,main,footer{padding-left:16px;padding-right:16px}}
 </style>
 </head>
@@ -72,10 +74,10 @@ footer{border-top:1px solid var(--line);padding:16px 28px;color:var(--sub);font-
 <header><h1>ピース商会売上管理</h1><span class="badge">テスト版</span></header>
 <nav id="tabs" role="tablist"></nav>
 <main id="view"></main>
-<footer>ピース商会売上管理 <span id="appVer">v01.09</span>（テスト版）</footer>
+<footer><span id="appVer">v01.10</span>｜<a href="#admin" class="co">有限会社ピース商会</a> 売上管理（テスト版）</footer>
 
 <script>
-const VERSION = "v01.09";
+const VERSION = "v01.10";
 // 画面の一覧（全体設計書 6章の順）。土台の段ではホームと設定だけ動かす。
 const SCREENS = [
   ["home","ホーム"],["import","証憑を取り込む"],["price","売価を決める"],["issue","見積書・請求書を作る"],
@@ -119,7 +121,8 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 function renderTabs(cur){
-  $("#tabs").innerHTML = SCREENS.map(([id,name]) =>
+  // 管理ページはタブに出さず、フッターの会社名から開く（12/13 マスダさん指示）
+  $("#tabs").innerHTML = SCREENS.filter(([id]) => id !== "admin").map(([id,name]) =>
     `<button role="tab" aria-selected="${id===cur}" data-id="${id}">${name}</button>`).join("");
   $("#tabs").querySelectorAll("button").forEach(b => b.onclick = () => go(b.dataset.id));
 }
@@ -795,7 +798,7 @@ VIEWS.admin = async function(){
 $("#appVer").textContent = VERSION;
 // Xserver 版は PWA（ホーム画面に追加できる）。画面と API はキャッシュしない（sw.js）
 if (PROXY && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-if (USER) $("#appVer").insertAdjacentHTML("afterend", `　${esc(USER)} さん　<a href="logout.php">ログアウト</a>`);
+if (USER) $("footer").insertAdjacentHTML("beforeend", `　${esc(USER)} さん　<a href="logout.php">ログアウト</a>`);
 window.addEventListener("hashchange", () => { const id = location.hash.slice(1); if (id && id !== CUR) go(id); });
 go((location.hash || "#home").slice(1));
 </script>
