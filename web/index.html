@@ -147,6 +147,13 @@ textarea{font:inherit;width:100%;padding:8px 12px;border:1px solid var(--line);b
 .hc text{font-family:inherit;font-size:11px;fill:var(--sub)}
 .hc-lg{display:flex;gap:18px;font-size:12px;color:var(--sub);margin:0 0 4px}
 @media (max-width:760px){.kpi{grid-template-columns:repeat(2,1fr)}}
+.hc .hc-cat{animation:hcUp .6s ease-out both}
+@keyframes hcUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.hc .hc-stem{stroke-dasharray:1;stroke-dashoffset:1;animation:hcDraw 1.6s .5s ease-out forwards}
+@keyframes hcDraw{to{stroke-dashoffset:0}}
+.hc .hc-ear{animation:hcSway 2.4s ease-in-out infinite alternate}
+@keyframes hcSway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@media (prefers-reduced-motion:reduce){.hc .hc-cat,.hc .hc-stem,.hc .hc-ear{animation:none;stroke-dashoffset:0}}
 .hc-lg i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:4px;border-radius:2px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 footer{border-top:1px solid var(--line);padding:16px 28px;color:var(--sub);font-size:13px}
@@ -156,13 +163,13 @@ footer a.co:hover{text-decoration:underline}
 </style>
 </head>
 <body>
-<header><h1><img class="logo" alt="ピース商会のロゴ" src="data:image/png;base64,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">有限会社ピース商会｜売上管理</h1><span id="appVer" class="ver">v01.31</span><span class="badge">テスト版</span><span id="who" class="who"></span></header>
+<header><h1><img class="logo" alt="ピース商会のロゴ" src="data:image/png;base64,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">有限会社ピース商会｜売上管理</h1><span id="appVer" class="ver">v01.32</span><span class="badge">テスト版</span><span id="who" class="who"></span></header>
 <nav id="tabs" role="tablist"></nav>
 <main id="view"></main>
 <footer><a href="#admin" class="co">有限会社ピース商会</a> 売上管理（テスト版）</footer>
 
 <script>
-const VERSION = "v01.31";
+const VERSION = "v01.32";
 // 画面の一覧（全体設計書 6章の順）。土台の段ではホームと設定だけ動かす。
 const SCREENS = [
   ["home","ホーム"],["import","証憑を取り込む"],["price","売価を決める"],["issue","見積書・請求書を作る"],
@@ -905,23 +912,53 @@ document.addEventListener("click", e => {
 /* ---------------- ホームの年度グラフ（v01.31） ---------------- */
 function jpDate(v){ const m = String(v || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[1]}年${m[2]}月${m[3]}日` : esc(v || "―"); }
 function homeChart(rows, fy, cur){
-  const W = 1040, H = 260, L = 64, R = 16, T = 14, B = 34, iw = W - L - R, ih = H - T - B, n = 12, bw = iw / n;
+  // 手書き風のかわいいグラフ（12/13 マスダさん指示）：売上＝縦長の猫（薄いグレー）、粗利額＝猫じゃらしの折れ線
+  const W = 1040, H = 300, L = 64, R = 16, T = 40, B = 34, iw = W - L - R, ih = H - T - B, n = 12, bw = iw / n;
   const max = Math.max(1, ...rows.map(r => Math.max(r["売上"] || 0, r["粗利"] || 0)));
   const step = (() => { const raw = max / 4, p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map(k => k * p).find(x => x >= raw); })();
-  const top = step * Math.ceil(max / step), Y = v => T + ih - (v / top) * ih;
+  const top = step * Math.ceil(max / step), base = T + ih, Y = v => base - (v / top) * ih;
   const man = v => v >= 10000 ? `${(v / 10000).toLocaleString("ja-JP", { maximumFractionDigits: 1 })}万` : v.toLocaleString("ja-JP");
   let g = "";
-  for (let v = 0; v <= top + 1e-9; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E6E9EC"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${man(v)}</text>`;
-  const bars = rows.map((r, i) => { const x = L + i * bw + bw * 0.2, h = (r["売上"] || 0) / top * ih;
-    return `<rect x="${x}" y="${T + ih - h}" width="${bw * 0.6}" height="${h}" rx="3" fill="${r["月"] === cur ? "#1656A5" : "#A9C4E8"}"><title>${r["月"]} 売上 ${yen(r["売上"])}</title></rect>`
-      + `<text x="${L + i * bw + bw / 2}" y="${H - 12}" text-anchor="middle">${Number(r["月"].slice(5, 7))}月</text>`; }).join("");
-  // 折れ線は今月まで（先の月は 0 にせず描かない）
-  const pts = rows.map((r, i) => [L + i * bw + bw / 2, Y(r["粗利"] || 0)]).filter((p, i) => !cur || rows[i]["月"] <= cur);
-  const line = `<polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="#E0812B" stroke-width="2.5" stroke-linejoin="round"/>`
-    + pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#fff" stroke="#E0812B" stroke-width="2"><title>${rows[i]["月"]} 粗利 ${yen(rows[i]["粗利"])}</title></circle>`).join("");
+  for (let v = 0; v <= top + 1e-9; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ECEEF0" stroke-dasharray="${v ? "3 5" : ""}"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${man(v)}</text>`;
+  const fur = "#D5D8DC", ink = "#6B7178", cheek = "#F6B8C3";
+  const cat = (r, i) => {
+    const v = r["売上"] || 0, cx = L + i * bw + bw / 2, w = Math.min(46, bw * 0.62), x = cx - w / 2;
+    const label = `<text x="${cx}" y="${base + 22}" text-anchor="middle">${Number(r["月"].slice(5, 7))}月</text>`;
+    if (!v) return label;
+    const h = Math.max(30, (v / top) * ih), y = base - h, now = r["月"] === cur;
+    const e = w * 0.30, ey = y + Math.min(13, h * 0.38);   // 目の位置
+    const body = `<path d="M${x} ${base} L${x} ${y + 8} Q${x} ${y} ${x + 8} ${y} L${x + w - 8} ${y} Q${x + w} ${y} ${x + w} ${y + 8} L${x + w} ${base} Z" fill="${fur}" stroke="${ink}" stroke-width="1.6"/>`;
+    const ears = `<path d="M${x + 2} ${y + 6} L${x + 6} ${y - 11} L${x + 16} ${y + 1}" fill="${fur}" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/>`
+      + `<path d="M${x + w - 2} ${y + 6} L${x + w - 6} ${y - 11} L${x + w - 16} ${y + 1}" fill="${fur}" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/>`
+      + `<path d="M${x + 6} ${y - 5} L${x + 7} ${y + 1} M${x + w - 6} ${y - 5} L${x + w - 7} ${y + 1}" stroke="${cheek}" stroke-width="2.4" stroke-linecap="round"/>`;
+    const face = `<circle cx="${cx - e / 1.4}" cy="${ey}" r="2.6" fill="#fff" stroke="${ink}" stroke-width="1.2"/><circle cx="${cx - e / 1.4 + .6}" cy="${ey + .4}" r="1.2" fill="${ink}"/>`
+      + `<circle cx="${cx + e / 1.4}" cy="${ey}" r="2.6" fill="#fff" stroke="${ink}" stroke-width="1.2"/><circle cx="${cx + e / 1.4 + .6}" cy="${ey + .4}" r="1.2" fill="${ink}"/>`
+      + `<ellipse cx="${cx - e * 1.15}" cy="${ey + 5}" rx="3" ry="1.8" fill="${cheek}"/><ellipse cx="${cx + e * 1.15}" cy="${ey + 5}" rx="3" ry="1.8" fill="${cheek}"/>`
+      + `<path d="M${cx - 3} ${ey + 4} q1.5 2.4 3 0 q1.5 2.4 3 0" fill="none" stroke="${ink}" stroke-width="1.1" stroke-linecap="round"/>`
+      + `<path d="M${x - 5} ${ey + 2} l8 1.5 M${x - 5} ${ey + 6} l8 -.5 M${x + w + 5} ${ey + 2} l-8 1.5 M${x + w + 5} ${ey + 6} l-8 -.5" stroke="${ink}" stroke-width=".9" stroke-linecap="round"/>`;
+    const paws = h > 58 ? `<path d="M${cx - 12} ${ey + 30} q0 -6 5 -6 q5 0 5 6 M${cx + 2} ${ey + 30} q0 -6 5 -6 q5 0 5 6" fill="none" stroke="${ink}" stroke-width="1.2" stroke-linecap="round"/>`
+      + `<path d="M${cx - 9.5} ${ey + 27} l0 2.5 M${cx - 7} ${ey + 26.4} l0 2.5 M${cx + 4.5} ${ey + 27} l0 2.5 M${cx + 7} ${ey + 26.4} l0 2.5" stroke="${ink}" stroke-width=".8" stroke-linecap="round"/>` : "";
+    const feet = `<path d="M${x + 4} ${base} q4 -5 9 0 M${x + w - 13} ${base} q4 -5 9 0" fill="${fur}" stroke="${ink}" stroke-width="1.4"/>`;
+    const collar = now ? `<path d="M${x + 1} ${ey + 13} Q${cx} ${ey + 18} ${x + w - 1} ${ey + 13}" fill="none" stroke="#1656A5" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${ey + 17.5}" r="2.6" fill="#F5C842" stroke="${ink}" stroke-width=".8"/>` : "";
+    const val = `<text x="${cx}" y="${y - 16}" text-anchor="middle" style="font-size:10.5px">${man(v)}</text>`;
+    return `<g class="hc-cat" style="animation-delay:${i * 60}ms"><title>${r["月"]} 売上 ${yen(v)}</title><g filter="url(#hcPen)">${body}${ears}${feet}${paws}</g>${face}${collar}</g>${val}${label}`;
+  };
+  // 猫じゃらし：手書きの茎（粗利の折れ線）と、穂（各月の点）。今月まで
+  const pts = rows.map((r, i) => [L + i * bw + bw / 2, Y(r["粗利"] || 0), r]).filter(p => !cur || p[2]["月"] <= cur);
+  const d = pts.map((p, i) => { if (!i) return `M${p[0]} ${p[1]}`; const q = pts[i - 1], mx = (q[0] + p[0]) / 2, my = (q[1] + p[1]) / 2 - 6;
+    return `Q${mx} ${my} ${p[0]} ${p[1]}`; }).join(" ");
+  const ear = (p, i) => { const [x, y] = p, hairs = Array.from({ length: 9 }, (_, k) => { const a = -Math.PI / 2 + (k - 4) * 0.36, l = 13 + (k % 2) * 4;
+      return `M${x} ${y - 8} l${(Math.cos(a) * l).toFixed(1)} ${(Math.sin(a) * l).toFixed(1)}`; }).join(" ");
+    return `<g class="hc-ear" style="transform-origin:${x}px ${y}px;animation-delay:${i * 120}ms"><title>${p[2]["月"]} 粗利 ${yen(p[2]["粗利"])}</title>`
+      + `<path d="M${x} ${y} l0 -6" stroke="#8DA44A" stroke-width="1.6"/>`
+      + `<ellipse cx="${x}" cy="${y - 14}" rx="6" ry="11" fill="#E3EBB8" stroke="#A9B95C" stroke-width="1.2"/>`
+      + `<path d="${hairs}" stroke="#B9C772" stroke-width=".9" stroke-linecap="round"/></g>`; };
+  const line = pts.length ? `<path class="hc-stem" d="${d}" fill="none" stroke="#8DA44A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#hcPen)" pathLength="1"/>` + pts.map(ear).join("") : "";
   return `<h2 style="font-size:16px;margin:0 0 6px">${fy}年度の売上と粗利額（税別・月別）</h2>
-    <div class="hc-lg"><span><i style="background:#A9C4E8"></i>売上</span><span><i style="background:#1656A5"></i>今月の売上</span><span><i style="background:#E0812B;height:3px;vertical-align:3px"></i>粗利額</span></div>
-    <svg class="hc" viewBox="0 0 ${W} ${H}" role="img" aria-label="${fy}年度の月別の売上と粗利額">${g}${bars}${line}</svg>`;
+    <div class="hc-lg"><span><i style="background:${fur};border:1px solid ${ink}"></i>売上（ねこ）</span><span><i style="background:#1656A5;height:3px;vertical-align:3px"></i>今月（青い首輪）</span><span><i style="background:#8DA44A;height:3px;vertical-align:3px"></i>粗利額（ねこじゃらし）</span></div>
+    <svg class="hc" viewBox="0 0 ${W} ${H}" role="img" aria-label="${fy}年度の月別の売上と粗利額">
+      <defs><filter id="hcPen" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></defs>
+      ${g}${rows.map(cat).join("")}${line}</svg>`;
 }
 
 /* ---------------- 日付を選ぶカレンダー（v01.30） ---------------- */
