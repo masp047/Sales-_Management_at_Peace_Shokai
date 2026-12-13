@@ -26,6 +26,13 @@ if (!is_array($req) || !isset($req['action']) || !is_string($req['action']) || !
 // 画面が直接 GAS を呼ぶための通行証（10分）。合言葉そのものは渡さず、合言葉で署名した札を渡す
 $gasUrl = (string)($cfg['gas_url'] ?? '');
 if (is_file(__DIR__ . '/_gas.php')) { $g = require __DIR__ . '/_gas.php'; if (!empty($g['gas_url'])) $gasUrl = (string)$g['gas_url']; }
+if ($req['action'] === 'diagRelay') {   // 原因調べ：Xserver から合言葉なしの POST が通るか
+  $c = curl_init($gasUrl);
+  curl_setopt_array($c, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => '{"action":"diag"}', CURLOPT_HTTPHEADER => ['Content-Type: text/plain;charset=utf-8'], CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_POSTREDIR => 0, CURLOPT_TIMEOUT => 60]);
+  $r = (string)curl_exec($c); $h = (string)parse_url((string)curl_getinfo($c, CURLINFO_EFFECTIVE_URL), PHP_URL_HOST); curl_close($c);
+  $j = json_decode($r, true);
+  out(is_array($j) && !empty($j['ok']) ? ['ok' => true] : ['ok' => false, 'error' => '行き先 ' . $h . ' ' . mb_substr(trim(preg_replace('/\s+/u', ' ', strip_tags($r))), 0, 60)]);
+}
 if ($req['action'] === 'ticket') {
   $exp = time() + 600;
   $p = rtrim(strtr(base64_encode(json_encode(['sid' => $user['sid'], 'name' => $user['name'], 'exp' => $exp], JSON_UNESCAPED_UNICODE)), '+/', '-_'), '=');
