@@ -7,18 +7,23 @@
 <title>ピース商会売上管理（テスト版）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;500;700&family=Noto+Sans+JP:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#FFFFFF;--ink:#1C2530;--sub:#5B6570;--line:#D9DDE1;--pri:#1656A5;--warn:#B3261E}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Old Mincho",serif;font-size:15px;line-height:2.1}
 header{display:flex;align-items:center;gap:14px;padding:18px 28px;border-bottom:1px solid var(--line)}
-header h1{margin:0;font-size:20px;font-weight:700}
+header h1{margin:0;font-family:"Noto Sans JP",sans-serif;font-size:26px;font-weight:700;line-height:1.4}
+header .ver{font-size:13px;color:var(--sub)}
 header .who{margin-left:auto;font-size:13px;color:var(--sub)}header .who a{color:var(--pri)}
 .badge{border:1px solid var(--warn);color:var(--warn);border-radius:3px;padding:0 8px;font-size:12px;line-height:22px}
-nav{display:flex;flex-wrap:wrap;gap:4px;padding:0 28px;border-bottom:1px solid var(--line)}
-nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;font:inherit;color:var(--sub);cursor:pointer}
-nav button[aria-selected="true"]{color:var(--pri);border-bottom-color:var(--pri);font-weight:700}
+/* タブは Chrome のタブ風（12/13 マスダさん指示）：灰色の帯に、選んだタブだけ白く本文とつながる */
+nav{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0;padding:8px 20px 0;background:#E8ECF0;border-bottom:1px solid var(--line)}
+nav button{position:relative;background:transparent;border:0;border-radius:10px 10px 0 0;padding:7px 18px;margin-bottom:-1px;font:inherit;font-size:14px;color:var(--sub);cursor:pointer;line-height:1.9}
+nav button+button::before{content:"";position:absolute;left:0;top:25%;height:50%;border-left:1px solid #B8C0C8}
+nav button:hover{background:#F3F5F7}
+nav button[aria-selected="true"]{background:#fff;color:var(--ink);font-weight:700;border:1px solid var(--line);border-bottom-color:#fff}
+nav button[aria-selected="true"]::before,nav button[aria-selected="true"]+button::before,nav button:hover::before,nav button:hover+button::before{display:none}
 main{padding:24px 28px 48px;max-width:1100px}
 h2{font-size:18px;margin:8px 0 16px}
 section{border-top:1px solid var(--line);padding:18px 0}
@@ -36,10 +41,22 @@ thead th,.list tr:first-child th,.lines tr:first-child th{background:#EAF2FB;col
 .err{color:var(--warn)}
 .drop{border:1px dashed var(--line);border-radius:8px;padding:28px;text-align:center;color:var(--sub);cursor:pointer}
 .drop.on{border-color:var(--pri);color:var(--pri)}
-.steps{display:flex;gap:0;margin:4px 0 18px;padding:0;list-style:none;font-size:13px;color:var(--sub)}
-.steps li{flex:1;border-top:3px solid var(--line);padding-top:4px;margin-right:6px}
-.steps li.done,.steps li.now{border-top-color:var(--pri);color:var(--ink)}
-.steps li.now{font-weight:700}
+/* 横のタイムライン（12/13 マスダさん指示）：丸＝段階、線＝つながり。済み＝青の丸にチェック、いま＝青の輪 */
+.tl{margin:4px 0 20px}
+.tl ol{display:flex;margin:0;padding:0;list-style:none}
+.tl li{flex:1;position:relative;text-align:center;font-size:13px;color:var(--sub);line-height:1.6}
+.tl li::before{content:"";position:absolute;top:13px;left:-50%;width:100%;height:3px;background:var(--line);z-index:0}
+.tl li:first-child::before{display:none}
+.tl li.done::before,.tl li.now::before{background:var(--pri)}
+.tl .dot{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:#fff;font-size:13px;color:var(--sub);margin-bottom:4px}
+.tl li.done .dot{background:var(--pri);border-color:var(--pri);color:#fff}
+.tl li.now .dot{border-color:var(--pri);color:var(--pri);box-shadow:0 0 0 4px #EAF2FB}
+.tl li.done,.tl li.now{color:var(--ink)}
+.tl li.now{font-weight:700}
+.tl li small{display:block;font-weight:400;color:var(--sub);font-size:12px}
+.tl .bar{height:6px;border-radius:3px;background:#EEF1F4;margin:10px 0 4px;overflow:hidden}
+.tl .bar i{display:block;height:100%;background:var(--pri)}
+.tl .pct{font-size:12px;color:var(--sub)}
 .list{max-width:none}.list td,.list th{padding:8px 10px;font-size:14px;vertical-align:top}
 .list th{width:auto}.list tr.sel td{background:#F3F6FA}.list tr{cursor:pointer}
 .same{border:1px solid var(--pri);border-radius:8px;padding:10px 14px;margin:10px 0;color:var(--pri);font-size:14px}
@@ -74,13 +91,13 @@ footer a.co:hover{text-decoration:underline}
 </style>
 </head>
 <body>
-<header><h1>ピース商会売上管理</h1><span class="badge">テスト版</span><span id="who" class="who"></span></header>
+<header><h1>有限会社ピース商会｜売上管理</h1><span id="appVer" class="ver">v01.17</span><span class="badge">テスト版</span><span id="who" class="who"></span></header>
 <nav id="tabs" role="tablist"></nav>
 <main id="view"></main>
-<footer><span id="appVer">v01.16</span>｜<a href="#admin" class="co">有限会社ピース商会</a> 売上管理（テスト版）</footer>
+<footer><a href="#admin" class="co">有限会社ピース商会</a> 売上管理（テスト版）</footer>
 
 <script>
-const VERSION = "v01.16";
+const VERSION = "v01.17";
 // 画面の一覧（全体設計書 6章の順）。土台の段ではホームと設定だけ動かす。
 const SCREENS = [
   ["home","ホーム"],["import","証憑を取り込む"],["price","売価を決める"],["issue","見積書・請求書を作る"],
@@ -116,7 +133,7 @@ async function api(action, payload = {}) {
 function showRelogin(url){
   const top = /^https:\/\//.test(url || "") ? url : "https://ns-scoring.vercel.app/";
   document.body.innerHTML = `<main style="max-width:28rem;margin:20vh auto;padding:2rem;border-top:1px solid #D9DDE1;border-bottom:1px solid #D9DDE1">
-    <h1 style="font-size:1.2rem">ピース商会売上管理</h1><p>テラから開き直してください。</p>
+    <h1 style="font-size:1.2rem">有限会社ピース商会｜売上管理</h1><p>テラから開き直してください。</p>
     <p>ログインの期限が切れました。</p><a href="${top}" style="display:inline-block;padding:6px 18px;border-radius:8px;background:#1656A5;color:#fff;text-decoration:none">テラを開く</a></main>`;
 }
 const USER = (document.querySelector('meta[name="psm-user"]') || {}).content || "";
@@ -193,15 +210,27 @@ const fileToB64 = f => new Promise((ok, ng) => { const r = new FileReader(); r.o
 const STATE = { wait:"読み取り待ち", reading:"読み取り中…", check:"確かめてください", saving:"保存中…", error:"うまくいきませんでした" };
 
 function impStep(){
-  if (!IMP.items.length) return 1;
+  if (!IMP.items.length) return IMP.savedN ? 5 : 1;   // 5＝全部保存できた
+  if (IMP.items.some(x => x.state === "saving")) return 4;
   if (IMP.items.some(x => x.state === "wait" || x.state === "reading")) return 2;
   return 3;
 }
 
+// 横のタイムライン。labels=[[名前, 補足]]、st=いまの段階(1から)、done=済みの割合(0〜100)
+function timeline(labels, st, pct, note){
+  const li = labels.map(([t, sub], i) => { const n = i + 1, cls = n < st ? "done" : n === st ? "now" : "";
+    return `<li class="${cls}"><span class="dot">${n < st ? "✓" : n}</span><br>${esc(t)}${sub ? `<small>${esc(sub)}</small>` : ""}</li>`; }).join("");
+  return `<div class="tl"><ol>${li}</ol><div class="bar"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></div><span class="pct">進み具合 ${Math.round(pct)}%${note ? "　" + esc(note) : ""}</span></div>`;
+}
+
 VIEWS.import = function(){
   const st = impStep();
-  const steps = ["証憑を置く","Claudeで読み取る","内容を確かめる","まとめて保存"].map((t,i) =>
-    `<li class="${i+1<st?"done":i+1===st?"now":""}">${i+1} ${t}</li>`).join("");
+  // 進み具合＝置いた分 25%＋読み取れた分 40%＋保存できた分 35%（保存できた物は一覧から外れるので数を別に持つ）
+  const saved = IMP.savedN || 0, left = IMP.items.length, all = left + saved;
+  const read = IMP.items.filter(x => x.state === "check" || x.state === "saving").length + saved;
+  const pct = !all ? 0 : 25 + (read / all) * 40 + (saved / all) * 35;
+  const steps = timeline([["証憑を置く", all ? all + "件" : ""],["Claudeで読み取る", all ? read + "/" + all + "件" : ""],["内容を確かめる",""],["まとめて保存", all ? saved + "/" + all + "件" : ""]],
+    st, pct, all ? `読み取り ${read}/${all}件・保存 ${saved}/${all}件` : "まず証憑を置いてください");
   const rows = IMP.items.map((x,i) => {
     const d = x.draft || {};
     return `<tr data-i="${i}" class="${i===IMP.sel?"sel":""}">
@@ -211,7 +240,7 @@ VIEWS.import = function(){
       <td>${x.same && x.same.length ? "<span style='color:var(--pri)'>同件の可能性</span>" : ""}</td></tr>`;
   }).join("");
   $("#view").innerHTML = `<h2>証憑を取り込む</h2>
-    <ol class="steps">${steps}</ol>
+    ${steps}
     <section>
       <div class="drop" id="drop">ここに証憑（PDF・画像）をまとめて置くか、押して選んでください<input type="file" id="pick" multiple accept="application/pdf,image/jpeg,image/png,image/gif,image/webp" hidden></div>
       <p class="hint">仕入額に数えるのは、請求書・領収書・レシートだけです。ほかの7種類は原本の保存と記録だけをします。</p>
@@ -237,6 +266,7 @@ VIEWS.import = function(){
 
 function addFiles(list){
   const ok = /^(application\/pdf|image\/(jpeg|png|gif|webp))$/;
+  if (!IMP.items.length) IMP.savedN = 0; // 前の一括が終わっていれば数え直す
   [...list].forEach(f => { if (ok.test(f.type)) IMP.items.push({ file: f, state: "wait", url: URL.createObjectURL(f) }); });
   IMP.msg = "";
   if (IMP.sel < 0 && IMP.items.length) IMP.sel = 0;
@@ -264,7 +294,7 @@ async function saveAll(){
   IMP.busy = true; let done = 0;
   for (const x of targets) {
     x.state = "saving"; VIEWS.import();
-    try { await api("saveEvidence", { fileId: x.fileId, fileName: x.file.name, draft: x.draft }); x.saved = true; done++; }
+    try { await api("saveEvidence", { fileId: x.fileId, fileName: x.file.name, draft: x.draft }); x.saved = true; done++; IMP.savedN = (IMP.savedN || 0) + 1; }
     catch (e) { x.state = "check"; x.error = e.message; }
   }
   IMP.items = IMP.items.filter(x => !x.saved); // 保存できた物は一覧から外す（Artifact版 v00.74 と同じ）
@@ -397,7 +427,9 @@ function drawPrice(){
   const sims = [10,15,20,25,30,35,40].map(r => { const p = c.cost > 0 ? roundPrice(c.cost / (1 - r/100), c.unit) : null;
     return { r, p, g: p != null ? p - c.cost : null, rr: p ? (p - c.cost) / p * 100 : null }; });
   $("#view").innerHTML = `<h2>売価を決める</h2>
-    <ol class="steps"><li class="${picked.length?"done":"now"}">1 証憑を選ぶ</li><li class="${picked.length && !c.price?"now":c.price?"done":""}">2 粗利率か売価を入れる</li><li class="${c.price?"now":""}">3 決める</li></ol>
+    ${(() => { const pst = !picked.length ? 1 : !c.price ? 2 : 3;
+      return timeline([["証憑を選ぶ", picked.length ? picked.length + "通" : ""],["粗利率か売価を入れる", c.rate != null ? c.rate.toFixed(1) + "%" : ""],["決める", c.price ? yen(c.price) : ""]],
+        pst, (pst - 1) * 33.3 + (pst === 3 ? 16.7 : 0), `売価を決める証憑 ${d["候補"].length}件・決めた売価 ${d["決めた売価"].length}件`); })()}
     ${PR.msg ? `<p>${esc(PR.msg)}</p>` : ""}
     <section><h2 style="font-size:16px">売価を決める証憑（請求書・領収書・レシートで、仕入額が残っている物）</h2>
       <div class="row"><input id="pQ" placeholder="仕入れ先・番号で探す" value="${esc(PR.q)}" style="max-width:320px"><span class="hint">${cands.length}件</span></div>
