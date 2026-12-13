@@ -30,7 +30,7 @@ if ($req['action'] === 'ticket') {
   $exp = time() + 600;
   $p = rtrim(strtr(base64_encode(json_encode(['sid' => $user['sid'], 'name' => $user['name'], 'exp' => $exp], JSON_UNESCAPED_UNICODE)), '+/', '-_'), '=');
   $sig = rtrim(strtr(base64_encode(hash_hmac('sha256', $p, (string)$cfg['gas_key'], true)), '+/', '-_'), '=');
-  out(['ok' => true, 'data' => ['gasUrl' => $gasUrl, 'ticket' => $p . '.' . $sig, 'exp' => $exp]]);
+  out(['ok' => true, 'data' => ['gasUrl' => $gasUrl, 'ticket' => $p . '.' . $sig, 'exp' => $exp, 'name' => $user['name'] ?: $user['sid']]]);
 }
 $body = json_encode(['key' => $cfg['gas_key'], 'action' => $req['action'], 'payload' => $req['payload'] ?? new stdClass(),
   'user' => ['staff_id' => $user['sid'], 'name' => $user['name']]], JSON_UNESCAPED_UNICODE);
