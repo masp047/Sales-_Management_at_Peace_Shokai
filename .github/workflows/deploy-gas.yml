@@ -66,7 +66,7 @@ jobs:
           # 画面と同じ POST でも答えるか（合言葉なしなので「合言葉が違う」というデータが返れば正常）
           P=$(curl -sL -H 'Content-Type: text/plain;charset=utf-8' --data '{"action":"ping"}' "https://script.google.com/macros/s/$DID/exec")
           echo "POST: $(echo "$P" | head -c 300)"
-          for n in 7 8 9 10 11; do
+          for n in 7 8 9 10 11 12; do
             curl -sL "https://script.google.com/macros/s/$DID/exec?diag=$n" > /tmp/d.html
             echo "diag $n: $(python3 -c "import re,html;t=open('/tmp/d.html').read();t=re.sub(r'(?is)<(script|style).*?</\\1>','',t);print(html.unescape(re.sub(r'\\s+',' ',re.sub(r'<[^>]+>',' ',t)))[:200])")"
           done

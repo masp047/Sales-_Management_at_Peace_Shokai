@@ -26,7 +26,10 @@ function diag_(n, id) {
     '10': function () { return Object.keys(homeSummary_()).length; },
     '11': function () { return ping_().fiscalYear; },
     // 12：ファイルを画面へ渡せるか（中身は返さず、種類と大きさだけ）
-    '12': function () { var r = fileData_({ id: id }); return r.mime + ' ' + r.base64.length; }
+    '12': function () {
+      if (!id) { var it = DriveApp.searchFiles("mimeType = 'application/pdf' and title contains '御請求書' and trashed = false"); if (!it.hasNext()) return 'PDFなし'; id = it.next().getId(); }
+      var r = fileData_({ id: id }); return r.mime + ' ' + r.base64.length;
+    }
   };
   var f = steps[String(n)] || steps['1'];
   try { return { step: String(n), ok: true, v: f() }; } catch (err) { return { step: String(n), ok: false, e: String(err.message || err).slice(0, 160) }; }
