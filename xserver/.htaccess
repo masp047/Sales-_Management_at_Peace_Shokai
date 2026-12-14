@@ -26,3 +26,11 @@ AddType application/manifest+json .webmanifest
 #AuthName "Peace Shokai"
 #AuthUserFile /home/（サーバーID）/（ドメイン）/public_html/（サブディレクトリ）/.htpasswd
 #Require valid-user
+
+# 請求書・見積書の PDF 用の書体（Zen Old Mincho, SIL OFL）と部品はしばらく取り置く
+AddType font/ttf .ttf
+<IfModule mod_headers.c>
+  <FilesMatch "\.(ttf)$">
+    Header set Cache-Control "max-age=2592000"
+  </FilesMatch>
+</IfModule>
