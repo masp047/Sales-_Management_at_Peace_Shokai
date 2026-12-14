@@ -95,7 +95,7 @@ function seedMaster_(master) {
   }
   // v01.05 で足した設定（なければ足す）
   var have = sh.getDataRange().getValues().map(function (r) { return r[0]; });
-  [['見積書番号の基準', 'MM260002'], ['売上報告書ID', '1oY3dqRjW1RBIw_WqN2xDBvOf753DZjOTGsSz1rwCjjE'], ['既定の販売区分', '卸売'], ['担当者', '増田']]
+  [['見積書番号の基準', 'MM260002'], ['売上報告書ID', APP.ENV === 'prod' ? REPORT_PROD_ID : REPORT_TEST_ID], ['既定の販売区分', '卸売'], ['担当者', '増田']]
     .forEach(function (kv) { if (have.indexOf(kv[0]) < 0) sh.appendRow([kv[0], kv[1], new Date()]); });
   var bill = master.getSheetByName('マスタ_請求先');
   if (bill.getLastRow() < 2) {
@@ -169,7 +169,7 @@ function deleteTestData() {
   if (!id) { Logger.log('テスト版のフォルダは登録されていません（もう片づけ済みです）'); return; }
   var root = DriveApp.getFolderById(id);
   if (root.getName().indexOf('_テスト版') < 0) throw new Error('テスト版のフォルダではないので止めました：' + root.getName());
-  if (id === NEVER_TOUCH_ID) throw new Error('本物の売上報告書には触れません');
+  if (id === REPORT_PROD_ID) throw new Error('本物の売上報告書には触れません');
   root.setTrashed(true);
   // 月次の自動実行の予約も外す（フォルダがないと動けないため）
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'monthlyJob') ScriptApp.deleteTrigger(t); });
