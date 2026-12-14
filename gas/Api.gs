@@ -22,7 +22,7 @@ function diag_(n, id) {
     '6': function () { return DriveApp.getFolderById(prop_('ROOT_FOLDER_ID')).getName().length; },
     '7': function () { return Object.keys(getIndex_(fiscalYear_(new Date()))).length; },
     '8': function () { return reportStatus_() ? 1 : 0; },
-    '9': function () { return canOpenFile_(REPORT_DEFAULT_ID); },
+    '9': function () { return canOpenFile_(reportId_()); },
     '10': function () { return Object.keys(homeSummary_()).length; },
     '11': function () { return ping_().fiscalYear; },
     // 12：ファイルを画面へ渡せるか（中身は返さず、種類と大きさだけ）

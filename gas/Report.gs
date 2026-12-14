@@ -2,12 +2,20 @@
  * 月次報告書（全体設計書 8章）
  * - 売上報告書のExcelシートと同じ形の月シート「YYYY-MM_ピース商会売上報告書」を作る。
  * - 対象はその月の1日〜末日の請求書（取消を除く）。作る日は月末日、休日なら次の営業日。
- * - 書き込み先は「売上報告書ID」（テスト版はテスト用スプシ版）。本物の xlsm には触れない。
+ * - 書き込み先は「売上報告書ID」。本番は本物の「ピース商会売上報告書.xlsm」に直接書く（2026-12-14 マスダさん決定）。
+ *   xlsm に書くときは、毎回先に同じフォルダへ控えを保存する（Xlsx.gs）。
  * - ルール（2026-12-12 マスダさん）：①同名シートがあれば警告して確認 ②「2．売上詳細」の明細行のセルだけ書く
  *   ③計算式のセルには書かない ④書いた後に確認できるようにする（画面で明細を表示）
  */
-var REPORT_DEFAULT_ID = '1oY3dqRjW1RBIw_WqN2xDBvOf753DZjOTGsSz1rwCjjE'; // テスト用スプシ版
-var NEVER_TOUCH_ID = '1aTHnHcX30seVwDsnIctRsi9G5zvrPv2O';                // 本物の xlsm（絶対に更新しない）
+var REPORT_TEST_ID = '1oY3dqRjW1RBIw_WqN2xDBvOf753DZjOTGsSz1rwCjjE';   // テスト用スプシ版
+var REPORT_PROD_ID = '1aTHnHcX30seVwDsnIctRsi9G5zvrPv2O';               // 本番の売上報告書（xlsm）
+
+/** 書き込み先の ID。本番では、未設定やテスト用のままなら本番の xlsm にする */
+function reportId_() {
+  var id = String(settings_()['売上報告書ID'] || '');
+  if (APP.ENV === 'prod' && (!id || id === REPORT_TEST_ID)) return REPORT_PROD_ID;
+  return id || (APP.ENV === 'prod' ? REPORT_PROD_ID : REPORT_TEST_ID);
+}
 
 function settings_() {
   var o = {};
@@ -57,9 +65,17 @@ function reportRows_(ym) {
 function runReport_(p) {
   var ym = String(p.ym || '');
   if (!/^\d{4}-\d{2}$/.test(ym)) throw new Error('月を YYYY-MM で指定してください');
-  var id = String(settings_()['売上報告書ID'] || REPORT_DEFAULT_ID);
-  if (id === NEVER_TOUCH_ID) throw new Error('本物の売上報告書（xlsm）には書き込みません');
-  if (!canOpenFile_(id)) throw new Error('売上報告書のスプレッドシートを開けません。GAS の持ち主（drive-mgr）に編集の共有をしてください');
+  var id = reportId_();
+  if (!canOpenFile_(id)) throw new Error('売上報告書を開けません。GAS の持ち主（drive-mgr）に編集の共有をしてください');
+  var file = DriveApp.getFileById(id);
+  if (isXlsxFile_(file)) {
+    var xrows = reportRows_(ym);
+    var xr = writeXlsxReport_(id, ym, xrows, !!p.overwrite);
+    if (xr.exists) return xr;
+    props_().setProperty('LAST_REPORT', JSON.stringify({ ym: ym, at: new Date().toISOString(), count: xrows.length, backup: xr.backup }));
+    xr.rows = xrows;
+    return xr;
+  }
   var book = SpreadsheetApp.openById(id);
   var name = reportSheetName_(ym);
   var sh = book.getSheetByName(name);
@@ -201,16 +217,23 @@ function reportStatus_() {
     var n = new Date(today.getFullYear(), today.getMonth() + 1, 1);
     ym = Utilities.formatDate(n, 'Asia/Tokyo', 'yyyy-MM'); day = reportDayOf_(ym);
   }
-  var id = String(settings_()['売上報告書ID'] || REPORT_DEFAULT_ID);
+  var id = reportId_();
   // 注意：GAS の持ち主が開けないファイルを openById すると、try でも止められず、
   // Web アプリ全体が「アクセスする権限がありません」のページになる。先に開けるかを確かめる。
-  var sheets = [], canOpen = canOpenFile_(id);
-  if (canOpen) { try { sheets = SpreadsheetApp.openById(id).getSheets().map(function (s) { return s.getName(); }).filter(function (n) { return /_ピース商会売上報告書$/.test(n); }); } catch (e) {} }
+  var sheets = [], canOpen = canOpenFile_(id), url = 'https://docs.google.com/spreadsheets/d/' + id + '/edit', kind = 'スプレッドシート', fname = '';
+  if (canOpen) {
+    try {
+      var f = DriveApp.getFileById(id); fname = f.getName();
+      if (isXlsxFile_(f)) { kind = 'xlsm'; url = f.getUrl(); sheets = xlsxSheetNames_(f); }
+      else sheets = SpreadsheetApp.openById(id).getSheets().map(function (s) { return s.getName(); });
+      sheets = sheets.filter(function (n) { return /_ピース商会売上報告書$/.test(n); });
+    } catch (e) {}
+  }
   return {
     次の対象月: ym, 次の作成日: Utilities.formatDate(day, 'Asia/Tokyo', 'yyyy-MM-dd'),
     自動実行: ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'monthlyJob'; }),
     自動実行オン: autoReportOn_(),
-    前回: JSON.parse(prop_('LAST_REPORT') || 'null'), 書き込み先: 'https://docs.google.com/spreadsheets/d/' + id + '/edit', 月シート: sheets, 開ける: canOpen
+    前回: JSON.parse(prop_('LAST_REPORT') || 'null'), 書き込み先: url, 書き込み先の種類: kind, 書き込み先の名前: fname, 月シート: sheets, 開ける: canOpen
   };
 }
 
