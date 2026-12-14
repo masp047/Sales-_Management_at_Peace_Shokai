@@ -3,7 +3,7 @@
  * xlsm は zip にまとめた XML なので、GAS で開いて XML を書き換え、もう一度 zip にして同じファイルへ上書きする。
  * - 書く前に、毎回同じフォルダへ控え（写し）を保存する。
  * - 月シートが無ければ、いちばん新しい月シートを写して先頭に足す（シート名「YYYY-MM_ピース商会売上報告書」）。
- * - 書くのは「2．売上詳細」の明細行（「No.」の行と「合計」の行の間）の、計算式のないセルだけ。ほかは変えない。
+ * - 書くのは「2．売上詳細」の明細行（「No.」の行と「合計」の行の間）の、計算式のないセルと、上の「対象期間」の日付2つ（その月の1日〜末日）だけ。ほかは変えない。
  * - Excel で開いたときに計算をやり直すよう、ブックに fullCalcOnLoad を付ける。
  * xlsxMonth_ などの XML を扱う関数は GAS の機能を使わない（手元のテストでも同じ物を動かすため）。
  */
@@ -168,6 +168,39 @@ function xlWriteDetail_(sheetXml, strs, rows) {
   });
 }
 
+/** 月の初日と末日（'YYYY-MM-DD'） */
+function xlMonthRange_(name) {
+  var m = String(name).match(/^(\d{4})-(\d{2})/); if (!m) return null;
+  var y = Number(m[1]), mo = Number(m[2]), last = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+  return [m[1] + '-' + m[2] + '-01', m[1] + '-' + m[2] + '-' + (last < 10 ? '0' : '') + last];
+}
+
+/**
+ * 「対象期間」の日付2つを、その月の1日と末日にする（2026-12-14 マスダさん指示）。
+ * 「対象期間」と書かれたセルより右で、計算式のない数値（日付）のセルを順に2つ書き換える。見つからなければ何もしない。
+ */
+function xlWritePeriod_(sheetXml, strs, ym) {
+  var range = xlMonthRange_(ym); if (!range) return sheetXml;
+  var rowRe = /<row\s[^>]*?(?:\/>|>[\s\S]*?<\/row>)/g, done = false;
+  return sheetXml.replace(rowRe, function (x) {
+    if (done) return x;
+    var open = x.match(/^<row\s[^>]*?\/?>/)[0];
+    if (/\/>$/.test(open)) return x;
+    var cells = xlCells_(x.slice(open.length).replace(/<\/row>$/, ''));
+    var li = -1;
+    cells.forEach(function (c, i) { if (li < 0 && xlCellText_(c.xml, strs) === '対象期間') li = i; });
+    if (li < 0) return x;
+    var k = 0;
+    for (var i = li + 1; i < cells.length && k < 2; i++) {
+      var c = cells[i], t = xlAttr_(c.xml.match(/^<c\s[^>]*?\/?>/)[0], 't');
+      if (c.hasF || t || !/<v>/.test(c.xml)) continue;
+      c.xml = xlMakeCell_(c.ref, c.s, range[k], true); k++;
+    }
+    done = true;
+    return open + cells.map(function (c) { return c.xml; }).join('') + '</row>';
+  });
+}
+
 /**
  * 月シートを用意して書く（files を書き換える）。
  * 返り値 { exists:true, sheet } または { files, sheet, created }
@@ -215,7 +248,7 @@ function xlsxMonth_(files, name, rows, overwrite) {
     cur = { name: name, path: path };
     created = true;
   }
-  files[cur.path] = xlWriteDetail_(files[cur.path], strs, rows);
+  files[cur.path] = xlWritePeriod_(xlWriteDetail_(files[cur.path], strs, rows), strs, name);
   // 開いたときに計算をやり直す
   var w = files['xl/workbook.xml'];
   if (/<calcPr\b[^>]*fullCalcOnLoad=/.test(w)) w = w.replace(/fullCalcOnLoad="[^"]*"/, 'fullCalcOnLoad="1"');

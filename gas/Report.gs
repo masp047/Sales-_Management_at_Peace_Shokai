@@ -123,6 +123,17 @@ function runReport_(p) {
       c0 = c1 + 1;
     }
   }
+  // 「対象期間」をその月の1日〜末日にする（2026-12-14 マスダさん指示）
+  var top = sh.getRange(1, 1, Math.max(1, start), width), tv = top.getValues(), tf = top.getFormulas();
+  for (var pr = 0; pr < tv.length; pr++) {
+    var pc = tv[pr].map(String).indexOf('対象期間'); if (pc < 0) continue;
+    var y0 = Number(ym.slice(0, 4)), m0 = Number(ym.slice(5, 7)), ds = [new Date(y0, m0 - 1, 1), new Date(y0, m0, 0)], k0 = 0;
+    for (var cc = pc + 1; cc < width && k0 < 2; cc++) {
+      if (tf[pr][cc] || !(tv[pr][cc] instanceof Date)) continue;
+      sh.getRange(pr + 1, cc + 1).setValue(ds[k0]); k0++;
+    }
+    break;
+  }
   SpreadsheetApp.flush();
   props_().setProperty('LAST_REPORT', JSON.stringify({ ym: ym, at: new Date().toISOString(), count: rows.length }));
   return { sheet: name, count: rows.length, url: book.getUrl() + '#gid=' + sh.getSheetId(), rows: rows };
