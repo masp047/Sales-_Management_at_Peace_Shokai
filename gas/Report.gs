@@ -2,12 +2,20 @@
  * 月次報告書（全体設計書 8章）
  * - 売上報告書のExcelシートと同じ形の月シート「YYYY-MM_ピース商会売上報告書」を作る。
  * - 対象はその月の1日〜末日の請求書（取消を除く）。作る日は月末日、休日なら次の営業日。
- * - 書き込み先は「売上報告書ID」（テスト版はテスト用スプシ版）。本物の xlsm には触れない。
+ * - 書き込み先は「売上報告書ID」。本番は本物の「ピース商会売上報告書.xlsm」に直接書く（2026-12-14 マスダさん決定）。
+ *   xlsm に書くときは、毎回先に同じフォルダへ控えを保存する（Xlsx.gs）。
  * - ルール（2026-12-12 マスダさん）：①同名シートがあれば警告して確認 ②「2．売上詳細」の明細行のセルだけ書く
  *   ③計算式のセルには書かない ④書いた後に確認できるようにする（画面で明細を表示）
  */
-var REPORT_DEFAULT_ID = '1oY3dqRjW1RBIw_WqN2xDBvOf753DZjOTGsSz1rwCjjE'; // テスト用スプシ版
-var NEVER_TOUCH_ID = '1aTHnHcX30seVwDsnIctRsi9G5zvrPv2O';                // 本物の xlsm（絶対に更新しない）
+var REPORT_TEST_ID = '1oY3dqRjW1RBIw_WqN2xDBvOf753DZjOTGsSz1rwCjjE';   // テスト用スプシ版
+var REPORT_PROD_ID = '1aTHnHcX30seVwDsnIctRsi9G5zvrPv2O';               // 本番の売上報告書（xlsm）
+
+/** 書き込み先の ID。本番では、未設定やテスト用のままなら本番の xlsm にする */
+function reportId_() {
+  var id = String(settings_()['売上報告書ID'] || '');
+  if (APP.ENV === 'prod' && (!id || id === REPORT_TEST_ID)) return REPORT_PROD_ID;
+  return id || (APP.ENV === 'prod' ? REPORT_PROD_ID : REPORT_TEST_ID);
+}
 
 function settings_() {
   var o = {};
@@ -57,8 +65,17 @@ function reportRows_(ym) {
 function runReport_(p) {
   var ym = String(p.ym || '');
   if (!/^\d{4}-\d{2}$/.test(ym)) throw new Error('月を YYYY-MM で指定してください');
-  var id = String(settings_()['売上報告書ID'] || REPORT_DEFAULT_ID);
-  if (id === NEVER_TOUCH_ID) throw new Error('本物の売上報告書（xlsm）には書き込みません');
+  var id = reportId_();
+  if (!canOpenFile_(id)) throw new Error('売上報告書を開けません。GAS の持ち主（drive-mgr）に編集の共有をしてください');
+  var file = DriveApp.getFileById(id);
+  if (isXlsxFile_(file)) {
+    var xrows = reportRows_(ym);
+    var xr = writeXlsxReport_(id, ym, xrows, !!p.overwrite);
+    if (xr.exists) return xr;
+    props_().setProperty('LAST_REPORT', JSON.stringify({ ym: ym, at: new Date().toISOString(), count: xrows.length, backup: xr.backup }));
+    xr.rows = xrows;
+    return xr;
+  }
   var book = SpreadsheetApp.openById(id);
   var name = reportSheetName_(ym);
   var sh = book.getSheetByName(name);
@@ -106,6 +123,17 @@ function runReport_(p) {
       c0 = c1 + 1;
     }
   }
+  // 「対象期間」をその月の1日〜末日にする（2026-12-14 マスダさん指示）
+  var top = sh.getRange(1, 1, Math.max(1, start), width), tv = top.getValues(), tf = top.getFormulas();
+  for (var pr = 0; pr < tv.length; pr++) {
+    var pc = tv[pr].map(String).indexOf('対象期間'); if (pc < 0) continue;
+    var y0 = Number(ym.slice(0, 4)), m0 = Number(ym.slice(5, 7)), ds = [new Date(y0, m0 - 1, 1), new Date(y0, m0, 0)], k0 = 0;
+    for (var cc = pc + 1; cc < width && k0 < 2; cc++) {
+      if (tf[pr][cc] || !(tv[pr][cc] instanceof Date)) continue;
+      sh.getRange(pr + 1, cc + 1).setValue(ds[k0]); k0++;
+    }
+    break;
+  }
   SpreadsheetApp.flush();
   props_().setProperty('LAST_REPORT', JSON.stringify({ ym: ym, at: new Date().toISOString(), count: rows.length }));
   return { sheet: name, count: rows.length, url: book.getUrl() + '#gid=' + sh.getSheetId(), rows: rows };
@@ -115,13 +143,47 @@ function runReport_(p) {
 function isHoliday_(d) {
   var w = d.getDay();
   if (w === 0 || w === 6) return true;
+  if (isJpHoliday_(d)) return true;   // 祝日は計算で出す（Google カレンダーは使わない：会社のアカウントで無効のため）
   var key = Utilities.formatDate(d, 'Asia/Tokyo', 'yyyy-MM-dd');
-  var closed = readTable_(SpreadsheetApp.openById(prop_('MASTER_ID')), 'マスタ_休業日').some(function (r) { return String(r['日付']) === key; });
-  if (closed) return true;
-  try {
-    var cal = CalendarApp.getCalendarById('ja.japanese#holiday@group.v.calendar.google.com');
-    if (cal && cal.getEventsForDay(d).length) return true;
-  } catch (e) {}
+  return readTable_(SpreadsheetApp.openById(prop_('MASTER_ID')), 'マスタ_休業日').some(function (r) {
+    var v = r['日付'];
+    return (v instanceof Date ? Utilities.formatDate(v, 'Asia/Tokyo', 'yyyy-MM-dd') : String(v)) === key;
+  });
+}
+
+/** 日本の祝日か（祝日法どおりに計算。振替休日・国民の休日を含む。2020年以降の決まり） */
+function isJpHoliday_(d) {
+  var y = d.getFullYear(), m = d.getMonth() + 1, day = d.getDate();
+  if (baseJpHoliday_(y, m, day)) return true;
+  // 振替休日：祝日が日曜なら、その後の最初の祝日でない日
+  if (d.getDay() !== 0) {
+    var k = new Date(y, m - 1, day - 1);
+    while (baseJpHoliday_(k.getFullYear(), k.getMonth() + 1, k.getDate())) {
+      if (k.getDay() === 0) return true;
+      k = new Date(k.getFullYear(), k.getMonth(), k.getDate() - 1);
+    }
+  }
+  // 国民の休日：前後が祝日にはさまれた平日
+  var a = new Date(y, m - 1, day - 1), b = new Date(y, m - 1, day + 1);
+  return d.getDay() !== 0 && baseJpHoliday_(a.getFullYear(), a.getMonth() + 1, a.getDate()) && baseJpHoliday_(b.getFullYear(), b.getMonth() + 1, b.getDate());
+}
+
+function baseJpHoliday_(y, m, d) {
+  var nthMon = function (n) { var first = new Date(y, m - 1, 1).getDay(); return 1 + ((8 - first) % 7) + (n - 1) * 7; };
+  var spring = Math.floor(20.8431 + 0.242194 * (y - 1980) - Math.floor((y - 1980) / 4));
+  var autumn = Math.floor(23.2488 + 0.242194 * (y - 1980) - Math.floor((y - 1980) / 4));
+  switch (m) {
+    case 1: return d === 1 || d === nthMon(2);
+    case 2: return d === 11 || d === 23;
+    case 3: return d === spring;
+    case 4: return d === 29;
+    case 5: return d === 3 || d === 4 || d === 5;
+    case 7: return d === nthMon(3);
+    case 8: return d === 11;
+    case 9: return d === nthMon(3) || d === autumn;
+    case 10: return d === nthMon(2);
+    case 11: return d === 3 || d === 23;
+  }
   return false;
 }
 
@@ -135,6 +197,8 @@ function reportDayOf_(ym) {
 
 /** 毎日の自動実行（夜23時台）。今日が作る日なら、対象月の報告書を作る。同名シートがあれば作らない。 */
 function monthlyJob() {
+  // 管理の設定「月次報告の自動実行」がオフなら何もしない（画面の月次報告書タブで切り替える。v01.37）
+  if (!autoReportOn_()) { Logger.log('月次報告の自動実行はオフのため作りませんでした'); return; }
   var today = new Date(), t = Utilities.formatDate(today, 'Asia/Tokyo', 'yyyy-MM-dd');
   var thisYm = Utilities.formatDate(today, 'Asia/Tokyo', 'yyyy-MM');
   var prev = new Date(today.getFullYear(), today.getMonth() - 1, 1);
@@ -145,6 +209,9 @@ function monthlyJob() {
     Logger.log(r.exists ? ym + ' は作成済みのため作りませんでした' : ym + ' の月次報告書を作りました（' + r.count + '件）');
   });
 }
+
+/** 自動実行のオン/オフ（マスタ_設定「月次報告の自動実行」。未設定はオン） */
+function autoReportOn_() { return String(settings_()['月次報告の自動実行'] || 'オン') !== 'オフ'; }
 
 /** 自動実行を入れる（GASエディタで1回だけ実行） */
 function installMonthlyTrigger() {
@@ -161,14 +228,29 @@ function reportStatus_() {
     var n = new Date(today.getFullYear(), today.getMonth() + 1, 1);
     ym = Utilities.formatDate(n, 'Asia/Tokyo', 'yyyy-MM'); day = reportDayOf_(ym);
   }
-  var id = String(settings_()['売上報告書ID'] || REPORT_DEFAULT_ID);
-  var sheets = [];
-  try { sheets = SpreadsheetApp.openById(id).getSheets().map(function (s) { return s.getName(); }).filter(function (n) { return /_ピース商会売上報告書$/.test(n); }); } catch (e) {}
+  var id = reportId_();
+  // 注意：GAS の持ち主が開けないファイルを openById すると、try でも止められず、
+  // Web アプリ全体が「アクセスする権限がありません」のページになる。先に開けるかを確かめる。
+  var sheets = [], canOpen = canOpenFile_(id), url = 'https://docs.google.com/spreadsheets/d/' + id + '/edit', kind = 'スプレッドシート', fname = '';
+  if (canOpen) {
+    try {
+      var f = DriveApp.getFileById(id); fname = f.getName();
+      if (isXlsxFile_(f)) { kind = 'xlsm'; url = f.getUrl(); sheets = xlsxSheetNames_(f); }
+      else sheets = SpreadsheetApp.openById(id).getSheets().map(function (s) { return s.getName(); });
+      sheets = sheets.filter(function (n) { return /_ピース商会売上報告書$/.test(n); });
+    } catch (e) {}
+  }
   return {
     次の対象月: ym, 次の作成日: Utilities.formatDate(day, 'Asia/Tokyo', 'yyyy-MM-dd'),
     自動実行: ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'monthlyJob'; }),
-    前回: JSON.parse(prop_('LAST_REPORT') || 'null'), 書き込み先: 'https://docs.google.com/spreadsheets/d/' + id + '/edit', 月シート: sheets
+    自動実行オン: autoReportOn_(),
+    前回: JSON.parse(prop_('LAST_REPORT') || 'null'), 書き込み先: url, 書き込み先の種類: kind, 書き込み先の名前: fname, 月シート: sheets, 開ける: canOpen
   };
+}
+
+/** GAS の持ち主がそのファイルを開けるか（openById の前に必ず確かめる） */
+function canOpenFile_(id) {
+  try { DriveApp.getFileById(id).getName(); return true; } catch (e) { return false; }
 }
 
 function previewReport_(p) { return { rows: reportRows_(String(p.ym)) }; }

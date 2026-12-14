@@ -1,0 +1,36 @@
+# 最初に開くのはログイン確認つきの index.php
+DirectoryIndex index.php
+
+# 設定ファイル・共通部品・画面本体は外から直接開けない
+<FilesMatch "^(config\.php|config\.sample\.php|_sso\.php|_gas\.php|_app\.html|index\.html|\.htpasswd)$">
+  Require all denied
+</FilesMatch>
+Options -Indexes
+
+# PWA：manifest の種類、sw.js はいつも最新を取りに行く
+AddType application/manifest+json .webmanifest
+<IfModule mod_headers.c>
+  <FilesMatch "^(sw\.js|manifest\.webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
+# 通行証がほかのサイトへ漏れないように
+<IfModule mod_headers.c>
+  Header always set Referrer-Policy "no-referrer"
+</IfModule>
+
+# ログインはテラ（T.E.R.R.A.）の通行証で行う（sso.html → sso.php）。
+# 移行が終わるまで Basic 認証も重ねたい場合だけ、下の行を有効にする（テラから開いたときも先に Basic 認証が出ます）。
+#AuthType Basic
+#AuthName "Peace Shokai"
+#AuthUserFile /home/（サーバーID）/（ドメイン）/public_html/（サブディレクトリ）/.htpasswd
+#Require valid-user
+
+# 請求書・見積書の PDF 用の書体（Zen Old Mincho, SIL OFL）と部品はしばらく取り置く
+AddType font/ttf .ttf
+<IfModule mod_headers.c>
+  <FilesMatch "\.(ttf)$">
+    Header set Cache-Control "max-age=2592000"
+  </FilesMatch>
+</IfModule>

@@ -1,0 +1,71 @@
+# Xserver（テスト版 peace-sales）へ自動で上げる。
+# FTP の接続先・ユーザー・パスワードは GitHub の Secrets にだけ置く（リポジトリには書かない）。
+#   XSERVER_FTP_HOST  例: sv12345.xbiz.ne.jp
+#   XSERVER_FTP_USER  peace-sales 専用の FTP アカウント
+#   XSERVER_FTP_PASS
+#   XSERVER_FTP_DIR   上げ先のフォルダ（専用アカウントなら空のままでよい）。空なら /
+# config.php はサーバーにだけあり、ここでは上げも消しもしない。
+name: Xserver に上げる
+
+on:
+  push:
+    branches: [main, claude/project-thread-s2izz8]
+    paths: ["xserver/**", ".github/workflows/deploy-xserver.yml"]
+  workflow_dispatch:
+
+concurrency: { group: deploy-xserver, cancel-in-progress: false }
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v4
+      - name: 準備
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+      - name: FTPS で上げる
+        env:
+          HOST: ${{ secrets.XSERVER_FTP_HOST }}
+          USER: ${{ secrets.XSERVER_FTP_USER }}
+          PASS: ${{ secrets.XSERVER_FTP_PASS }}
+          DIR:  ${{ secrets.XSERVER_FTP_DIR }}
+          DID:  ${{ secrets.GAS_DEPLOYMENT_ID }}
+        run: |
+          # GAS の呼び先を、GAS の自動更新と同じデプロイ ID から作る（config.php の gas_url より優先）
+          if [ -n "$DID" ]; then printf "<?php return ['gas_url' => 'https://script.google.com/macros/s/%s/exec'];\n" "$DID" > xserver/_gas.php; fi
+          if [ -z "$HOST" ] || [ -z "$USER" ] || [ -z "$PASS" ]; then echo "Secrets がまだ入っていません"; exit 1; fi
+          H=$(printf '%s' "$HOST" | sed -E 's#^[a-zA-Z]+://##; s#/.*$##; s/[[:space:]]//g')   # 書き方の揺れ（https:// や末尾の / ）を直す
+          echo "接続先: ftp://${H%%.*}.…"
+          lftp -u "$USER","$PASS" "ftp://$H" -e "
+            set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate yes; set net:max-retries 2; set net:timeout 30;
+            cd ${DIR:-/};
+            echo 置き場所の候補を探す; pwd;
+            cls -1;
+            bye" | tee /tmp/ls.txt
+          # config.php がある場所だけを正しい置き場所とみなす（間違った場所に上げないため）
+          T=""
+          for d in "." "public_html/peace-sales" "xb014135.xbiz.jp/public_html/peace-sales"; do
+            if lftp -u "$USER","$PASS" "ftp://$H" -e "set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate yes; cd ${DIR:-/}; cd $d && cls -1 config.php; bye" 2>/dev/null | grep -q '^config.php$'; then T="$d"; break; fi
+          done
+          if [ -z "$T" ]; then echo "::error::config.php のある peace-sales が見つかりません。FTP アカウントの接続先ディレクトリを確かめてください"; exit 1; fi
+          echo "上げ先: $T"
+          # 一度だけの後片付け：最初の数回に誤ってホームの直下に上げた、このシステムのファイルだけを消す（公開場所ではない）
+          if [ "$T" != "." ]; then
+            lftp -u "$USER","$PASS" "ftp://$H" -e "set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate yes; set cmd:fail-exit no; cd ${DIR:-/};
+              rm -f .htaccess _app.html _gas.php _sso.php api.php index.php logout.php manifest.webmanifest offline.html sso.html sso.php sw.js test-login.php icons/apple-touch-icon.png icons/icon-192.png icons/icon-512.png icons/maskable-512.png; rmdir icons; cls -1; bye"
+          fi
+          lftp -u "$USER","$PASS" "ftp://$H" -e "
+            set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate yes; set net:max-retries 2; set net:timeout 30;
+            cd ${DIR:-/}; cd $T;
+            mirror -R --verbose --no-perms --exclude-glob config.php --exclude-glob config.sample.php xserver/ ./;
+            bye"
+      - name: 上がったか確かめる
+        env:
+          SITE: https://xb014135.xbiz.jp/peace-sales/
+        run: |
+          code() { curl -s -o /dev/null -w "%{http_code}" "$SITE$1"; }
+          M=$(code manifest.webmanifest); C=$(code config.php); A=$(code _app.html)
+          echo "manifest: $M  config.php（403 が正しい）: $C  _app.html（403 が正しい）: $A"
+          if [ "$M" = 401 ]; then echo "::notice::アクセス制限（Basic 認証）がかかっているため、外からの確認はとばしました"; exit 0; fi
+          [ "$M" = 200 ] && [ "$C" = 403 ] && [ "$A" = 403 ]
+          curl -s "${SITE}sw.js" | grep -o 'VERSION = "[^"]*"'

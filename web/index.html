@@ -4,20 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>ピース商会売上管理（テスト版）</title>
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAEjklEQVR42u2XS2hUZxTHf+f77p2ZPCbV0tqWNlWK1C6ElgotJmlisLi01phpRSgu3HQvFAphmtASpA+6qrUbX5TKRCeDuOim1YyaobtCoaboTqUSBDWPGec+vtPFTGJMTTpSFQTP9uOe8z//8z+PC0/scbZcDptVzCMPrIpks3cC53LYR5e13glWKLH12C+8/n+AyP1kDYgI7ugYL7QkGDKwJ4q4aS3Dv1/h28EMQS6H7e/HiaCN+DWN1loEFcGdOM+O1gTnPMue8gwuClnheex74yWKI0U2ZzLEImijbCzPgCIKiKA//Ux7Ms2wtewKqhAExMZgVVFVXKoJiwKWH6bLDO1+l6to3f8ybCwFQFQRIzinSP4sfdbnGzG0z07hRAC5mz1VnCrS2obguBxU2bujhxERVBVTL4n+Zwnq1KkI7vscT4mgzvFmIkn7zDRVMZjFwamxZIxBpqcIvATtsfKqCHrwICtEcHDvsixkQHKKyQgxIPmzfIJl9+0yPUmLHykXFVKq6JLMKWosojAdT/NKKomRVoqqHOnrZBhBc4rN1AHNMzCXdUaI8+O8NTrOGbEMNzWxzvP4sK+XK8ZyyU9AHcAS8VE/AZ7HxK6tXI+b+CDVzDpj+SJfYqxQ5O16gvNsmGwWk8kQHzhJc36cIRdTBLorZapBFWd9OlDEWiY8by7O0gA8D8TwFyBW6AwDXHmWqsA7kTBWGGfowEmaMxnirGLM4CDu+Hm6n19F0fMZCAOSlTIx4McxRuBlBA1DJsUuD0BAxUD1NpOAqmF1HGEE/EqZOAhIWp+B51ZRPDZG96DgTKHEvqYUY0GVDVM3iOoCtHVl42LSAJGj0tDUUjDCLAAxadV5kVoBnbpJGAZsaG1hLF9inwlD8uVZRv0EJJJ4TnGL0grrYrGNzlanJOpYooVPzuH8BL7nQ+U2BWIKXn83vwHbT4zzkefzeSpF+8wUTsFZg1FlEiCRYIVqYwx4Hk8DeJZJTG1GoJBuwzrHZacM9HdxeF6EWcX0dXCkGtIZhhxtbsVYD89YXBTyZ31irIkjQJaZnoqJIvA9VgPEEReswVkPr7kVE4UcrQR0bu/gcDZbiy0Lt1y9Rcif4z1VvmpOs/bWLXrWtlC6NMVVY3k2ClFZGoTzPEwUc21CaH8Nulau5PTsDBetZe+2jZxcHEuW23hJYVumm/25M2y1HqPVCohZfoGpEqdSUA3ZtrOXU8eLfOxiRjO9XNPa8aILN6W3aJzq3JDI9PA3sL8urM3pNky1SqxKPNcl/0q/9mZa25D4Br3AqR3dNR/1jRov/uaejkZGUFVk0ya8NWvgxdWUAkdoLR2+jx8GtXE9XwrFOUVb0lhjuVmt8Jk6vswdImQT3plD6Pr1i7rrfg+SujY2quHrhM/Gmaka3VrrEOsnII4oBGU+3bmFC436bPSglJxit3dRuv4HPXHEQDJBJdWETaex1nJJHJm+Lt7fuYULC8+2B34Fz3GW+5UNhRLFE+f57sfTPAOQ1VprPey7VO6117On7xb0Q7e5/4FsFqN6f1p6oGw8+T177O0fy8wA9kC7LX0AAAAASUVORK5CYII=">
+<title>ピース商会売上管理</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;500;700&family=Noto+Sans+JP:wght@700&display=swap" rel="stylesheet">
+<!-- 処理中のしるし（ldrs の quantum、12/13 マスダさん指示） -->
+<script type="module" src="https://cdn.jsdelivr.net/npm/ldrs@1.1.9/dist/auto/quantum.js"></script>
 <style>
 :root{--bg:#FFFFFF;--ink:#1C2530;--sub:#5B6570;--line:#D9DDE1;--pri:#1656A5;--warn:#B3261E}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",sans-serif;font-size:15px;line-height:2.1}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Old Mincho",serif;font-size:15px;line-height:2.1}
 header{display:flex;align-items:center;gap:14px;padding:18px 28px;border-bottom:1px solid var(--line)}
-header h1{margin:0;font-size:20px;font-weight:700}
+header h1{margin:0;font-family:"Noto Sans JP",sans-serif;font-size:26px;font-weight:700;line-height:1.4}
+header .ver{font-size:13px;color:var(--sub)}
+/* ロゴは題名の文字の高さに合わせる（12/13 マスダさん指示） */
+header h1{display:flex;align-items:center;gap:10px}
+header h1 .logo{height:2em;width:auto;display:block;align-self:center}  /* 12/13 指示で2倍、文字の縦の中心にそろえる */
+header .who{margin-left:auto;font-size:13px;color:var(--sub)}header .who a{color:var(--pri)}
 .badge{border:1px solid var(--warn);color:var(--warn);border-radius:3px;padding:0 8px;font-size:12px;line-height:22px}
-nav{display:flex;flex-wrap:wrap;gap:4px;padding:0 28px;border-bottom:1px solid var(--line)}
-nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;font:inherit;color:var(--sub);cursor:pointer}
-nav button[aria-selected="true"]{color:var(--pri);border-bottom-color:var(--pri);font-weight:700}
+/* タブは Chrome のタブ風（12/13 マスダさん指示）：灰色の帯に、選んだタブだけ白く本文とつながる */
+nav{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0;padding:8px 20px 0;background:#E8ECF0;border-bottom:1px solid var(--line)}
+nav button{position:relative;background:transparent;border:0;border-radius:10px 10px 0 0;padding:7px 18px;margin-bottom:-1px;font:inherit;font-size:14px;color:var(--sub);cursor:pointer;line-height:1.9}
+nav button+button::before{content:"";position:absolute;left:0;top:25%;height:50%;border-left:1px solid #B8C0C8}
+nav button:hover{background:#F3F5F7}
+nav button[aria-selected="true"]{background:#fff;color:var(--ink);font-weight:700;border:1px solid var(--line);border-bottom-color:#fff}
+nav button[aria-selected="true"]::before,nav button[aria-selected="true"]+button::before,nav button:hover::before,nav button:hover+button::before{display:none}
 main{padding:24px 28px 48px;max-width:1100px}
 h2{font-size:18px;margin:8px 0 16px}
 section{border-top:1px solid var(--line);padding:18px 0}
@@ -29,14 +41,80 @@ button.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
 table{border-collapse:collapse;width:100%;max-width:640px}
 th,td{text-align:left;border-bottom:1px solid var(--line);padding:12px 10px}
 th{color:var(--sub);font-weight:500;width:40%}
+/* 表の見出し行は淡いブルー（12/13 マスダさん指示） */
+thead th,.list tr:first-child th,.lines tr:first-child th{background:#EAF2FB;color:var(--ink)}
 .hint{color:var(--sub);font-size:13px}
 .err{color:var(--warn)}
+/* ファイルはすべてドロワーで表示（12/13 マスダさん指示）：ウィンドウの9割、内側の余白は極小、閉じるボタンだけ */
+.fd-bg{position:fixed;inset:0;background:rgba(28,37,48,.45);z-index:60}
+.fd{position:fixed;top:0;right:0;bottom:0;width:90vw;background:#fff;padding:4px;box-shadow:-2px 0 12px rgba(0,0,0,.18);animation:fdIn .18s ease-out}
+@keyframes fdIn{from{transform:translateX(100%)}to{transform:none}}
+.fd #fdBody>iframe,.fd #fdBody>img{display:block;width:100%;height:100%;border:0;object-fit:contain;background:#fff}
+.fd .fd-x{position:absolute;top:8px;left:-44px;width:36px;height:36px;border-radius:50%;border:0;background:#fff;color:var(--ink);font-size:20px;line-height:36px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+@media (max-width:760px){.fd{width:100vw}.fd .fd-x{left:auto;right:8px}}
+/* 処理中のしるし：押してから 0.4 秒以上かかるときだけ、画面の真ん中に出す */
+.busy{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(255,255,255,.55)}
+.busy span{font-size:13px;color:var(--sub)}
+/* 検索の1段目：探す言葉を広く、日付は日にちが見える幅（12/13 マスダさん指示） */
+.srow{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.srow .sq{flex:1 1 420px}.srow .sd{flex:0 0 160px}
+.srow .sd input{cursor:pointer;background:#fff}
+.srow .sq input{max-width:none;width:100%}
+/* 日付を選ぶカレンダー（年度の切り替えつき） */
+.dp{position:absolute;z-index:70;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.12);padding:10px 12px;width:300px;font-size:13px;line-height:1.4}
+.dp .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.dp .hd b{font-size:14px}
+.dp button{font:inherit;cursor:pointer;border:1px solid transparent;background:#fff;border-radius:4px;padding:2px 6px;color:var(--ink)}
+.dp button:hover{border-color:var(--pri)}
+.dp .ms{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin-bottom:6px}
+.dp .ms button.on{background:var(--pri);color:#fff}
+.dp table{width:100%;border-collapse:collapse;table-layout:fixed}
+.dp th,.dp td{border:0 !important;padding:1px !important;text-align:center;background:none !important;font-weight:400;color:var(--sub)}
+.dp td button{width:100%;padding:4px 0}
+.dp td button.sun,.dp td button.hol{color:#B3261E}.dp td button.sat{color:#1656A5}
+.dp td button.on{background:var(--pri);color:#fff}
+.dp td button.today{outline:2px solid #F5B400;outline-offset:-2px}
+.dp .ft{display:flex;gap:6px;justify-content:space-between;margin-top:6px;flex-wrap:wrap}
+/* 休業日カレンダー（12/13 マスダさん指示）：1年分（4月〜翌3月）をポップアップで出し、日付を押して休業日にする */
+.cal-bg{position:fixed;inset:0;background:rgba(28,37,48,.45);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto;z-index:50}
+.cal-box{background:#fff;border-radius:8px;width:min(1040px,100%);padding:18px 22px 22px}
+.cal-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.cal-hd h3{margin:0;font-size:17px}
+.cal-hd .sp{flex:1}
+.cal-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:4px 0 12px}
+.cal-legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid var(--line)}
+.cal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 18px}
+@media (max-width:900px){.cal-grid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:640px){.cal-grid{grid-template-columns:repeat(2,1fr)}}
+.cal-m h4{margin:0 0 4px;font-size:14px}
+.cal-m table{border-collapse:collapse;width:100%;font-size:12px;line-height:1.2;table-layout:fixed}
+.cal-m th,.cal-m td{width:14.2857%;border:0 !important;padding:1px !important;text-align:center}
+.cal-m th{font-weight:400;color:var(--sub);padding:2px 0;background:none !important}
+.cal-m td{padding:1px;text-align:center}
+.cal-m td button{width:100%;aspect-ratio:1/1;max-height:30px;border:1px solid transparent;border-radius:4px;background:#fff;font:inherit;font-size:12px;cursor:pointer;color:var(--ink);padding:0}
+.cal-m td button:hover{border-color:var(--pri)}
+.cal-m td button.sun,.cal-m td button.hol{color:#B3261E;background:#FCEEEE;cursor:default}
+.cal-m td button.sat{color:#1656A5;background:#EEF3FA;cursor:default}
+.cal-m td button.sun:hover,.cal-m td button.sat:hover,.cal-m td button.hol:hover{border-color:transparent}
+.cal-m td button.off{background:var(--pri);color:#fff;font-weight:700}
+.cal-m td button.today{outline:2px solid #F5B400;outline-offset:-2px}
 .drop{border:1px dashed var(--line);border-radius:8px;padding:28px;text-align:center;color:var(--sub);cursor:pointer}
 .drop.on{border-color:var(--pri);color:var(--pri)}
-.steps{display:flex;gap:0;margin:4px 0 18px;padding:0;list-style:none;font-size:13px;color:var(--sub)}
-.steps li{flex:1;border-top:3px solid var(--line);padding-top:4px;margin-right:6px}
-.steps li.done,.steps li.now{border-top-color:var(--pri);color:var(--ink)}
-.steps li.now{font-weight:700}
+/* 横のタイムライン（12/13 マスダさん指示、見本 タイムライン見本_v01.18.html と同じ形）
+   左から右へ1本の直線、その上に等間隔の丸4つ。完了＝青の塗りつぶし、いま＝青の輪、まだ＝白抜き */
+.tl{margin:6px 0 22px}
+.tl .track{position:relative}
+.tl .track::before{content:"";position:absolute;left:12.5%;right:12.5%;top:15px;height:3px;background:var(--line)}
+.tl .track::after{content:"";position:absolute;left:12.5%;top:15px;height:3px;background:var(--pri);width:calc(75% * var(--done,0))}
+.tl ol{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,1fr);margin:0;padding:0;list-style:none}
+.tl li{text-align:center;padding:0 6px;line-height:1.6}
+.tl .dot{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;box-sizing:border-box;border:3px solid var(--line);background:#fff;color:var(--sub);font-size:14px;font-weight:700}
+.tl .done .dot{background:var(--pri);border-color:var(--pri);color:#fff}
+.tl .now .dot{border-color:var(--pri);color:var(--pri);box-shadow:0 0 0 5px #EAF2FB}
+.tl .name{display:block;margin-top:8px;font-size:14px;font-weight:700}
+.tl li:not(.done):not(.now) .name{color:var(--sub);font-weight:400}
+.tl .date,.tl .desc{display:block;font-size:12px;color:var(--sub)}
+.tl .pct{display:block;margin-top:10px;font-size:12px;color:var(--sub)}
 .list{max-width:none}.list td,.list th{padding:8px 10px;font-size:14px;vertical-align:top}
 .list th{width:auto}.list tr.sel td{background:#F3F6FA}.list tr{cursor:pointer}
 .same{border:1px solid var(--pri);border-radius:8px;padding:10px 14px;margin:10px 0;color:var(--pri);font-size:14px}
@@ -52,60 +130,142 @@ select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:
 @media (max-width:980px){.two{grid-template-columns:1fr}}
 .sim td,.sim th{padding:6px 10px;font-size:14px}.sim tr.pick td{background:#F3F6FA}.sim tbody tr{cursor:pointer}
 .big{font-size:22px;font-weight:700}
-.doc{border:1px solid var(--line);border-radius:3px;padding:28px 32px;max-width:900px}
-.doc h3{text-align:center;font-size:24px;letter-spacing:.4em;margin:0 0 12px}
-.doc .hd{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.doc input,.doc select,.doc textarea{background:#EEF5FC;border-color:#CFE0F1}
-.doc table td,.doc table th{padding:4px 6px}
-.doc .tot{max-width:320px;margin-left:auto}
-.doc .tot th{width:auto}
+.seg{display:inline-flex}.seg button{border-radius:0;padding:6px 16px}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0;margin-left:-1px}
+/* v01.33 請求書・見積書の様式（本物 SQ260067 と同じ並び・色）。v01.35 書体 Zen Old Mincho・罫線を細く・会社印 */
+.invwrap{overflow-x:auto;border:1px solid var(--line);border-radius:3px;background:#fff}
+.inv{width:794px;box-sizing:border-box;padding:36px 44px 40px;background:#fff;color:#1C2530;font-family:'Zen Old Mincho',serif;font-size:13px;line-height:1.5;--b:#2E6DB4}
+.inv *{box-sizing:border-box;font-weight:400}
+.inv th{text-align:center;white-space:nowrap}
+.inv .ttl{display:block;width:max-content;margin:0 auto;border:1px solid var(--b);padding:4px 26px 4px 44px;font-size:30px;letter-spacing:.75em;color:var(--b);font-weight:500}
+.inv .top{display:grid;grid-template-columns:1fr 290px;gap:24px;margin-top:4px}
+.inv .to{margin-top:34px;border-bottom:1px solid var(--b);padding:0 6px 3px}
+.inv .to .co{font-size:22px;font-weight:500;line-height:1.3}
+.inv .to .ps{font-size:15px}
+.inv .rows{margin-top:22px}
+.inv .rows .r{display:grid;grid-template-columns:96px 1fr;border-bottom:1px solid var(--b);padding:6px 4px 3px;align-items:center;font-size:15px}
+.inv .rows .r .k{color:var(--b);letter-spacing:.05em}
+.inv .rt{text-align:right;font-size:13px;line-height:1.55}
+.inv .rt .no{display:inline-block;border-bottom:1px solid var(--b);font-size:15px;padding:0 2px}
+.inv .rt .dt{font-size:15px;margin-top:2px}
+.inv .rt .lg{display:block;height:74px;width:auto;margin:16px 0 14px auto}
+.inv .rt .cn{font-size:19px;font-weight:500}
+.inv .rt .co2{position:relative;padding-right:88px}  /* 右に会社印の場所を空ける（名前に被らないよう左へ寄せる） */
+.inv .rt .seal{position:absolute;right:0;top:0;width:80px;height:auto;opacity:.92}
+.inv .rt .st{font-size:14px;margin-top:2px}
+.inv .mid{display:grid;grid-template-columns:1fr 210px;gap:40px;margin-top:64px;align-items:end}
+.inv .amt{display:flex;align-items:baseline;gap:18px}
+.inv .amt .k{font-size:28px;color:var(--b);letter-spacing:.03em}
+.inv .amt .v{font-size:32px;border-bottom:1px solid var(--b);min-width:270px;padding:0 10px 0 60px}
+.inv table{border-collapse:collapse;width:100%;max-width:none}
+.inv .sum th{width:33.3%}
+.inv .sum{margin-top:18px;width:100%}
+.inv .sum th{background:#DCE8F5;color:var(--b);font-weight:400;border:1px solid var(--b);padding:2px;font-size:14px}
+.inv .sum td{border:1px solid var(--b);text-align:right;font-size:20px;padding:10px 8px 6px;height:52px}
+.inv .seal th{color:var(--b);font-weight:400;border:1px solid var(--b);padding:2px;font-size:14px;width:33.3%}
+.inv .seal td{border:1px solid var(--b);height:84px}
+.inv .ln{margin-top:16px;table-layout:fixed}
+.inv .ln th{color:var(--b);font-weight:400;border:1px solid var(--b);border-bottom:3px double var(--b);padding:6px 4px;font-size:14px}
+.inv .ln td{border:1px solid var(--b);padding:6px 6px;height:44px;font-size:14px;vertical-align:middle}
+.inv .ln td.n{text-align:right}.inv .ln td.c{text-align:center}
+.inv .ln td.tx{font-size:11px;text-align:center;vertical-align:top}
+.inv .ln tr.s td.lb{text-align:right;color:var(--b);font-size:15px}
+.inv .nt{margin-top:22px;border:1px solid var(--b);min-height:130px;position:relative}
+.inv .nt .k{display:inline-block;border-right:1px solid var(--b);border-bottom:1px solid var(--b);color:var(--b);padding:4px 14px;font-size:15px}
+.inv .nt .v{padding:10px 16px;white-space:pre-wrap;font-size:14px}
+/* 画面で直接入れるときの欄（枠なし・淡い青） */
+.inv input,.inv textarea{font:inherit;color:inherit;background:#F1F6FC;border:0;border-radius:3px;padding:1px 4px;width:100%;min-width:0;max-width:none}
+.inv input.n{text-align:right}.inv input.c{text-align:center}
+.inv textarea{min-height:90px;resize:vertical}
+.inv .x{border:0;background:none;color:#B04A4A;cursor:pointer;padding:0 4px;font-size:15px;line-height:1}
+.inv .ln .nm{display:flex;gap:2px;align-items:center}
 textarea{font:inherit;width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:8px}
-.kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0;border-top:1px solid var(--line)}
-.kpi div{padding:12px 14px;border-bottom:1px solid var(--line)}
-.kpi b{display:block;font-size:22px}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--line)}
+.kpi div{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;justify-content:flex-start;min-height:84px}
+.kpi div .hint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi b{display:block;font-size:22px;line-height:1.5}
+/* ホームの年度グラフ：月別の売上＝棒、粗利額＝折れ線（12/13 マスダさん指示） */
+.hc{width:100%;max-width:1040px;height:auto;display:block}
+.hc text{font-family:inherit;font-size:11px;fill:var(--sub)}
+.hc-lg{display:flex;gap:18px;font-size:12px;color:var(--sub);margin:0 0 4px}
+@media (max-width:760px){.kpi{grid-template-columns:repeat(2,1fr)}}
+.hc .hc-cat{animation:hcUp .6s ease-out both}
+@keyframes hcUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.hc .hc-stem{stroke-dasharray:1;stroke-dashoffset:1;animation:hcDraw 1.6s .5s ease-out forwards}
+@keyframes hcDraw{to{stroke-dashoffset:0}}
+.hc .hc-ear{animation:hcSway 2.4s ease-in-out infinite alternate}
+@keyframes hcSway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@media (prefers-reduced-motion:reduce){.hc .hc-cat,.hc .hc-stem,.hc .hc-ear{animation:none;stroke-dashoffset:0}}
+.hc-lg i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:4px;border-radius:2px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 footer{border-top:1px solid var(--line);padding:16px 28px;color:var(--sub);font-size:13px}
+footer a.co{color:inherit;text-decoration:none}
+footer a.co:hover{text-decoration:underline}
 @media (max-width:760px){header,nav,main,footer{padding-left:16px;padding-right:16px}}
 </style>
 </head>
 <body>
-<header><h1>ピース商会売上管理</h1><span class="badge">テスト版</span></header>
+<header><h1><img class="logo" alt="ピース商会のロゴ" src="data:image/png;base64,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">有限会社ピース商会｜売上管理</h1><span id="appVer" class="ver">v02.01</span><span id="who" class="who"></span></header>
 <nav id="tabs" role="tablist"></nav>
 <main id="view"></main>
-<footer>ピース商会売上管理 <span id="appVer">v01.05</span>（テスト版）</footer>
+<footer><a href="#admin" class="co">有限会社ピース商会</a> 売上管理</footer>
 
 <script>
-const VERSION = "v01.05";
+const VERSION = "v02.01";
 // 画面の一覧（全体設計書 6章の順）。土台の段ではホームと設定だけ動かす。
 const SCREENS = [
   ["home","ホーム"],["import","証憑を取り込む"],["price","売価を決める"],["issue","見積書・請求書を作る"],
-  ["evidence","仕入証憑"],["issued","見積書・請求書"],["search","検索"],["report","月次報告書"],["admin","管理"],["settings","接続の設定"]
+  ["search","検索"],["report","月次報告書"],["admin","管理"],["settings","接続の設定"]
 ];
 // GASの呼び先と合言葉は、このファイルに書かない。初回に画面で入れて、この端末にだけ記憶する。
+// Xserver 版は <meta name="psm-proxy" content="api.php"> を持ち、同じサーバーの api.php 経由で GAS を呼ぶ（URL と合言葉はサーバー側）。
+const PROXY = (document.querySelector('meta[name="psm-proxy"]') || {}).content || "";
+if (PROXY) SCREENS.splice(SCREENS.findIndex(s => s[0] === "settings"), 1);
 const store = {
-  get url(){ return localStorage.getItem("psm.gasUrl") || ""; },
-  get key(){ return localStorage.getItem("psm.key") || ""; },
+  get url(){ return PROXY || localStorage.getItem("psm.gasUrl") || ""; },
+  get key(){ return PROXY ? "server" : (localStorage.getItem("psm.key") || ""); },
   save(url,key){ localStorage.setItem("psm.gasUrl",url.trim()); localStorage.setItem("psm.key",key.trim()); }
 };
 
 /** GASへの呼び出し。本番で Xserver に移すときは、この関数の呼び先だけを変える。 */
+let BUSY_N = 0, BUSY_T = 0;
+function busyOn(){ if (BUSY_N++ === 0) BUSY_T = setTimeout(() => {
+  if ($("#busy")) return; const d = document.createElement("div"); d.id = "busy"; d.className = "busy"; d.setAttribute("role", "status");
+  d.innerHTML = `<l-quantum size="45" speed="1.75" color="#1656A5"></l-quantum><span>処理しています…</span>`; document.body.appendChild(d); }, 400); }
+function busyOff(){ if (--BUSY_N <= 0) { BUSY_N = 0; clearTimeout(BUSY_T); const d = $("#busy"); if (d) d.remove(); } }
 async function api(action, payload = {}) {
+  busyOn();
+  try { return await apiRaw(action, payload); } finally { busyOff(); }
+}
+async function apiRaw(action, payload = {}) {
   if (!store.url || !store.key) throw new Error("接続の設定がまだです");
+  // Xserver 版は同じサーバーの api.php が GAS に中継する（GAS の URL と合言葉はサーバーだけが持つ）
   const res = await fetch(store.url, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ key: store.key, action, payload })
+    body: JSON.stringify(PROXY ? { action, payload } : { key: store.key, action, payload })
   });
-  const out = await res.json();
+  let out;
+  try { out = await res.json(); } catch (e) { throw new Error("サーバーの答えが読めませんでした（" + res.status + "）"); }
+  if (PROXY && out.login === false) { showRelogin(out.terra); throw new Error(out.error); }
   if (!out.ok) throw new Error(out.error || "うまくいきませんでした");
   return out.data;
 }
+
+/** Xserver 版：テラのログインが切れたら、エラーではなく開き直しの案内を出す */
+function showRelogin(url){
+  const top = /^https:\/\//.test(url || "") ? url : "https://ns-scoring.vercel.app/";
+  document.body.innerHTML = `<main style="max-width:28rem;margin:20vh auto;padding:2rem;border-top:1px solid #D9DDE1;border-bottom:1px solid #D9DDE1">
+    <h1 style="font-size:1.2rem">有限会社ピース商会｜売上管理</h1><p>テラから開き直してください。</p>
+    <p>ログインの期限が切れました。</p><a href="${top}" style="display:inline-block;padding:6px 18px;border-radius:8px;background:#1656A5;color:#fff;text-decoration:none">テラを開く</a></main>`;
+}
+const USER = (document.querySelector('meta[name="psm-user"]') || {}).content || "";
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 function renderTabs(cur){
-  $("#tabs").innerHTML = SCREENS.map(([id,name]) =>
+  // 管理ページはタブに出さず、フッターの会社名から開く（12/13 マスダさん指示）
+  $("#tabs").innerHTML = SCREENS.filter(([id]) => id !== "admin").map(([id,name]) =>
     `<button role="tab" aria-selected="${id===cur}" data-id="${id}">${name}</button>`).join("");
   $("#tabs").querySelectorAll("button").forEach(b => b.onclick = () => go(b.dataset.id));
 }
@@ -113,6 +273,7 @@ function renderTabs(cur){
 let CUR = "";
 function go(id){
   if (!store.url || !store.key) id = "settings";
+  if (id === "evidence" || id === "issued") id = "search"; // 削除したタブ（v01.29）は検索へ
   CUR = id;
   if (location.hash.slice(1) !== id) history.replaceState(null, "", "#" + id);
   renderTabs(id);
@@ -126,21 +287,21 @@ const VIEWS = {
       const [d, h] = await Promise.all([api("ping"), api("home")]);
       const r = h["報告書"];
       $("#view").innerHTML = `<h2>ホーム</h2>
+        <section>${homeChart(h["月別"] || [], h["年度"], h["今月"])}</section>
         <section class="kpi">
-          <div><span class="hint">今月（${esc(h["今月"])}）の売上（税別）</span><b>${yen(h["今月の売上"])}</b><span class="hint">粗利 ${yen(h["今月の粗利"])}・請求書 ${h["今月の請求書"]}通</span></div>
-          <div><span class="hint">${h["年度"]}年度の売上累計（税別）</span><b>${yen(h["今年度の売上"])}</b><span class="hint">粗利 ${yen(h["今年度の粗利"])}</span></div>
-          <div><span class="hint">未処理の証憑</span><b>${h["未処理の証憑"]}件</b><span class="hint"><a href="#price" data-go="price">売価を決める</a></span></div>
-          <div><span class="hint">売価を決めて請求前</span><b>${yen(h["請求前の売価"])}</b><span class="hint"><a href="#issue" data-go="issue">請求書を作る</a></span></div>
-          <div><span class="hint">次の月次報告書</span><b>${esc(r["次の作成日"])}</b><span class="hint">${esc(r["次の対象月"])}分・自動実行 ${r["自動実行"]?"オン":"<span class='err'>まだ入れていません</span>"}</span></div>
+          <div><span class="hint">${Number(String(h["今月"]).slice(5, 7))}月の売上</span><b>${yen(h["今月の売上"])}</b></div>
+          <div><span class="hint">${h["年度"]}年度売上</span><b>${yen(h["今年度の売上"])}</b></div>
+          <div><span class="hint">未処理の請求書</span><b>${h["未処理の請求書"] ?? h["未処理の証憑"]}件</b></div>
+          <div><span class="hint">次の月次処理日</span><b>${jpDate(r["次の作成日"])}</b></div>
         </section>
         <section><table>
           <tr><th>つながり</th><td>台帳につながりました（${esc(d.version)}・${d.env==="test"?"テスト版":"本番"}）</td></tr>
           <tr><th>Claude API のキー</th><td>${d.claudeKey?"設定済み":"<span class='err'>まだ設定していません</span>"}</td></tr>
-          <tr><th>Drive</th><td><a href="${esc(d.rootUrl)}" target="_blank" rel="noopener">テスト版のフォルダを開く</a>　<a href="${esc(d.ledgerUrl)}" target="_blank" rel="noopener">今年度の台帳を開く</a></td></tr>
+          <tr><th>Drive</th><td><a href="${esc(d.rootUrl)}" target="_blank" rel="noopener">${d.env==="test"?"テスト版の":""}フォルダを開く</a>　<a href="${esc(d.ledgerUrl)}" target="_blank" rel="noopener">今年度の台帳を開く</a></td></tr>
         </table></section>`;
       document.querySelectorAll("[data-go]").forEach(a => a.onclick = e => { e.preventDefault(); go(a.dataset.go); });
     } catch (e) {
-      $("#view").innerHTML = `<h2>ホーム</h2><section><p class="err">${esc(e.message)}</p><p class="hint">「接続の設定」で、GASのURLと合言葉を確かめてください。GASを新しい版に入れ替えた直後なら、「デプロイを管理」で新バージョンにしたかも確かめてください。</p></section>`;
+      $("#view").innerHTML = `<h2>ホーム</h2><section><p class="err">${esc(e.message)}</p><p class="hint">${PROXY ? "画面を開き直してください。直らないときは、この赤い文字をクロちゃんに送ってください。" : "「接続の設定」で、GASのURLと合言葉を確かめてください。"}</p></section>`;
     }
   },
   settings(){
@@ -172,15 +333,29 @@ const fileToB64 = f => new Promise((ok, ng) => { const r = new FileReader(); r.o
 const STATE = { wait:"読み取り待ち", reading:"読み取り中…", check:"確かめてください", saving:"保存中…", error:"うまくいきませんでした" };
 
 function impStep(){
-  if (!IMP.items.length) return 1;
+  if (!IMP.items.length) return IMP.savedN ? 5 : 1;   // 5＝全部保存できた
+  if (IMP.items.some(x => x.state === "saving")) return 4;
   if (IMP.items.some(x => x.state === "wait" || x.state === "reading")) return 2;
   return 3;
 }
 
+// 横のタイムライン。labels=[[名前, 日付や件数, 説明]] を4つ、st=いまの段階(1から、5＝全部完了)、pct=進み具合(0〜100)
+function timeline(labels, st, pct, note){
+  const li = labels.map(([t, sub, desc], i) => { const n = i + 1, cls = n < st ? "done" : n === st ? "now" : "";
+    return `<li class="${cls}"><span class="dot">${n < st ? "✓" : n}</span><span class="name">${esc(t)}</span>`
+      + `<span class="date">${esc(sub || (n === st ? "いまここ" : n > st ? "―" : ""))}</span>${desc ? `<span class="desc">${esc(desc)}</span>` : ""}</li>`; }).join("");
+  const done = Math.max(0, Math.min(labels.length - 1, st - 1)) / (labels.length - 1);
+  return `<div class="tl"><div class="track" style="--done:${done.toFixed(4)}"><ol>${li}</ol></div><span class="pct">進み具合 ${Math.round(Math.max(0, Math.min(100, pct)))}%${note ? "　" + esc(note) : ""}</span></div>`;
+}
+
 VIEWS.import = function(){
   const st = impStep();
-  const steps = ["証憑を置く","Claudeで読み取る","内容を確かめる","まとめて保存"].map((t,i) =>
-    `<li class="${i+1<st?"done":i+1===st?"now":""}">${i+1} ${t}</li>`).join("");
+  // 進み具合＝置いた分 25%＋読み取れた分 40%＋保存できた分 35%（保存できた物は一覧から外れるので数を別に持つ）
+  const saved = IMP.savedN || 0, left = IMP.items.length, all = left + saved;
+  const read = IMP.items.filter(x => x.state === "check" || x.state === "saving").length + saved;
+  const pct = !all ? 0 : 25 + (read / all) * 40 + (saved / all) * 35;
+  const steps = timeline([["証憑を置く", all ? all + "件" : "", "PDF・画像をまとめて置きます"],["Claudeで読み取る", all ? read + "/" + all + "件" : "", "種類・金額・明細を読みます"],["内容を確かめる", "", "読み取り結果を見直します"],["まとめて保存", all ? saved + "/" + all + "件" : "", "台帳と Drive に保存します"]],
+    st, pct, all ? `読み取り ${read}/${all}件・保存 ${saved}/${all}件` : "まず証憑を置いてください");
   const rows = IMP.items.map((x,i) => {
     const d = x.draft || {};
     return `<tr data-i="${i}" class="${i===IMP.sel?"sel":""}">
@@ -190,14 +365,13 @@ VIEWS.import = function(){
       <td>${x.same && x.same.length ? "<span style='color:var(--pri)'>同件の可能性</span>" : ""}</td></tr>`;
   }).join("");
   $("#view").innerHTML = `<h2>証憑を取り込む</h2>
-    <ol class="steps">${steps}</ol>
+    ${steps}
     <section>
       <div class="drop" id="drop">ここに証憑（PDF・画像）をまとめて置くか、押して選んでください<input type="file" id="pick" multiple accept="application/pdf,image/jpeg,image/png,image/gif,image/webp" hidden></div>
       <p class="hint">仕入額に数えるのは、請求書・領収書・レシートだけです。ほかの7種類は原本の保存と記録だけをします。</p>
     </section>
     ${IMP.items.length ? `<section>
       <div class="row"><button class="pri" id="readAll" ${IMP.busy?"disabled":""}>Claudeで全部読み取る</button>
-      <button class="sec" id="saveAll" ${IMP.busy?"disabled":""}>確かめた物をまとめて保存</button>
       <span class="hint" id="impMsg">${esc(IMP.msg||"")}</span></div>
       <table class="list" style="margin-top:12px"><tr><th>ファイル</th><th>状態</th><th>種類</th><th>仕入れ先</th><th>発行日</th><th class="num">税込合計</th><th></th></tr>${rows}</table>
     </section>` : (IMP.msg ? `<section><p>${esc(IMP.msg)}</p></section>` : "")}
@@ -216,6 +390,7 @@ VIEWS.import = function(){
 
 function addFiles(list){
   const ok = /^(application\/pdf|image\/(jpeg|png|gif|webp))$/;
+  if (!IMP.items.length) IMP.savedN = 0; // 前の一括が終わっていれば数え直す
   [...list].forEach(f => { if (ok.test(f.type)) IMP.items.push({ file: f, state: "wait", url: URL.createObjectURL(f) }); });
   IMP.msg = "";
   if (IMP.sel < 0 && IMP.items.length) IMP.sel = 0;
@@ -243,20 +418,27 @@ async function saveAll(){
   IMP.busy = true; let done = 0;
   for (const x of targets) {
     x.state = "saving"; VIEWS.import();
-    try { await api("saveEvidence", { fileId: x.fileId, fileName: x.file.name, draft: x.draft }); x.saved = true; done++; }
+    try { await api("saveEvidence", { fileId: x.fileId, fileName: x.file.name, draft: x.draft }); x.saved = true; done++; IMP.savedN = (IMP.savedN || 0) + 1; }
     catch (e) { x.state = "check"; x.error = e.message; }
   }
   IMP.items = IMP.items.filter(x => !x.saved); // 保存できた物は一覧から外す（Artifact版 v00.74 と同じ）
+  if (!IMP.items.length) IMP.savedN = 0;          // 全部保存できたらタイムラインは初めの状態に戻す（12/13 マスダさん指示）
   IMP.sel = IMP.items.length ? 0 : -1; IMP.busy = false;
   IMP.msg = `${done}件を保存しました` + (targets.length > done ? `（${targets.length-done}件はうまくいきませんでした）` : "");
   VIEWS.import();
 }
 
+// 「確かめた物をまとめて保存」は全部確かめ終えてから押すので、いちばん下に置く（12/13 マスダさん指示）
+function saveAllBtn(){ const n = IMP.items.filter(y => y.state === "check" && y.ok).length;
+  return `<button class="pri" id="saveAll" ${IMP.busy || !n ? "disabled" : ""}>確かめた物をまとめて保存${n ? `（${n}件）` : ""}</button>`; }
+function bindSaveAll(){ if ($("#saveAll")) $("#saveAll").onclick = saveAll; }
 function renderDetail(){
   const box = $("#detail"); const x = IMP.items[IMP.sel];
   if (!box || !x) return;
-  const prev = x.file.type === "application/pdf" ? `<iframe class="preview" src="${x.url}"></iframe>` : `<img class="preview" style="object-fit:contain" src="${x.url}" alt="">`;
-  if (x.state !== "check") { box.innerHTML = `<section><h2>${esc(x.file.name)}</h2>${prev}</section>`; return; }
+  const prev = x.file.type === "application/pdf" ? `<iframe class="preview" src="${x.url}#toolbar=0&navpanes=0&view=FitH"></iframe>` : `<img class="preview" style="object-fit:contain" src="${x.url}" alt="">`;
+  const big = `<p style="margin:0 0 4px"><a href="#" data-src="${x.url}" data-kind="${x.file.type === "application/pdf" ? "pdf" : "img"}">大きく表示</a></p>`;
+  if (x.state !== "check") { box.innerHTML = `<section><h2>${esc(x.file.name)}</h2>${big}${prev}</section>`
+    + (IMP.items.some(y => y.state === "check" && y.ok) ? `<section><p class="row">${saveAllBtn()}</p></section>` : ""); bindSaveAll(); return; }
   const d = x.draft;
   const f = (k, type="text") => `<div><label>${k}</label><input data-k="${k}" ${type==="num"?'class="num" inputmode="numeric"':""} value="${esc(type==="num"?fmtNum(d[k]):d[k]??"")}"></div>`;
   const lines = (d["明細"]||[]).map((m,i) => `<tr data-l="${i}">
@@ -276,11 +458,12 @@ function renderDetail(){
         ${f("仕入れ先")}${f("発行日")}${f("領収日")}${f("発行番号")}${f("インボイス番号")}${f("税別合計","num")}${f("消費税","num")}${f("税込合計","num")}
       </div>
       <p class="hint">表題：${esc(d["表題"]||"―")}　${COUNTED.includes(d["種類"]) ? "仕入額に数えます（状態＝未処理）" : "仕入額には数えません（保存のみ）"}</p>
-    </div><div>${prev}</div></div>
+    </div><div>${big}${prev}</div></div>
       <table class="lines"><tr><th>商品</th><th>数量</th><th>単位</th><th>単価</th><th>金額</th><th>税率%</th><th>税額</th><th></th></tr>${lines}</table>
       <p class="row"><button class="sec" id="addLine">明細を1行足す</button><span class="hint">明細の金額の合計 ${yen(sum)}${gap ? `　<span class="err">税別合計 ${yen(d["税別合計"])} と合いません</span>` : ""}</span></p>
-      <p class="row"><label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" id="okChk" style="width:auto" ${x.ok?"checked":""}>この内容で保存する</label>
-      <button class="sec" id="discard">この証憑の取り込みをやめる</button></p>
+      <p class="row" style="margin-top:18px"><button class="sec" id="discard">この証憑の取り込みをやめる</button></p>
+      <p class="row" style="margin-top:10px"><label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" id="okChk" style="width:auto" ${x.ok?"checked":""}>この内容で保存する</label>
+      ${saveAllBtn()}</p>
     </section>`;
   box.querySelectorAll("[data-k]").forEach(el => el.onchange = () => {
     const k = el.dataset.k; d[k] = el.classList.contains("num") ? toNum(el.value) : el.value.trim(); VIEWS.import();
@@ -291,56 +474,16 @@ function renderDetail(){
   });
   box.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { d["明細"].splice(Number(b.dataset.del),1); VIEWS.import(); });
   $("#addLine").onclick = () => { (d["明細"] = d["明細"]||[]).push({商品:"",数量:null,単位:"",単価:null,金額:null,税率:10,税額:null}); VIEWS.import(); };
-  $("#okChk").onchange = e => { x.ok = e.target.checked; };
+  $("#okChk").onchange = e => { x.ok = e.target.checked; VIEWS.import(); };
+  bindSaveAll();
   $("#discard").onclick = async () => {
     try { await api("discardEvidence", { fileId: x.fileId }); } catch (e) {}
     IMP.items.splice(IMP.sel,1); IMP.sel = IMP.items.length ? 0 : -1; VIEWS.import();
   };
 }
 
-/* ---------------- 仕入証憑の一覧（v01.03） ---------------- */
-const EVL = { fy: null, month: "", type: "", state: "", q: "", data: null };
+/* 年度（4月〜翌3月）。「仕入証憑」「見積書・請求書」タブは 12/13 マスダさん指示で削除し、一覧と取消は「検索」へ（v01.29） */
 function fyNow(){ const d = new Date(); return d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1; }
-VIEWS.evidence = async function(){
-  if (EVL.fy === null) EVL.fy = fyNow();
-  $("#view").innerHTML = `<h2>仕入証憑</h2><section><p class="hint">台帳を読んでいます…</p></section>`;
-  try { EVL.data = await api("index", { fy: EVL.fy }); }
-  catch (e) { $("#view").innerHTML = `<h2>仕入証憑</h2><section><p class="err">${esc(e.message)}</p></section>`; return; }
-  drawEvidence();
-};
-function drawEvidence(){
-  const all = (EVL.data["仕入証憑"] || []).filter(r => r["取消"] !== true && r["取消"] !== "TRUE");
-  const months = []; for (let i = 0; i < 12; i++) { const m = (i + 3) % 12 + 1, y = EVL.fy + (m < 4 ? 1 : 0); months.push(`${y}-${String(m).padStart(2,"0")}`); }
-  const q = EVL.q.trim();
-  const rows = all.filter(r => (!EVL.month || String(r["発行日"]||"").slice(0,7) === EVL.month) && (!EVL.type || r["種類"] === EVL.type) && (!EVL.state || r["状態"] === EVL.state)
-      && (!q || [r["仕入れ先"], r["発行番号"], r["証憑ID"], r["ファイル名"]].join(" ").includes(q)))
-    .sort((a,b) => String(b["発行日"]).localeCompare(String(a["発行日"])));
-  const counted = rows.filter(r => r["仕入額に数える"] === true || r["仕入額に数える"] === "TRUE");
-  const sumEx = counted.reduce((a,r) => a + (Number(r["税別合計"])||0), 0), sumIn = counted.reduce((a,r) => a + (Number(r["税込合計"])||0), 0);
-  const opt = (list, cur, all) => `<option value="">${all}</option>` + list.map(v => `<option ${v===cur?"selected":""}>${esc(v)}</option>`).join("");
-  $("#view").innerHTML = `<h2>仕入証憑</h2>
-    <section><div class="grid">
-      <div><label>年度</label><select id="eFy">${[fyNow()-1, fyNow()].map(y => `<option value="${y}" ${y===EVL.fy?"selected":""}>${y}年度</option>`).join("")}</select></div>
-      <div><label>月</label><select id="eMonth">${opt(months, EVL.month, "すべての月")}</select></div>
-      <div><label>証憑の種類</label><select id="eType">${opt(TYPES, EVL.type, "すべての種類")}</select></div>
-      <div><label>状態</label><select id="eState">${opt(["未処理","売価決定済","見積済","請求済","保存のみ"], EVL.state, "すべての状態")}</select></div>
-      <div><label>探す（仕入れ先・番号）</label><input id="eQ" value="${esc(EVL.q)}"></div>
-    </div>
-    <p class="hint">${rows.length}件　仕入額に数える物の合計：税別 ${yen(sumEx)}／税込 ${yen(sumIn)}</p></section>
-    <section><table class="list" style="cursor:default">
-      <tr><th>発行日</th><th>種類</th><th>仕入れ先</th><th>発行番号</th><th class="num">税別合計</th><th class="num">税込合計</th><th>状態</th><th>証憑ID</th><th>原本</th></tr>
-      ${rows.map(r => `<tr><td>${esc(r["発行日"])}</td><td>${esc(r["種類"])}</td><td>${esc(r["仕入れ先"])}</td><td>${esc(r["発行番号"])}</td>
-        <td class="num">${yen(r["税別合計"])}</td><td class="num">${yen(r["税込合計"])}</td><td>${esc(r["状態"])}</td><td>${esc(r["証憑ID"])}</td>
-        <td>${r["原本ファイルID"] ? `<a href="https://drive.google.com/file/d/${encodeURIComponent(r["原本ファイルID"])}/view" target="_blank" rel="noopener">開く</a>` : ""}</td></tr>`).join("")
-        || `<tr><td colspan="9" class="hint">該当する証憑はありません</td></tr>`}
-    </table></section>`;
-  $("#eFy").onchange = e => { EVL.fy = Number(e.target.value); EVL.month = ""; VIEWS.evidence(); };
-  $("#eMonth").onchange = e => { EVL.month = e.target.value; drawEvidence(); };
-  $("#eType").onchange = e => { EVL.type = e.target.value; drawEvidence(); };
-  $("#eState").onchange = e => { EVL.state = e.target.value; drawEvidence(); };
-  $("#eQ").onchange = e => { EVL.q = e.target.value; drawEvidence(); };
-}
-
 /* ---------------- 売価を決める（v01.04） ---------------- */
 const PR = { data: null, pick: {}, rate: "", price: null, last: "rate", q: "", msg: "" };
 function roundPrice(v, unit){
@@ -376,40 +519,54 @@ function drawPrice(){
   const sims = [10,15,20,25,30,35,40].map(r => { const p = c.cost > 0 ? roundPrice(c.cost / (1 - r/100), c.unit) : null;
     return { r, p, g: p != null ? p - c.cost : null, rr: p ? (p - c.cost) / p * 100 : null }; });
   $("#view").innerHTML = `<h2>売価を決める</h2>
-    <ol class="steps"><li class="${picked.length?"done":"now"}">1 証憑を選ぶ</li><li class="${picked.length && !c.price?"now":c.price?"done":""}">2 粗利率か売価を入れる</li><li class="${c.price?"now":""}">3 決める</li></ol>
+    ${(() => { const pst = !picked.length ? 1 : !c.price ? 2 : 3;  // 決め終えたら初めの状態に戻す（取り込むと同じ）
+      return timeline([["証憑を選ぶ", picked.length ? picked.length + "通" : "", "売価を決める仕入れの証憑"],["粗利率か売価を入れる", c.rate != null ? c.rate.toFixed(1) + "%" : "", "どちらかを入れると片方が出ます"],["売価を決める", c.price ? yen(c.price) : "", "決めた売価を台帳に残します"],["見積書・請求書へ", "", "決めた売価で書類を作ります"]],
+        pst, (pst - 1) * 25 + (pst === 3 ? 12.5 : 0) + (pst === 4 ? 0 : 0), `売価を決める証憑 ${d["候補"].length}件・決めた売価 ${d["決めた売価"].length}件`); })()}
     ${PR.msg ? `<p>${esc(PR.msg)}</p>` : ""}
-    <section><h2 style="font-size:16px">売価を決める証憑（請求書・領収書・レシートで、仕入額が残っている物）</h2>
+    <section><h2 style="font-size:16px">1　証憑を選ぶ</h2>
+      <p class="hint">売価を決める証憑（請求書・領収書・レシートで、仕入額が残っている物）に印を付けます。何通でも選べます。</p>
       <div class="row"><input id="pQ" placeholder="仕入れ先・番号で探す" value="${esc(PR.q)}" style="max-width:320px"><span class="hint">${cands.length}件</span></div>
       <table class="list" style="margin-top:8px"><tr><th></th><th>発行日</th><th>種類</th><th>仕入れ先</th><th>発行番号</th><th class="num">税別合計</th><th class="num">未配分額</th><th>原本</th></tr>
       ${cands.map(x => `<tr><td><input type="checkbox" data-pick="${esc(x["証憑ID"])}" style="width:auto" ${PR.pick[x["証憑ID"]]?"checked":""}></td>
         <td>${esc(x["発行日"])}</td><td>${esc(x["種類"])}</td><td>${esc(x["仕入れ先"])}</td><td>${esc(x["発行番号"])}</td>
         <td class="num">${yen(x["税別合計"])}</td><td class="num">${yen(x["未配分額"])}</td>
-        <td>${x["原本ファイルID"] ? `<a href="https://drive.google.com/file/d/${encodeURIComponent(x["原本ファイルID"])}/view" target="_blank" rel="noopener">開く</a>` : ""}</td></tr>`).join("")
+        <td>${x["原本ファイルID"] ? `<a href="#" data-file="${esc(x["原本ファイルID"])}">開く</a>` : ""}</td></tr>`).join("")
         || `<tr><td colspan="8" class="hint">売価を決める証憑はありません。「証憑を取り込む」で請求書などを保存してください。</td></tr>`}
       </table></section>
-    ${picked.length ? `<section><h2 style="font-size:16px">選んだ証憑と、充てる仕入額（税別）</h2>
+    <section><h2 style="font-size:16px">2　粗利率か売価を入れる</h2>
+    ${picked.length ? `
       <table class="list">${picked.map(x => `<tr><td>${esc(x.c["仕入れ先"])}　${esc(x.c["発行日"])}　${esc(x.c["種類"])}</td>
         <td style="width:220px"><input class="num" data-amt="${esc(x.c["証憑ID"])}" value="${esc(fmtNum(x.amount))}"></td>
         <td class="hint" style="width:200px">未配分 ${yen(x.c["未配分額"])}</td></tr>`).join("")}</table>
-      <p class="hint">1通を分けて別々の請求にするときは、充てる仕入額を減らしてください。残りは後で別に決められます。</p>
+      <p class="hint">上は選んだ証憑と、充てる仕入額（税別）です。1通を分けて別々の請求にするときは、充てる仕入額を減らしてください。残りは後で別に決められます。</p>
       <div class="grid" style="margin-top:12px">
         <div><label>仕入額（税別）</label><div class="big">${yen(c.cost)}</div></div>
         <div><label>粗利率（%）</label><input id="pRate" class="num" inputmode="decimal" value="${PR.last==="rate" ? esc(PR.rate) : (c.rate!=null ? c.rate.toFixed(1) : "")}"></div>
         <div><label>売価（税別）</label><input id="pPrice" class="num" inputmode="numeric" value="${esc(fmtNum(c.price))}"></div>
         <div><label>粗利額</label><div class="big">${c.gross!=null ? yen(c.gross) : "―"}</div><span class="hint">確定粗利率 ${c.rate!=null ? c.rate.toFixed(1)+"%" : "―"}</span></div>
       </div>
-      <p class="hint">粗利率を入れると売価を、売価を入れると粗利率を出します（後から入れた方を優先）。売価の端数処理：${unitLabel(c.unit)}（テスト版では「マスタ」スプレッドシートの「マスタ_設定」で変更。0＝端数処理しない）。</p>
+      <p class="hint">粗利率を入れると売価を、売価を入れると粗利率を出します（後から入れた方を優先）。下の表の行を押しても入ります。売価の端数処理：${unitLabel(c.unit)}（管理ページで変更。0＝端数処理しない）。</p>
       <table class="list sim" style="max-width:640px;margin-top:8px"><thead><tr><th>粗利率で見比べる</th><th class="num">売価</th><th class="num">粗利額</th><th class="num">確定粗利率</th></tr></thead>
-        <tbody>${sims.map(x => `<tr data-r="${x.r}" class="${PR.last==="rate" && Number(PR.rate)===x.r?"pick":""}"><td>${x.r}%</td><td class="num">${yen(x.p)}</td><td class="num">${yen(x.g)}</td><td class="num">${x.rr!=null?x.rr.toFixed(1)+"%":""}</td></tr>`).join("")}</tbody></table>
-      <p class="row" style="margin-top:14px"><button class="pri" id="pGo" ${c.price && c.cost>0 ? "" : "disabled"}>この売価で決める</button><span class="err" id="pErr"></span></p>
-    </section>` : ""}
-    <section><h2 style="font-size:16px">決めた売価（まだ請求書に使っていない物）</h2>
+        <tbody>${sims.map(x => `<tr data-r="${x.r}" class="${PR.last==="rate" && Number(PR.rate)===x.r?"pick":""}"><td>${x.r}%</td><td class="num">${yen(x.p)}</td><td class="num">${yen(x.g)}</td><td class="num">${x.rr!=null?x.rr.toFixed(1)+"%":""}</td></tr>`).join("")}</tbody></table>`
+    : `<p class="hint">「1　証憑を選ぶ」で印を付けると、ここで粗利率か売価を入れられます。</p>`}
+    </section>
+    <section><h2 style="font-size:16px">3　売価を決める</h2>
+    ${picked.length && c.price && c.cost > 0 ? `
+      <p>仕入額 ${yen(c.cost)}　→　売価 <b>${yen(c.price)}</b>（粗利額 ${yen(c.gross)}・粗利率 ${c.rate!=null ? c.rate.toFixed(1)+"%" : "―"}）</p>
+      <p class="row"><button class="pri" id="pGo">この売価で決める</button><span class="err" id="pErr"></span></p>`
+    : `<p class="hint">「2　粗利率か売価を入れる」で売価が出ると、ここで決められます。</p>`}
+    </section>
+    <section><h2 style="font-size:16px">4　見積書・請求書へ</h2>
+      <p class="hint">決めた売価（まだ見積書・請求書に使っていない物）です。「見積書・請求書を作る」で、この売価を使って書類を作ります。</p>
       <table class="list"><tr><th>決定日</th><th>仕入れ先</th><th>発行日</th><th class="num">充てた仕入額</th><th class="num">売価</th><th class="num">粗利額</th><th class="num">粗利率</th><th></th></tr>
       ${d["決めた売価"].map(l => `<tr><td>${esc(l["決定日"])}</td><td>${esc(l["仕入れ先"])}</td><td>${esc(l["発行日"])}</td><td class="num">${yen(l["充てた仕入額"])}</td>
         <td class="num">${yen(l["売価"])}</td><td class="num">${yen(l["粗利額"])}</td><td class="num">${esc(l["粗利率"])}%</td>
         <td>${l["見積ID"] ? "見積済" : `<button class="sec" data-undo="${esc(l["紐付けID"])}">取り消す</button>`}</td></tr>`).join("")
-        || `<tr><td colspan="8" class="hint">まだありません</td></tr>`}</table></section>`;
+        || `<tr><td colspan="8" class="hint">まだありません</td></tr>`}</table>
+      ${d["決めた売価"].length ? `<p class="row" style="margin-top:12px"><button class="pri" id="pIssue">見積書・請求書を作るへ進む</button></p>` : ""}
+    </section>`;
 
+  if ($("#pIssue")) $("#pIssue").onclick = () => go("issue");
   $("#pQ").onchange = e => { PR.q = e.target.value; drawPrice(); };
   document.querySelectorAll("[data-pick]").forEach(el => el.onchange = () => {
     const id = el.dataset.pick, cand = d["候補"].find(x => x["証憑ID"] === id);
@@ -450,7 +607,7 @@ const IS = { data:null, kind:"請求書", doc:null, links:[], quote:"", msg:"", 
 function newDoc(kind){
   const d = IS.data;
   return { 種別:kind, 番号: kind==="請求書" ? d["次の請求書番号"] : d["次の見積書番号"], 日付: today(), 請求先:"", 宛名役職:"", 件名:"",
-    期限: kind==="請求書" ? monthEnd() : "", 備考:"", 明細:[] };
+    期限: kind==="請求書" ? monthEnd() : "", 納入期限:"", 納入場所:"", 取引方法:"", 備考:"", 明細:[] };
 }
 function calcDoc(doc){
   doc.明細.forEach(m => { if (m.数量 != null && m.単価 != null) m.金額 = Math.round(m.数量 * m.単価); });
@@ -461,9 +618,78 @@ function calcDoc(doc){
   return { 小計:sub, 消費税:tax, 合計:sub+tax, 内訳:taxes };
 }
 
+/** 請求書・見積書の様式（v01.33：本物 SQ260067 と同じ並び）。edit=true で画面の入力欄つき */
+/** 会社印の画像を、白い所を透明にした PNG（長い辺 400px まで）の base64 にする */
+function sealToPng(file){
+  return new Promise((ok, ng) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 400 / Math.max(img.width, img.height)), w = Math.round(img.width * k), h = Math.round(img.height * k);
+      const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); g.drawImage(img, 0, 0, w, h);
+      const d = g.getImageData(0, 0, w, h), a = d.data;
+      for (let i = 0; i < a.length; i += 4) { const mn = Math.min(a[i], a[i+1], a[i+2]); if (mn > 225) a[i+3] = 0; else if (mn > 180) a[i+3] = Math.round(a[i+3] * (225 - mn) / 45); }
+      g.putImageData(d, 0, 0); URL.revokeObjectURL(url); ok(c.toDataURL("image/png").split(",")[1]);
+    };
+    img.onerror = () => ng(new Error("画像を読めませんでした"));
+    img.src = url;
+  });
+}
+/** 会社印。画像は公開リポジトリに置かず、GAS（Drive の 会社印.png）から読む */
+const SEAL = { uri:"", loaded:false };
+async function loadSeal(force){
+  if (SEAL.loaded && !force) return;
+  try { const r = await api("seal"); SEAL.uri = r && r.base64 ? `data:${r.mime || "image/png"};base64,${r.base64}` : ""; } catch (e) { SEAL.uri = ""; }
+  SEAL.loaded = true;
+}
+const LOGO_HI = "data:image/png;base64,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";  /* 書類用の大きいロゴ（PDFでにじまないよう 512px 幅） */
+const LOGO_SRC = () => LOGO_HI;
+function sheetHtml(doc, t, edit){
+  const inv = doc.種別 === "請求書";
+  const bank1 = "北海道銀行 小樽支店", bank2 = "(普通) 1463084 ﾕ)ﾋﾟ-ｽｼﾖｳｶｲ";
+  const I = (id, v, cls, type) => `<input id="${id}" ${type?`type="${type}"`:""} class="${cls||""}" value="${esc(v)}">`;
+  const tx = (v) => esc(v);
+  const to = edit ? `<div class="co"><input id="dTo" list="toList" placeholder="宛名（請求先）" value="${esc(doc.請求先)}"><datalist id="toList">${(IS.data?.["請求先"]||[]).map(n => `<option value="${esc(n)}">`).join("")}</datalist></div>
+      <div class="ps"><input id="dPerson" placeholder="役職 氏名（任意。入れると「様」が付きます）" value="${esc(doc.宛名役職)}"></div>`
+    : `<div class="co">${tx(doc.請求先)}${doc.宛名役職 ? "" : "　御中"}</div>${doc.宛名役職 ? `<div class="ps">${tx(doc.宛名役職)} 様</div>` : ""}`;
+  const row = (k, v) => `<div class="r"><span class="k">${k}</span><span>${v}</span></div>`;
+  // 請求書：件名・お振込先・お支払期限 ／ 見積書（MM260002 と同じ）：件名・納入期限・納入場所・取引方法・有効期限
+  const fr = (k, id, key) => row(k, edit ? I(id, doc[key] || "") : tx(doc[key] || ""));
+  const rows = row("件　名", edit ? I("dSubj", doc.件名) : tx(doc.件名))
+    + (inv ? row("お振込先", `${bank1}<br>${bank2}`) + row("お支払期限", edit ? I("dDue", doc.期限, "", "date") : tx(jdate(doc.期限)))
+           : fr("納入期限", "dDlv", "納入期限") + fr("納入場所", "dPlace", "納入場所") + fr("取引方法", "dTerms", "取引方法") + fr("有効期限", "dDue", "期限"));
+  const right = `<div class="rt">
+      <span class="no">No ${edit ? `<input id="dNo" style="width:110px" value="${esc(doc.番号)}">` : tx(doc.番号)}</span>
+      <div class="dt">${edit ? I("dDate", doc.日付, "", "date") : tx(jdate(doc.日付))}</div>
+      ${LOGO_SRC() ? `<img class="lg" alt="" src="${LOGO_SRC()}">` : ""}
+      <div class="co2">${SEAL.uri ? `<img class="seal" alt="会社印" src="${SEAL.uri}">` : ""}
+      <div class="cn">${CO.name}</div><div>${CO.rep}</div><div>${CO.zip}</div><div>${CO.addr}</div>
+      <div style="margin-top:6px">${CO.tel}</div><div>${CO.fax}</div><div class="st">担当者：増田 隆宏</div></div></div>`;
+  const items = doc.明細.map((m, i) => edit
+    ? `<tr data-l="${i}"><td><div class="nm"><button class="x" data-del="${i}" title="この行を消す">×</button><input data-m="名称" value="${esc(m.名称)}"></div></td>
+        <td><input class="n" data-m="数量" value="${esc(m.数量??"")}"></td><td><input class="c" data-m="単位" value="${esc(m.単位||"")}"></td>
+        <td><input class="n" data-m="単価" value="${esc(fmtNum(m.単価))}"></td><td class="n">${fmtNum(m.金額)}</td>
+        <td><input data-m="備考" value="${esc(m.備考||"")}"></td><td><input class="c" data-m="税率" value="${esc(m.税率??"")}" title="税率（%）"></td></tr>`
+    : `<tr><td>${tx(m.名称)}</td><td class="n">${tx(m.数量??"")}</td><td class="c">${tx(m.単位||"")}</td><td class="n">${fmtNum(m.単価)}</td>
+        <td class="n">${fmtNum(m.金額)}</td><td>${tx(m.備考||"")}</td><td class="tx">${m.税率 != null && m.税率 !== "" ? tx(m.税率) + "%" : ""}</td></tr>`).join("");
+  const srow = (k, v) => `<tr class="s"><td class="lb">${k}</td><td></td><td></td><td></td><td class="n">${fmtNum(v)}</td><td></td><td></td></tr>`;
+  const sums = srow("小計", t.小計) + srow("消費税", t.消費税) + srow("合計", t.合計)
+    + t.内訳.map(x => srow(`${x.税率}%税抜計`, x.対象) + srow(`${x.税率}%消費税`, x.税)).join("");
+  return `<div class="inv">
+    <div class="ttl">${inv ? "御請求書" : "御見積書"}</div>
+    <div class="top"><div><div class="to">${to}</div><div class="rows">${rows}</div></div>${right}</div>
+    <div class="mid"><div>
+        <div class="amt"><span class="k">${inv ? "御請求金額" : "御見積金額"}</span><span class="v">¥${fmtNum(t.合計)}−</span></div>
+        <table class="sum" style="width:100%"><tr><th>小計</th><th>消費税</th><th>合計</th></tr><tr><td>${fmtNum(t.小計)}</td><td>${fmtNum(t.消費税)}</td><td>${fmtNum(t.合計)}</td></tr></table>
+      </div>
+      <table class="seal"><tr><th>検印2</th><th>検印1</th><th>担当</th></tr><tr><td></td><td></td><td></td></tr></table></div>
+    <table class="ln"><tr>${[["名称",44],["数量",7],["単位",7],["単価",9.5],["金額",13.5],["備考",14],["税",5]].map(([h,w]) => `<th style="width:${w}%">${h}</th>`).join("")}</tr>${items}${sums}</table>
+    <div class="nt"><span class="k">備考</span><div class="v">${edit ? `<textarea id="dNote" placeholder="例：※納品先は、小樽市内の場合は元払い…">${esc(doc.備考)}</textarea>` : tx(doc.備考)}</div></div>
+  </div>`;
+}
+
 VIEWS.issue = async function(){
   $("#view").innerHTML = `<h2>見積書・請求書を作る</h2><section><p class="hint">台帳を読んでいます…</p></section>`;
-  try { IS.data = await api("issueData"); }
+  try { IS.data = await api("issueData"); await loadSeal(); }
   catch (e) { $("#view").innerHTML = `<h2>見積書・請求書を作る</h2><section><p class="err">${esc(e.message)}</p></section>`; return; }
   if (!IS.doc || IS.doc.種別 !== IS.kind) { IS.doc = newDoc(IS.kind); IS.links = []; IS.quote = ""; }
   else { IS.doc.番号 = IS.kind==="請求書" ? IS.data["次の請求書番号"] : IS.data["次の見積書番号"]; }
@@ -473,11 +699,6 @@ VIEWS.issue = async function(){
 function drawIssue(){
   const d = IS.data, doc = IS.doc, t = calcDoc(doc), inv = IS.kind === "請求書";
   const avail = d["使える売価"].filter(l => inv ? true : !l["見積ID"]);
-  const lines = doc.明細.map((m,i) => `<tr data-l="${i}">
-    <td><input data-m="名称" value="${esc(m.名称)}"></td><td style="width:70px"><input class="num" data-m="数量" value="${esc(m.数量??"")}"></td>
-    <td style="width:60px"><input data-m="単位" value="${esc(m.単位||"")}"></td><td style="width:110px"><input class="num" data-m="単価" value="${esc(fmtNum(m.単価))}"></td>
-    <td style="width:120px" class="num">${yen(m.金額)}</td><td style="width:60px"><input class="num" data-m="税率" value="${esc(m.税率??"")}"></td>
-    <td style="width:150px"><input data-m="備考" value="${esc(m.備考||"")}"></td><td><button class="sec" data-del="${i}">削除</button></td></tr>`).join("");
   $("#view").innerHTML = `<h2>見積書・請求書を作る</h2>
     <section class="row">
       <label style="display:flex;gap:6px;align-items:center;color:var(--ink);font-size:15px"><input type="radio" name="k" value="請求書" style="width:auto" ${inv?"checked":""}>請求書</label>
@@ -492,31 +713,14 @@ function drawIssue(){
         || `<tr><td colspan="8" class="hint">使える売価がありません。先に「売価を決める」で売価を決めてください（明細は手でも入れられます）。</td></tr>`}</table>
       <p class="hint">選ぶと、売価を金額にした明細を1行ずつ足します。</p>
     </section>
-    <section><div class="doc" id="docForm">
-      <h3>${inv ? "御請求書" : "御見積書"}</h3>
-      <div class="hd"><div>
-        <label>宛名（請求先）</label><input id="dTo" list="toList" value="${esc(doc.請求先)}"><datalist id="toList">${d["請求先"].map(n => `<option value="${esc(n)}">`).join("")}</datalist>
-        <label>役職・氏名（任意）</label><input id="dPerson" value="${esc(doc.宛名役職)}">
-        <label>件名</label><input id="dSubj" value="${esc(doc.件名)}">
-      </div><div>
-        <label>No</label><input id="dNo" value="${esc(doc.番号)}">
-        <label>日付</label><input id="dDate" type="date" value="${esc(doc.日付)}">
-        <label>${inv ? "お支払期限" : "有効期限"}</label><input id="dDue" type="date" value="${esc(doc.期限)}">
-        <p class="hint" style="margin-top:8px">${CO.name}　${CO.rep}<br>${CO.zip} ${CO.addr}<br>${CO.tel}　${CO.fax}</p>
-      </div></div>
-      ${inv ? `<p class="hint">お振込先：${CO.bank}</p>` : ""}
-      <p style="font-size:18px">${inv ? "御請求金額" : "御見積金額"}　<b>${yen(t.合計)}</b>（税込）</p>
-      <table class="lines"><tr><th>名称</th><th>数量</th><th>単位</th><th>単価</th><th class="num">金額</th><th>税%</th><th>備考</th><th></th></tr>${lines}</table>
-      <p><button class="sec" id="dAdd">明細を1行足す</button></p>
-      <table class="tot"><tr><th>小計</th><td class="num">${yen(t.小計)}</td></tr>${t.内訳.map(x => `<tr><th>消費税（${x.税率}%対象 ${yen(x.対象)}）</th><td class="num">${yen(x.税)}</td></tr>`).join("")}<tr><th>合計</th><td class="num"><b>${yen(t.合計)}</b></td></tr></table>
-      <label>備考</label><textarea id="dNote" rows="2">${esc(doc.備考)}</textarea>
-    </div>
+    <section><div class="invwrap" id="docForm">${sheetHtml(doc, t, true)}</div>
+    <p style="margin-top:8px"><button class="sec" id="dAdd">明細を1行足す</button> <span class="hint">淡い青の所に直接入れられます。行の左の × でその行を消せます。</span></p>
     <p class="row" style="margin-top:14px"><button class="pri" id="dSave" ${IS.busy?"disabled":""}>保存してPDFを作る</button><button class="sec" id="dClear">白紙に戻す</button><span class="err" id="dErr"></span></p>
     <p class="hint">保存すると、台帳に記録し、使った売価と紐付け、PDFを Drive の「発行書類／年度／月」に保存して、この端末にもダウンロードします。</p></section>`;
 
   document.querySelectorAll("input[name=k]").forEach(r => r.onchange = () => { IS.kind = r.value; IS.doc = null; IS.msg = ""; VIEWS.issue(); });
   const bind = (id, k) => { const el = $(id); if (el) el.onchange = () => { doc[k] = el.value; drawIssue(); }; };
-  bind("#dTo","請求先"); bind("#dPerson","宛名役職"); bind("#dSubj","件名"); bind("#dNo","番号"); bind("#dDate","日付"); bind("#dDue","期限"); bind("#dNote","備考");
+  bind("#dTo","請求先"); bind("#dPerson","宛名役職"); bind("#dSubj","件名"); bind("#dNo","番号"); bind("#dDate","日付"); bind("#dDue","期限"); bind("#dNote","備考"); bind("#dDlv","納入期限"); bind("#dPlace","納入場所"); bind("#dTerms","取引方法");
   document.querySelectorAll("[data-link]").forEach(el => el.onchange = () => {
     const id = el.dataset.link, l = avail.find(x => x["紐付けID"] === id);
     if (el.checked) { IS.links.push(id); doc.明細.push({ 名称: l["商品"] || l["仕入れ先"], 数量:1, 単位:"式", 単価:Number(l["売価"]), 金額:Number(l["売価"]), 税率:10, 備考:"", _link:id }); }
@@ -527,7 +731,7 @@ function drawIssue(){
     IS.quote = e.target.value; if (!IS.quote) { drawIssue(); return; }
     try {
       const r = await api("issuedLines", { 種別:"見積書", id: IS.quote });
-      doc.請求先 = r.文書["請求先"]; doc.件名 = r.文書["件名"] || "";
+      doc.請求先 = r.文書["請求先"]; doc.件名 = r.文書["件名"] || ""; if (r.文書["備考"]) doc.備考 = r.文書["備考"];
       doc.明細 = r.明細.map(m => ({ 名称:m["名称"], 数量:m["数量"]===""?null:Number(m["数量"]), 単位:m["単位"], 単価:m["単価"]===""?null:Number(m["単価"]), 金額:Number(m["金額"])||0, 税率:Number(m["税率"])||0, 備考:m["備考"]||"" }));
       IS.links = [];
     } catch (err) { IS.msg = esc(err.message); }
@@ -547,49 +751,101 @@ function drawIssue(){
   $("#dSave").onclick = saveIssued;
 }
 
-let pdfLibs = null;
-function loadPdfLibs(){
-  if (pdfLibs) return pdfLibs;
-  const load = src => new Promise((ok, ng) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => ng(new Error("PDFの部品を読み込めませんでした")); document.head.appendChild(s); });
-  pdfLibs = Promise.all([load("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"), load("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js")]);
-  return pdfLibs;
+/* ---- PDF（v01.38）：画像にせず、文字は文字・罫線は線のままの PDF にする ----
+   画面と同じ様式（sheetHtml）を見えない所に置き、各部分の位置を読み取って、
+   jsPDF で同じ位置に文字（Zen Old Mincho を埋め込み）・線・塗り・画像を描く。印刷してもにじまない。 */
+let VEC = null;
+function loadScript(src){ return new Promise((ok, ng) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => ng(new Error("PDFの部品を読み込めませんでした")); document.head.appendChild(s); }); }
+function loadVec(){
+  if (VEC) return VEC;
+  VEC = (async () => {
+    if (!(window.jspdf && window.jspdf.jsPDF)) await loadScript("vendor/jspdf.umd.min.js");
+    const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error("PDFの書体を読み込めませんでした"); return bytesToB64(new Uint8Array(await r.arrayBuffer())); };
+    const [reg, med] = await Promise.all([get("fonts/ZenOldMincho-Regular.ttf"), get("fonts/ZenOldMincho-Medium.ttf")]);
+    return { reg, med };
+  })();
+  VEC.catch(() => { VEC = null; });
+  return VEC;
 }
-
-/** 印刷用の写し（入力欄を文字にした A4 縦1枚）を作って PDF にする */
+const cssColor = c => { const m = String(c).match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/); return m ? { r:+m[1], g:+m[2], b:+m[3], a: m[4] === undefined ? 1 : +m[4] } : null; };
+const PDF_SUB = { "－":"−", "―":"—", "～":"〜" };  // Zen Old Mincho にない字は近い字で描く
+const ZEN_ASC = 1.16, ZEN_DESC = -0.288;  // Zen Old Mincho の hhea（1000 単位）。字の高さの中から基準線を出す
 async function makePdf(doc, t){
-  await loadPdfLibs();
-  const inv = doc.種別 === "請求書";
+  const { reg, med } = await loadVec();
   const box = document.createElement("div");
-  box.style.cssText = "position:fixed;left:-10000px;top:0;width:794px;padding:48px 56px;background:#fff;color:#1C2530;font-family:'Noto Sans JP',sans-serif;font-size:12px;line-height:1.7";
-  box.innerHTML = `<div style="text-align:center;font-size:26px;letter-spacing:.5em;font-weight:700;margin-bottom:18px">${inv?"御請求書":"御見積書"}</div>
-    <div style="display:flex;justify-content:space-between;gap:24px">
-      <div style="flex:1"><div style="font-size:17px;border-bottom:1px solid #1C2530;padding-bottom:4px">${esc(doc.請求先)}　御中</div>
-        ${doc.宛名役職 ? `<div style="margin-top:4px">${esc(doc.宛名役職)}　様</div>` : ""}
-        <div style="margin-top:10px">件名：${esc(doc.件名)}</div>
-        ${inv ? `<div>お振込先：${esc(CO.bank)}</div><div>お支払期限：${esc(jdate(doc.期限))}</div>` : (doc.期限 ? `<div>有効期限：${esc(jdate(doc.期限))}</div>` : "")}
-        <div style="font-size:18px;margin-top:14px;border-bottom:2px solid #1C2530;display:inline-block;padding:0 4px">${inv?"御請求金額":"御見積金額"}　${yen(t.合計)}（税込）</div></div>
-      <div style="width:250px;text-align:right">No ${esc(doc.番号)}<br>${esc(jdate(doc.日付))}<br><br><b>${CO.name}</b><br>${CO.rep}<br>${CO.zip}<br>${CO.addr}<br>${CO.tel}<br>${CO.fax}<br>${CO.staff}</div>
-    </div>
-    <table style="width:100%;border-collapse:collapse;margin-top:22px">
-      <tr style="background:#EEF2F6">${["名称","数量","単位","単価","金額","備考","税"].map(h => `<th style="border:1px solid #9AA5B1;padding:5px 6px;font-weight:500">${h}</th>`).join("")}</tr>
-      ${doc.明細.map(m => `<tr><td style="border:1px solid #9AA5B1;padding:5px 6px">${esc(m.名称)}</td><td style="border:1px solid #9AA5B1;padding:5px 6px;text-align:right">${esc(m.数量??"")}</td><td style="border:1px solid #9AA5B1;padding:5px 6px">${esc(m.単位||"")}</td><td style="border:1px solid #9AA5B1;padding:5px 6px;text-align:right">${fmtNum(m.単価)}</td><td style="border:1px solid #9AA5B1;padding:5px 6px;text-align:right">${fmtNum(m.金額)}</td><td style="border:1px solid #9AA5B1;padding:5px 6px">${esc(m.備考||"")}</td><td style="border:1px solid #9AA5B1;padding:5px 6px;text-align:right">${esc(m.税率??"")}%</td></tr>`).join("")}
-    </table>
-    <table style="margin:12px 0 0 auto;border-collapse:collapse;min-width:300px">
-      <tr><td style="padding:3px 10px">小計</td><td style="padding:3px 10px;text-align:right">${yen(t.小計)}</td></tr>
-      ${t.内訳.map(x => `<tr><td style="padding:3px 10px">消費税（${x.税率}%対象 ${yen(x.対象)}）</td><td style="padding:3px 10px;text-align:right">${yen(x.税)}</td></tr>`).join("")}
-      <tr><td style="padding:3px 10px;border-top:1px solid #1C2530"><b>合計</b></td><td style="padding:3px 10px;text-align:right;border-top:1px solid #1C2530"><b>${yen(t.合計)}</b></td></tr>
-    </table>
-    ${doc.備考 ? `<div style="margin-top:16px;border:1px solid #9AA5B1;padding:8px 10px;white-space:pre-wrap">備考：${esc(doc.備考)}</div>` : ""}`;
+  box.style.cssText = "position:fixed;left:-10000px;top:0;width:794px;background:#fff";
+  box.innerHTML = sheetHtml(doc, t, false);
   document.body.appendChild(box);
   try {
-    const canvas = await window.html2canvas(box, { scale: 2, backgroundColor: "#ffffff" });
+    const wait = (pr, ms) => Promise.race([pr, new Promise(ok => setTimeout(ok, ms))]);
+    if (document.fonts && document.fonts.ready) await wait(document.fonts.ready, 3000);
+    await wait(Promise.all([...box.querySelectorAll("img")].map(im => im.decode ? im.decode().catch(() => {}) : null)), 3000);
     const { jsPDF } = window.jspdf;
-    const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
-    const w = 210, h = canvas.height * w / canvas.width;
-    pdf.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, w, Math.min(h, 297));
-    return pdf;
+    const pdf = new jsPDF({ unit: "pt", format: "a4", orientation: "portrait", compress: true });
+    pdf.addFileToVFS("ZenOldMincho-Regular.ttf", reg); pdf.addFont("ZenOldMincho-Regular.ttf", "ZenR", "normal");
+    pdf.addFileToVFS("ZenOldMincho-Medium.ttf", med); pdf.addFont("ZenOldMincho-Medium.ttf", "ZenM", "normal");
+    const PW = 595.28, PH = 841.89;
+    const root = box.firstElementChild, B = root.getBoundingClientRect();
+    const k = Math.min(PW / B.width, PH / B.height);
+    const X = x => (x - B.left) * k, Y = y => (y - B.top) * k;
+    const els = [root, ...root.querySelectorAll("*")];
+    // 1. 塗り（見出しの淡い青など）
+    els.forEach(el => {
+      const c = cssColor(getComputedStyle(el).backgroundColor); if (!c || c.a === 0 || (c.r === 255 && c.g === 255 && c.b === 255)) return;
+      const r = el.getBoundingClientRect();
+      pdf.setFillColor(c.r, c.g, c.b); pdf.rect(X(r.left), Y(r.top), r.width * k, r.height * k, "F");
+    });
+    // 2. 画像（ロゴ・会社印）は元の大きさのまま埋め込む
+    for (const im of root.querySelectorAll("img")) {
+      if (!/^data:image\/(png|jpe?g);base64,/.test(im.src)) continue;
+      const r = im.getBoundingClientRect(), op = parseFloat(getComputedStyle(im).opacity);
+      if (op < 1 && pdf.GState) pdf.setGState(new pdf.GState({ opacity: op }));
+      pdf.addImage(im.src, /png/.test(im.src.slice(0, 20)) ? "PNG" : "JPEG", X(r.left), Y(r.top), r.width * k, r.height * k, undefined, "SLOW");
+      if (op < 1 && pdf.GState) pdf.setGState(new pdf.GState({ opacity: 1 }));
+    }
+    // 3. 罫線（太さ・色・二重線もそのまま）
+    els.forEach(el => {
+      const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+      // 表（罫線をまとめる表）のマスは、隣のマスと同じ線を引くので線の中心をマスの境に置く（二重に太くならないように）
+      const coll = /^(TD|TH)$/.test(el.tagName) && getComputedStyle(el.closest("table")).borderCollapse === "collapse";
+      ["Top", "Bottom", "Left", "Right"].forEach(side => {
+        const w = parseFloat(cs[`border${side}Width`]), st = cs[`border${side}Style`], c = cssColor(cs[`border${side}Color`]);
+        if (!w || st === "none" || st === "hidden" || !c || c.a === 0) return;
+        const lines = coll ? (st === "double" ? [[-w / 3, w / 3], [w / 3, w / 3]] : [[0, w]])
+                           : (st === "double" ? [[w / 6, w / 3], [w - w / 6, w / 3]] : [[w / 2, w]]);
+        pdf.setDrawColor(c.r, c.g, c.b);
+        lines.forEach(([off, th]) => {
+          pdf.setLineWidth(th * k);
+          if (side === "Top")    pdf.line(X(r.left), Y(r.top + off), X(r.right), Y(r.top + off));
+          if (side === "Bottom") pdf.line(X(r.left), Y(r.bottom - off), X(r.right), Y(r.bottom - off));
+          if (side === "Left")   pdf.line(X(r.left + off), Y(r.top), X(r.left + off), Y(r.bottom));
+          if (side === "Right")  pdf.line(X(r.right - off), Y(r.top), X(r.right - off), Y(r.bottom));
+        });
+      });
+    });
+    // 4. 文字（1字ずつ、画面と同じ位置に。字間をあけた題名もそのまま）
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      const text = n.nodeValue; if (!text.trim()) continue;
+      const cs = getComputedStyle(n.parentElement), size = parseFloat(cs.fontSize), c = cssColor(cs.color) || { r:0, g:0, b:0 };
+      pdf.setFont(Number(cs.fontWeight) >= 500 ? "ZenM" : "ZenR", "normal"); pdf.setFontSize(size * k); pdf.setTextColor(c.r, c.g, c.b);
+      let off = 0;
+      for (const ch of text) {
+        const len = ch.length; range.setStart(n, off); range.setEnd(n, off + len); off += len;
+        if (!ch.trim()) continue;
+        const rc = range.getClientRects()[0]; if (!rc) continue;
+        const ch2 = PDF_SUB[ch] || ch;
+        const base = rc.top + (rc.height - (ZEN_ASC - ZEN_DESC) * size) / 2 + ZEN_ASC * size;
+        pdf.text(ch2, X(rc.left), Y(base), { baseline: "alphabetic" });
+      }
+    }
+    pdf.setProperties({ title: `${doc.種別 === "請求書" ? "御請求書" : "御見積書"} ${doc.番号}`, author: CO.name });
+    return new Uint8Array(pdf.output("arraybuffer"));
   } finally { box.remove(); }
 }
+const bytesToB64 = u8 => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+function downloadBytes(u8, name){ const url = URL.createObjectURL(new Blob([u8], { type: "application/pdf" })); const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); }
 
 async function saveIssued(){
   const doc = IS.doc, t = calcDoc(doc);
@@ -597,81 +853,42 @@ async function saveIssued(){
   if (!doc.明細.length) { $("#dErr").textContent = "明細を入れてください"; return; }
   IS.busy = true; $("#dSave").disabled = true; $("#dErr").textContent = "PDFを作って保存しています…";
   try {
-    const pdf = await makePdf(doc, t);
-    const b64 = pdf.output("datauristring").split(",")[1];
-    const r = await api("saveIssued", { 種別: doc.種別, 番号: doc.番号, 日付: doc.日付, 請求先: doc.請求先, 件名: doc.件名, 期限: doc.期限, 備考: doc.備考,
+    const pdfBytes = await makePdf(doc, t);
+    const b64 = bytesToB64(pdfBytes);
+    const r = await api("saveIssued", { 種別: doc.種別, 番号: doc.番号, 日付: doc.日付, 請求先: doc.請求先, 件名: doc.件名, 期限: doc.期限, 備考: doc.備考, 納入期限: doc.納入期限 || "", 納入場所: doc.納入場所 || "", 取引方法: doc.取引方法 || "",
       小計: t.小計, 消費税: t.消費税, 合計: t.合計, 明細: doc.明細.map(({_link, ...m}) => m), 紐付けID: IS.links, 元の見積ID: IS.quote, pdfBase64: b64 });
-    pdf.save(`${doc.種別==="請求書"?"御請求書":"御見積書"}_${doc.番号}_${doc.請求先}.pdf`);
-    IS.msg = `${esc(doc.種別)} ${esc(r["番号"])} を保存しました。${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">DriveのPDFを開く</a>` : ""}`;
+    downloadBytes(pdfBytes, `${doc.種別==="請求書"?"御請求書":"御見積書"}_${doc.番号}_${doc.請求先}.pdf`);
+    IS.msg = `${esc(doc.種別)} ${esc(r["番号"])} を保存しました。${r.url ? `<a href="#" data-src="${esc(r.url)}">DriveのPDFを開く</a>` : ""}`;
     IS.doc = null; IS.busy = false; VIEWS.issue();
   } catch (e) { IS.busy = false; $("#dSave").disabled = false; $("#dErr").textContent = e.message; }
 }
 
-/* ---------------- 見積書・請求書の一覧（v01.05） ---------------- */
-const ISL = { fy:null, kind:"", q:"", data:null, open:null, lines:null, confirm:null };
-VIEWS.issued = async function(){
-  if (ISL.fy === null) ISL.fy = fyNow();
-  $("#view").innerHTML = `<h2>見積書・請求書</h2><section><p class="hint">台帳を読んでいます…</p></section>`;
-  try { ISL.data = await api("index", { fy: ISL.fy }); }
-  catch (e) { $("#view").innerHTML = `<h2>見積書・請求書</h2><section><p class="err">${esc(e.message)}</p></section>`; return; }
-  drawIssued();
-};
-function drawIssued(){
-  const links = ISL.data["紐付け"].filter(l => l["取消"] !== true && l["取消"] !== "TRUE");
-  const evs = {}; ISL.data["仕入証憑"].forEach(e => evs[e["証憑ID"]] = e);
-  const docs = [
-    ...ISL.data["請求書"].map(r => ({ 種別:"請求書", id:r["請求ID"], 番号:r["番号"], 日付:r["請求日"], 期限:r["支払期日"], ...r })),
-    ...ISL.data["見積書"].map(r => ({ 種別:"見積書", id:r["見積ID"], 番号:r["番号"], 日付:r["見積日"], 期限:r["有効期限"], ...r }))
-  ].filter(r => (!ISL.kind || r.種別 === ISL.kind) && (!ISL.q || [r.番号, r["請求先"], r["件名"]].join(" ").includes(ISL.q)))
-   .sort((a,b) => String(b.日付).localeCompare(String(a.日付)));
-  $("#view").innerHTML = `<h2>見積書・請求書</h2>
-    <section><div class="grid">
-      <div><label>年度</label><select id="lFy">${[fyNow()-1, fyNow()].map(y => `<option value="${y}" ${y===ISL.fy?"selected":""}>${y}年度</option>`).join("")}</select></div>
-      <div><label>種別</label><select id="lKind"><option value="">すべて</option><option ${ISL.kind==="請求書"?"selected":""}>請求書</option><option ${ISL.kind==="見積書"?"selected":""}>見積書</option></select></div>
-      <div><label>探す（番号・請求先・件名）</label><input id="lQ" value="${esc(ISL.q)}"></div>
-    </div></section>
-    <section><table class="list" style="cursor:default"><tr><th>種別</th><th>番号</th><th>日付</th><th>請求先</th><th>件名</th><th class="num">合計（税込）</th><th>状態</th><th>紐付いた仕入証憑</th><th></th></tr>
-    ${docs.map(r => {
-      const key = r.種別 === "請求書" ? "請求ID" : "見積ID";
-      const ls = links.filter(l => l[key] === r.id);
-      const cancelled = r["取消"] === true || r["取消"] === "TRUE";
-      return `<tr><td>${r.種別}</td><td>${esc(r.番号)}</td><td>${esc(r.日付)}</td><td>${esc(r["請求先"])}</td><td>${esc(r["件名"]||"")}</td><td class="num">${yen(r["合計"])}</td>
-        <td>${esc(cancelled ? "取消" : r["状態"])}</td>
-        <td>${ls.map(l => { const e = evs[l["証憑ID"]] || {}; return `${esc(e["仕入れ先"]||l["証憑ID"])} ${esc(e["発行日"]||"")} ${yen(l["充てた仕入額"])}${e["原本ファイルID"] ? ` <a href="https://drive.google.com/file/d/${encodeURIComponent(e["原本ファイルID"])}/view" target="_blank" rel="noopener">原本</a>` : ""}`; }).join("<br>") || "<span class='hint'>なし</span>"}</td>
-        <td style="white-space:nowrap">${r["原本ファイルID"] ? `<a href="https://drive.google.com/file/d/${encodeURIComponent(r["原本ファイルID"])}/view" target="_blank" rel="noopener">PDF</a>　` : ""}
-          ${cancelled ? "" : `<button class="sec" data-cancel="${esc(r.id)}" data-kind="${r.種別}">${ISL.confirm===r.id ? "本当に取り消す" : "取り消す"}</button>`}</td></tr>`;
-    }).join("") || `<tr><td colspan="9" class="hint">まだありません</td></tr>`}</table>
-    <p class="hint">取り消すと、使っていた売価は「請求前」に戻ります。PDFは Drive に残ります。</p></section>`;
-  $("#lFy").onchange = e => { ISL.fy = Number(e.target.value); VIEWS.issued(); };
-  $("#lKind").onchange = e => { ISL.kind = e.target.value; drawIssued(); };
-  $("#lQ").onchange = e => { ISL.q = e.target.value; drawIssued(); };
-  document.querySelectorAll("[data-cancel]").forEach(b => b.onclick = async () => {
-    if (ISL.confirm !== b.dataset.cancel) { ISL.confirm = b.dataset.cancel; drawIssued(); return; }
-    b.disabled = true;
-    try { await api("cancelIssued", { 種別: b.dataset.kind, id: b.dataset.cancel }); ISL.confirm = null; VIEWS.issued(); }
-    catch (e) { ISL.confirm = null; alertLine(e.message); }
-  });
-}
 function alertLine(msg){ const p = document.createElement("p"); p.className = "err"; p.textContent = msg; $("#view").prepend(p); }
 
 /* ---------------- 検索（v01.05） ---------------- */
-const SR = { q:"", fy:null, from:"", to:"", data:{} };
+const SR = { q:"", from:"", to:"", data:{}, confirm:null, msg:"" };
 VIEWS.search = function(){
-  if (SR.fy === null) SR.fy = "both";
   $("#view").innerHTML = `<h2>検索</h2>
-    <section><div class="grid">
-      <div style="grid-column:span 2"><label>探す言葉や金額（仕入れ先・請求先・番号・件名・金額）</label><input id="sQ" value="${esc(SR.q)}"></div>
-      <div><label>年度</label><select id="sFy"><option value="both" ${SR.fy==="both"?"selected":""}>今年度と前年度</option>${[fyNow(), fyNow()-1, fyNow()-2].map(y => `<option value="${y}" ${String(SR.fy)===String(y)?"selected":""}>${y}年度</option>`).join("")}</select></div>
-      <div><label>日付から</label><input id="sFrom" type="date" value="${esc(SR.from)}"></div>
-      <div><label>日付まで</label><input id="sTo" type="date" value="${esc(SR.to)}"></div>
-    </div><p><button class="pri" id="sGo">探す</button></p></section><div id="sOut"></div>`;
-  $("#sGo").onclick = runSearch;
+    <section><div class="srow">
+      <div class="sq"><label>探す言葉や金額（仕入れ先・請求先・番号・件名・金額）</label><input id="sQ" value="${esc(SR.q)}"></div>
+      <div class="sd"><label>日付から</label><input id="sFrom" readonly placeholder="選ぶ" value="${esc(SR.from)}" data-pick="from"></div>
+      <div class="sd"><label>日付まで</label><input id="sTo" readonly placeholder="選ぶ" value="${esc(SR.to)}" data-pick="to"></div>
+    </div>
+    <p class="hint">${SR.from || SR.to ? "" : "日付を選ばないときは、今年度と前年度から探します。"}日付の欄を押すとカレンダーが開き、年度も切り替えられます。</p>
+    <p><button class="pri" id="sGo">探す</button></p></section><div id="sOut"></div>`;
+  document.querySelectorAll("[data-pick]").forEach(el => el.onclick = () => openDp(el));
+  $("#sGo").onclick = () => { SR.msg = ""; SR.confirm = null; runSearch(); };
   $("#sQ").onkeydown = e => { if (e.key === "Enter") runSearch(); };
   if (SR.q) runSearch();
 };
 async function runSearch(){
-  SR.q = $("#sQ").value.trim(); SR.fy = $("#sFy").value; SR.from = $("#sFrom").value; SR.to = $("#sTo").value;
-  const fys = SR.fy === "both" ? [fyNow(), fyNow()-1] : [Number(SR.fy)];
+  SR.q = $("#sQ").value.trim(); SR.from = $("#sFrom").value; SR.to = $("#sTo").value;
+  // 読む年度：日付を選んだらその範囲の年度（年度ごとの台帳）、選ばないときは今年度と前年度。多くても5年度まで
+  let fys;
+  if (SR.from || SR.to) {
+    const a = SR.from ? fyOf(new Date(SR.from + "T00:00")) : fyNow() - 1, b = SR.to ? fyOf(new Date(SR.to + "T00:00")) : fyNow();
+    fys = []; for (let y = Math.max(a, b); y >= Math.min(a, b) && fys.length < 5; y--) fys.push(y);
+  } else fys = [fyNow(), fyNow() - 1];
   $("#sOut").innerHTML = `<section><p class="hint">探しています…</p></section>`;
   try {
     for (const y of fys) if (!SR.data[y]) SR.data[y] = await api("index", { fy: y });
@@ -692,14 +909,35 @@ async function runSearch(){
     d["請求書"].forEach(r => { if (hit([r["番号"], r["請求先"], r["件名"], r["請求ID"]].join(" "), [r["小計"], r["合計"]], r["請求日"])) iv.push(r); });
     d["見積書"].forEach(r => { if (hit([r["番号"], r["請求先"], r["件名"], r["見積ID"]].join(" "), [r["小計"], r["合計"]], r["見積日"])) qt.push(r); });
   });
-  const open = id => id ? `<a href="https://drive.google.com/file/d/${encodeURIComponent(id)}/view" target="_blank" rel="noopener">開く</a>` : "";
-  $("#sOut").innerHTML = `
-    <section><h2 style="font-size:16px">仕入証憑 ${ev.length}件</h2><table class="list" style="cursor:default"><tr><th>発行日</th><th>種類</th><th>仕入れ先</th><th>発行番号</th><th class="num">税込合計</th><th>状態</th><th>原本</th></tr>
-      ${ev.map(r => `<tr><td>${esc(r["発行日"])}</td><td>${esc(r["種類"])}</td><td>${esc(r["仕入れ先"])}</td><td>${esc(r["発行番号"])}</td><td class="num">${yen(r["税込合計"])}</td><td>${esc(r["状態"])}</td><td>${open(r["原本ファイルID"])}</td></tr>`).join("")}</table></section>
-    <section><h2 style="font-size:16px">請求書 ${iv.length}件</h2><table class="list" style="cursor:default"><tr><th>請求日</th><th>番号</th><th>請求先</th><th>件名</th><th class="num">合計</th><th>状態</th><th>PDF</th></tr>
-      ${iv.map(r => `<tr><td>${esc(r["請求日"])}</td><td>${esc(r["番号"])}</td><td>${esc(r["請求先"])}</td><td>${esc(r["件名"])}</td><td class="num">${yen(r["合計"])}</td><td>${esc(r["取消"]===true||r["取消"]==="TRUE"?"取消":r["状態"])}</td><td>${open(r["原本ファイルID"])}</td></tr>`).join("")}</table></section>
-    <section><h2 style="font-size:16px">見積書 ${qt.length}件</h2><table class="list" style="cursor:default"><tr><th>見積日</th><th>番号</th><th>請求先</th><th>件名</th><th class="num">合計</th><th>状態</th><th>PDF</th></tr>
-      ${qt.map(r => `<tr><td>${esc(r["見積日"])}</td><td>${esc(r["番号"])}</td><td>${esc(r["請求先"])}</td><td>${esc(r["件名"])}</td><td class="num">${yen(r["合計"])}</td><td>${esc(r["取消"]===true||r["取消"]==="TRUE"?"取消":r["状態"])}</td><td>${open(r["原本ファイルID"])}</td></tr>`).join("")}</table></section>`;
+  const open = id => id ? `<a href="#" data-file="${esc(id)}">開く</a>` : "";
+  const cxl = r => r["取消"] === true || r["取消"] === "TRUE";
+  const cxlBtn = (kind, id, r) => cxl(r) ? "" : `<button class="sec" data-cancel="${esc(id)}" data-kind="${kind}">${SR.confirm === id ? "本当に取り消す" : "取り消す"}</button>`;
+  // 対になる書類（v01.23）：紐付け表と索引だけで探す（Drive は見に行かない）。紐付けは n:n なので1つの欄に複数並ぶ
+  const EV = {}, IV = {}, QT = {}, LK = [];
+  Object.values(SR.data).forEach(d => { d["仕入証憑"].forEach(r => EV[r["証憑ID"]] = r); d["請求書"].forEach(r => IV[r["請求ID"]] = r);
+    d["見積書"].forEach(r => QT[r["見積ID"]] = r); (d["紐付け"] || []).forEach(l => { if (!(l["取消"] === true || l["取消"] === "TRUE")) LK.push(l); }); });
+  const uniq = a => [...new Set(a.filter(Boolean))];
+  const doc = (r, no) => r ? (r["原本ファイルID"] ? `<a href="#" data-file="${esc(r["原本ファイルID"])}">${esc(no)}</a>` : esc(no)) : "";
+  const pairs = (ids, map, noKey) => ids.map(id => map[id] ? doc(map[id], map[id][noKey] || id) : esc(id)).join("<br>") || "<span class='hint'>―</span>";
+  const evNo = r => r["発行番号"] || r["証憑ID"];
+  const evOf = (key, id) => uniq(LK.filter(l => l[key] === id).map(l => l["証憑ID"])).map(i => EV[i] ? doc(EV[i], evNo(EV[i])) : esc(i)).join("<br>") || "<span class='hint'>―</span>";
+  $("#sOut").innerHTML = (SR.msg ? `<p>${esc(SR.msg)}</p>` : "") + `
+    <section><h2 style="font-size:16px">仕入証憑 ${ev.length}件</h2><table class="list" style="cursor:default"><tr><th>発行日</th><th>種類</th><th>仕入れ先</th><th>発行番号</th><th class="num">税込合計</th><th>状態</th><th>原本</th><th>証憑番号</th><th>請求書</th></tr>
+      ${ev.map(r => { const ls = LK.filter(l => l["証憑ID"] === r["証憑ID"]);
+        return `<tr><td>${esc(r["発行日"])}</td><td>${esc(r["種類"])}</td><td>${esc(r["仕入れ先"])}</td><td>${esc(r["発行番号"])}</td><td class="num">${yen(r["税込合計"])}</td><td>${esc(r["状態"])}</td><td>${open(r["原本ファイルID"])}</td>
+        <td>${esc(r["証憑ID"] || "―")}</td><td>${pairs(uniq(ls.map(l => l["請求ID"])), IV, "番号")}</td></tr>`; }).join("")}</table></section>
+    <section><h2 style="font-size:16px">請求書 ${iv.length}件</h2><table class="list" style="cursor:default"><tr><th>請求日</th><th>番号</th><th>請求先</th><th>件名</th><th class="num">合計</th><th>状態</th><th>PDF</th><th>仕入証憑</th><th></th></tr>
+      ${iv.map(r => `<tr><td>${esc(r["請求日"])}</td><td>${esc(r["番号"])}</td><td>${esc(r["請求先"])}</td><td>${esc(r["件名"])}</td><td class="num">${yen(r["合計"])}</td><td>${esc(cxl(r)?"取消":r["状態"])}</td><td>${open(r["原本ファイルID"])}</td><td>${evOf("請求ID", r["請求ID"])}</td><td>${cxlBtn("請求書", r["請求ID"], r)}</td></tr>`).join("")}</table></section>
+    <section><h2 style="font-size:16px">見積書 ${qt.length}件</h2><table class="list" style="cursor:default"><tr><th>見積日</th><th>番号</th><th>請求先</th><th>件名</th><th class="num">合計</th><th>状態</th><th>PDF</th><th>仕入証憑</th><th></th></tr>
+      ${qt.map(r => `<tr><td>${esc(r["見積日"])}</td><td>${esc(r["番号"])}</td><td>${esc(r["請求先"])}</td><td>${esc(r["件名"])}</td><td class="num">${yen(r["合計"])}</td><td>${esc(cxl(r)?"取消":r["状態"])}</td><td>${open(r["原本ファイルID"])}</td><td>${evOf("見積ID", r["見積ID"])}</td><td>${cxlBtn("見積書", r["見積ID"], r)}</td></tr>`).join("")}</table>
+      <p class="hint">取り消すと、使っていた売価は「売価を決める」に戻ります（PDF は残します）。ボタンは2回押すと取り消します。</p></section>`;
+  // 見積書・請求書の取り消し（もと「見積書・請求書」タブにあった操作。12/13 に検索へ移した）
+  document.querySelectorAll("#sOut [data-cancel]").forEach(b => b.onclick = async () => {
+    if (SR.confirm !== b.dataset.cancel) { SR.confirm = b.dataset.cancel; runSearch(); return; }
+    b.disabled = true;
+    try { await api("cancelIssued", { 種別: b.dataset.kind, id: b.dataset.cancel }); SR.confirm = null; SR.data = {}; SR.msg = "取り消しました"; runSearch(); }
+    catch (e) { SR.confirm = null; alertLine(e.message); }
+  });
 }
 
 /* ---------------- 月次報告書（v01.05） ---------------- */
@@ -717,9 +955,12 @@ function drawReport(){
   $("#view").innerHTML = `<h2>月次報告書</h2>
     <section><table>
       <tr><th>次に作る日</th><td>${esc(s["次の作成日"])}（${esc(s["次の対象月"])}の1日〜末日分。月末日、休日なら次の営業日）</td></tr>
-      <tr><th>自動実行</th><td>${s["自動実行"] ? "オン（毎日23時台に確かめます）" : "<span class='err'>まだ入れていません。GASエディタで installMonthlyTrigger を1回実行してください</span>"}</td></tr>
+      <tr><th>自動実行</th><td><div class="row" style="align-items:center;gap:10px">
+        <span class="seg"><button id="rAutoOn" class="${s["自動実行オン"] ? "pri" : "sec"}">オン</button><button id="rAutoOff" class="${s["自動実行オン"] ? "sec" : "pri"}">オフ</button></span>
+        <span>${s["自動実行オン"] ? "月次処理日の夜（23時台）に自動で作ります" : "自動では作りません（下の「この月の報告書を作る」で手で作れます）"}</span></div>
+        ${s["自動実行"] ? "" : "<span class='err'>自動実行のしかけがまだ入っていません。GASエディタで installMonthlyTrigger を1回実行してください</span>"}</td></tr>
       <tr><th>前回作った報告書</th><td>${s["前回"] ? `${esc(s["前回"].ym)}（${s["前回"].count}件、${esc(String(s["前回"].at).slice(0,16).replace("T"," "))}）` : "まだありません"}</td></tr>
-      <tr><th>書き込み先</th><td><a href="${esc(s["書き込み先"])}" target="_blank" rel="noopener">売上報告書（テスト用スプシ版）を開く</a>　月シート：${esc(s["月シート"].join("、") || "なし")}</td></tr>
+      <tr><th>書き込み先</th><td><a href="${esc(s["書き込み先"])}" target="_blank" rel="noopener">${esc(s["書き込み先の名前"] || "売上報告書")}を開く</a>　月シート：${esc(s["月シート"].join("、") || "なし")}${s["書き込み先の種類"] === "xlsm" ? "<br>書く前に、毎回同じフォルダへ控え（写し）を保存します" : ""}${s["開ける"] === false ? "<br><span class='err'>GAS の持ち主（drive-mgr）が売上報告書を開けません。drive-mgr に編集の共有をしてください</span>" : ""}</td></tr>
     </table></section>
     <section><div class="row"><div style="width:220px"><label>対象の月</label><input id="rYm" type="month" value="${esc(RP.ym)}"></div>
       <button class="sec" id="rPrev" style="margin-top:22px">内容を見る</button>
@@ -730,6 +971,13 @@ function drawReport(){
     </section>
     ${RP.rows ? `<section><h2 style="font-size:16px">${esc(RP.ym)} の売上詳細（${RP.rows.length}件）</h2><table class="list" style="cursor:default"><tr>${cols.map(c => `<th>${c}</th>`).join("")}</tr>
       ${RP.rows.map(r => `<tr>${cols.map(c => `<td class="${["売上金額","仕入原価"].includes(c)?"num":""}" style="white-space:pre-line">${["売上金額","仕入原価"].includes(c) ? yen(r[c]) : esc(r[c])}</td>`).join("")}</tr>`).join("") || `<tr><td colspan="${cols.length}" class="hint">この月の請求書はありません</td></tr>`}</table></section>` : ""}`;
+  const setAuto = async on => {
+    if (on === !!s["自動実行オン"]) return;
+    try { await api("saveMasters", { 設定: { 月次報告の自動実行: on ? "オン" : "オフ" } }); s["自動実行オン"] = on; RP.msg = on ? "自動実行をオンにしました" : "自動実行をオフにしました"; }
+    catch (e) { RP.msg = `<span class="err">${esc(e.message)}</span>`; }
+    drawReport();
+  };
+  $("#rAutoOn").onclick = () => setAuto(true); $("#rAutoOff").onclick = () => setAuto(false);
   $("#rYm").onchange = e => { RP.ym = e.target.value; RP.rows = null; RP.exists = false; RP.msg = ""; drawReport(); };
   $("#rPrev").onclick = async () => { RP.msg = "読んでいます…"; drawReport(); try { RP.rows = (await api("previewReport", { ym: RP.ym })).rows; RP.msg = ""; } catch (e) { RP.msg = `<span class="err">${esc(e.message)}</span>`; } drawReport(); };
   const run = async overwrite => {
@@ -737,7 +985,7 @@ function drawReport(){
     try {
       const r = await api("runReport", { ym: RP.ym, overwrite });
       if (r.exists) { RP.exists = true; RP.msg = ""; }
-      else { RP.rows = r.rows; RP.msg = `「${esc(r.sheet)}」に${r.count}件を書きました。<a href="${esc(r.url)}" target="_blank" rel="noopener">シートを開く</a>`; RP.status = await api("reportStatus"); }
+      else { RP.rows = r.rows; RP.msg = `「${esc(r.sheet)}」に${r.count}件を書きました。<a href="${esc(r.url)}" target="_blank" rel="noopener">売上報告書を開く</a>` + (r.backup ? `<br>書く前の控え：<a href="${esc(r.backupUrl)}" target="_blank" rel="noopener">${esc(r.backup)}</a>` : ""); RP.status = await api("reportStatus"); }
     } catch (e) { RP.msg = `<span class="err">${esc(e.message)}</span>`; }
     drawReport();
   };
@@ -756,29 +1004,250 @@ VIEWS.admin = async function(){
   $("#view").innerHTML = `<h2>管理</h2>
     <section><div class="grid">
       <div style="grid-column:span 2"><label>請求先（1行に1つ。上から順にプルダウンに出ます）</label><textarea id="aBill" rows="6">${esc(m["請求先"].join("\n"))}</textarea></div>
-      <div style="grid-column:span 2"><label>会社の休業日（1行に「YYYY-MM-DD 理由」。土日・祝日は自動で休日です）</label><textarea id="aOff" rows="6">${esc(m["休業日"].map(r => `${r["日付"]} ${r["理由"]||""}`.trim()).join("\n"))}</textarea></div>
+      <div style="grid-column:span 2"><label>会社の休業日（土日・祝日は自動で休日です。ほかの休みをカレンダーで選びます）</label>
+        <div class="row"><button class="sec" id="aCal">カレンダーで休業日を選ぶ</button><span class="hint" id="aOffSum"></span></div></div>
       <div><label>売価の端数処理</label><select id="aUnit">${[["0","端数処理しない（小数点以下切り捨て）"],["1","1円未満切り上げ"],["10","10円未満切り上げ"],["100","100円未満切り上げ"],["1000","1,000円未満切り上げ"]].map(([v,t]) => `<option value="${v}" ${v===unit?"selected":""}>${t}</option>`).join("")}</select></div>
       <div><label>担当者（月次報告書）</label><input id="aStaff" value="${esc(st["担当者"]||"")}"></div>
       <div><label>既定の販売区分（月次報告書）</label><select id="aKubun">${["卸売","取次","受託","買取","売却"].map(v => `<option ${v===(st["既定の販売区分"]||"卸売")?"selected":""}>${v}</option>`).join("")}</select></div>
       <div><label>請求書番号の基準</label><input id="aSq" value="${esc(st["請求書番号の基準"]||"")}"></div>
       <div><label>見積書番号の基準</label><input id="aMq" value="${esc(st["見積書番号の基準"]||"")}"></div>
     </div>
-    <p class="row" style="margin-top:14px"><button class="pri" id="aSave">保存する</button><span id="aMsg"></span></p></section>`;
+    <p class="row" style="margin-top:14px"><button class="pri" id="aSave">保存する</button><span id="aMsg"></span></p></section>
+    <section><h2 style="font-size:16px">会社印（請求書・見積書の代表取締役の右に押す印影）</h2>
+      <div class="row" style="align-items:center"><span id="aSealPv" style="display:inline-block;width:90px;height:90px;border:1px solid var(--line);border-radius:3px;background:#fff"></span>
+        <input type="file" id="aSealFile" accept="image/*" style="max-width:320px"><button class="sec" id="aSealSave">この画像を登録する</button><span id="aSealMsg"></span></div>
+      <p class="hint">白い所は透明にして登録します。画像は売上管理のフォルダに「会社印.png」として置き、公開のリポジトリには置きません。</p></section>`;
   $("#aSave").onclick = async () => {
     $("#aSave").disabled = true;
     try {
       await api("saveMasters", {
         請求先: $("#aBill").value.split("\n").map(x => x.trim()).filter(Boolean),
-        休業日: $("#aOff").value.split("\n").map(x => x.trim()).filter(Boolean).map(x => { const [d, ...r] = x.split(/\s+/); return { 日付: d, 理由: r.join(" ") }; }),
         設定: { 売価の端数処理: Number($("#aUnit").value), 担当者: $("#aStaff").value.trim(), 既定の販売区分: $("#aKubun").value, 請求書番号の基準: $("#aSq").value.trim(), 見積書番号の基準: $("#aMq").value.trim() }
       });
       $("#aMsg").textContent = "保存しました";
     } catch (e) { $("#aMsg").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
     $("#aSave").disabled = false;
   };
+  const sealPv = () => { $("#aSealPv").innerHTML = SEAL.uri ? `<img src="${SEAL.uri}" style="width:100%;height:100%;object-fit:contain">` : `<span class="hint" style="display:block;text-align:center;line-height:90px">未登録</span>`; };
+  loadSeal(true).then(sealPv);
+  let sealB64 = "";
+  $("#aSealFile").onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    sealB64 = await sealToPng(f); SEAL.uri = "data:image/png;base64," + sealB64; sealPv(); $("#aSealMsg").textContent = "まだ登録していません";
+  };
+  $("#aSealSave").onclick = async () => {
+    if (!sealB64) { $("#aSealMsg").textContent = "先に画像を選んでください"; return; }
+    try { await api("saveSeal", { base64: sealB64 }); $("#aSealMsg").textContent = "登録しました"; await loadSeal(true); sealPv(); }
+    catch (err) { $("#aSealMsg").innerHTML = `<span class="err">${esc(err.message)}</span>`; }
+  };
+  OFF.list = m["休業日"].map(r => ({ 日付: normDate(r["日付"]), 理由: r["理由"] || "" })).filter(r => /^\d{4}-\d{2}-\d{2}$/.test(r["日付"]));
+  offSummary();
+  $("#aCal").onclick = () => openOffCal();
 };
 
+/* ---------------- ファイル表示ドロワー（v01.22） ---------------- */
+// data-file="DriveのファイルID" か data-src="URL"（data-kind=img で画像）を押すと、ウィンドウの9割のドロワーで開く
+function openFile(src, kind, fileId){
+  closeFile();
+  const bg = document.createElement("div"); bg.id = "fdBg"; bg.className = "fd-bg";
+  bg.innerHTML = `<div class="fd" role="dialog" aria-label="ファイル"><button class="fd-x" id="fdX" aria-label="閉じる" title="閉じる">×</button><div id="fdBody" style="width:100%;height:100%"></div></div>`;
+  bg.onclick = e => { if (e.target === bg) closeFile(); };
+  document.body.appendChild(bg); $("#fdX").onclick = closeFile; $("#fdX").focus();
+  const show = (url, isImg) => { if ($("#fdBody")) $("#fdBody").innerHTML = isImg ? `<img src="${esc(url)}" alt="">` : `<iframe src="${esc(url)}"></iframe>`; };
+  const m = String(src || "").match(/\/file\/d\/([^/?#]+)/);
+  fileId = fileId || (m && m[1]);
+  if (!fileId) { show(src, kind === "img"); return; }
+  // Drive のファイルは GAS から中身をもらい、ブラウザの中で開く（Drive のプレビュー枠は他サイトの Cookie 制限で開けないことがある）
+  $("#fdBody").innerHTML = `<p class="hint" style="padding:16px">ファイルを読んでいます…</p>`;
+  api("fileData", { id: fileId }).then(r => {
+    if (!$("#fdBody")) return;
+    const bin = atob(r.base64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([u8], { type: r.mime || "application/pdf" }));
+    FD_URL = url; show(url, /^image\//.test(r.mime));
+  }).catch(e => { if ($("#fdBody")) $("#fdBody").innerHTML = `<p class="err" style="padding:16px">ファイルを開けませんでした：${esc(e.message)}</p>`; });
+}
+let FD_URL = "";
+function closeFile(){ const bg = $("#fdBg"); if (bg) bg.remove(); if (FD_URL) { URL.revokeObjectURL(FD_URL); FD_URL = ""; } }
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeFile(); });
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-file],[data-src]"); if (!a) return;
+  e.preventDefault(); e.stopPropagation();
+  openFile(a.dataset.src || "", a.dataset.kind, a.dataset.file);
+}, true);
+
+/* ---------------- ホームの年度グラフ（v01.31） ---------------- */
+function jpDate(v){ const m = String(v || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[1]}年${m[2]}月${m[3]}日` : esc(v || "―"); }
+function homeChart(rows, fy, cur){
+  // 手書き風のかわいいグラフ（12/13 マスダさん指示）：売上＝縦長の猫（薄いグレー）、粗利額＝猫じゃらしの折れ線
+  const W = 1040, H = 300, L = 64, R = 16, T = 40, B = 34, iw = W - L - R, ih = H - T - B, n = 12, bw = iw / n;
+  const max = Math.max(1, ...rows.map(r => Math.max(r["売上"] || 0, r["粗利"] || 0)));
+  const step = (() => { const raw = max / 4, p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map(k => k * p).find(x => x >= raw); })();
+  const top = step * Math.ceil(max / step), base = T + ih, Y = v => base - (v / top) * ih;
+  const man = v => v >= 10000 ? `${(v / 10000).toLocaleString("ja-JP", { maximumFractionDigits: 1 })}万` : v.toLocaleString("ja-JP");
+  let g = "";
+  for (let v = 0; v <= top + 1e-9; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ECEEF0" stroke-dasharray="${v ? "3 5" : ""}"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${man(v)}</text>`;
+  const fur = "#D5D8DC", ink = "#6B7178", cheek = "#F6B8C3";
+  const cat = (r, i) => {
+    const v = r["売上"] || 0, cx = L + i * bw + bw / 2, w = Math.min(46, bw * 0.62), x = cx - w / 2;
+    const label = `<text x="${cx}" y="${base + 22}" text-anchor="middle">${Number(r["月"].slice(5, 7))}月</text>`;
+    if (!v) return label;
+    const h = Math.max(30, (v / top) * ih), y = base - h, now = r["月"] === cur;
+    const e = w * 0.30, ey = y + Math.min(13, h * 0.38);   // 目の位置
+    const body = `<path d="M${x} ${base} L${x} ${y + 8} Q${x} ${y} ${x + 8} ${y} L${x + w - 8} ${y} Q${x + w} ${y} ${x + w} ${y + 8} L${x + w} ${base} Z" fill="${fur}" stroke="${ink}" stroke-width="1.6"/>`;
+    const ears = `<path d="M${x + 2} ${y + 6} L${x + 6} ${y - 11} L${x + 16} ${y + 1}" fill="${fur}" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/>`
+      + `<path d="M${x + w - 2} ${y + 6} L${x + w - 6} ${y - 11} L${x + w - 16} ${y + 1}" fill="${fur}" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/>`
+      + `<path d="M${x + 6} ${y - 5} L${x + 7} ${y + 1} M${x + w - 6} ${y - 5} L${x + w - 7} ${y + 1}" stroke="${cheek}" stroke-width="2.4" stroke-linecap="round"/>`;
+    const face = `<circle cx="${cx - e / 1.4}" cy="${ey}" r="2.6" fill="#fff" stroke="${ink}" stroke-width="1.2"/><circle cx="${cx - e / 1.4 + .6}" cy="${ey + .4}" r="1.2" fill="${ink}"/>`
+      + `<circle cx="${cx + e / 1.4}" cy="${ey}" r="2.6" fill="#fff" stroke="${ink}" stroke-width="1.2"/><circle cx="${cx + e / 1.4 + .6}" cy="${ey + .4}" r="1.2" fill="${ink}"/>`
+      + `<ellipse cx="${cx - e * 1.15}" cy="${ey + 5}" rx="3" ry="1.8" fill="${cheek}"/><ellipse cx="${cx + e * 1.15}" cy="${ey + 5}" rx="3" ry="1.8" fill="${cheek}"/>`
+      + `<path d="M${cx - 3} ${ey + 4} q1.5 2.4 3 0 q1.5 2.4 3 0" fill="none" stroke="${ink}" stroke-width="1.1" stroke-linecap="round"/>`
+      + `<path d="M${x - 5} ${ey + 2} l8 1.5 M${x - 5} ${ey + 6} l8 -.5 M${x + w + 5} ${ey + 2} l-8 1.5 M${x + w + 5} ${ey + 6} l-8 -.5" stroke="${ink}" stroke-width=".9" stroke-linecap="round"/>`;
+    const paws = h > 58 ? `<path d="M${cx - 12} ${ey + 30} q0 -6 5 -6 q5 0 5 6 M${cx + 2} ${ey + 30} q0 -6 5 -6 q5 0 5 6" fill="none" stroke="${ink}" stroke-width="1.2" stroke-linecap="round"/>`
+      + `<path d="M${cx - 9.5} ${ey + 27} l0 2.5 M${cx - 7} ${ey + 26.4} l0 2.5 M${cx + 4.5} ${ey + 27} l0 2.5 M${cx + 7} ${ey + 26.4} l0 2.5" stroke="${ink}" stroke-width=".8" stroke-linecap="round"/>` : "";
+    const feet = `<path d="M${x + 4} ${base} q4 -5 9 0 M${x + w - 13} ${base} q4 -5 9 0" fill="${fur}" stroke="${ink}" stroke-width="1.4"/>`;
+    const collar = now ? `<path d="M${x + 1} ${ey + 13} Q${cx} ${ey + 18} ${x + w - 1} ${ey + 13}" fill="none" stroke="#1656A5" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${ey + 17.5}" r="2.6" fill="#F5C842" stroke="${ink}" stroke-width=".8"/>` : "";
+    const val = `<text x="${cx}" y="${y - 16}" text-anchor="middle" style="font-size:10.5px">${man(v)}</text>`;
+    return `<g class="hc-cat" style="animation-delay:${i * 60}ms"><title>${r["月"]} 売上 ${yen(v)}</title><g filter="url(#hcPen)">${body}${ears}${feet}${paws}</g>${face}${collar}</g>${val}${label}`;
+  };
+  // 猫じゃらし：手書きの茎（粗利の折れ線）と、穂（各月の点）。今月まで
+  const pts = rows.map((r, i) => [L + i * bw + bw / 2, Y(r["粗利"] || 0), r]).filter(p => !cur || p[2]["月"] <= cur);
+  const d = pts.map((p, i) => { if (!i) return `M${p[0]} ${p[1]}`; const q = pts[i - 1], mx = (q[0] + p[0]) / 2, my = (q[1] + p[1]) / 2 - 6;
+    return `Q${mx} ${my} ${p[0]} ${p[1]}`; }).join(" ");
+  const ear = (p, i) => { const [x, y] = p, hairs = Array.from({ length: 9 }, (_, k) => { const a = -Math.PI / 2 + (k - 4) * 0.36, l = 13 + (k % 2) * 4;
+      return `M${x} ${y - 8} l${(Math.cos(a) * l).toFixed(1)} ${(Math.sin(a) * l).toFixed(1)}`; }).join(" ");
+    return `<g class="hc-ear" style="transform-origin:${x}px ${y}px;animation-delay:${i * 120}ms"><title>${p[2]["月"]} 粗利 ${yen(p[2]["粗利"])}</title>`
+      + `<path d="M${x} ${y} l0 -6" stroke="#8DA44A" stroke-width="1.6"/>`
+      + `<ellipse cx="${x}" cy="${y - 14}" rx="6" ry="11" fill="#E3EBB8" stroke="#A9B95C" stroke-width="1.2"/>`
+      + `<path d="${hairs}" stroke="#B9C772" stroke-width=".9" stroke-linecap="round"/></g>`; };
+  const line = pts.length ? `<path class="hc-stem" d="${d}" fill="none" stroke="#8DA44A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#hcPen)" pathLength="1"/>` + pts.map(ear).join("") : "";
+  return `<h2 style="font-size:16px;margin:0 0 6px">${fy}年度の売上と粗利額（税別・月別）</h2>
+    <div class="hc-lg"><span><i style="background:${fur};border:1px solid ${ink}"></i>売上（ねこ）</span><span><i style="background:#1656A5;height:3px;vertical-align:3px"></i>今月（青い首輪）</span><span><i style="background:#8DA44A;height:3px;vertical-align:3px"></i>粗利額（ねこじゃらし）</span></div>
+    <svg class="hc" viewBox="0 0 ${W} ${H}" role="img" aria-label="${fy}年度の月別の売上と粗利額">
+      <defs><filter id="hcPen" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></defs>
+      ${g}${rows.map(cat).join("")}${line}</svg>`;
+}
+
+/* ---------------- 日付を選ぶカレンダー（v01.30） ---------------- */
+// 年度（4月〜翌3月）を ◀ ▶ で切り替え、月を選び、日を押す。「この年度の全部」で から・まで に年度の初日と末日を入れる
+const DP = { el: null, fy: 0, m: 0 };
+function openDp(el){
+  closeDp(); DP.el = el;
+  const v = el.value ? new Date(el.value + "T00:00") : new Date();
+  DP.fy = fyOf(v); DP.m = v.getMonth();
+  const box = document.createElement("div"); box.id = "dp"; box.className = "dp";
+  const r = el.getBoundingClientRect(); box.style.left = Math.max(8, Math.min(r.left + scrollX, innerWidth - 316)) + "px"; box.style.top = (r.bottom + scrollY + 4) + "px";
+  document.body.appendChild(box); drawDp();
+  setTimeout(() => document.addEventListener("mousedown", dpOutside), 0);
+}
+function dpOutside(e){ if (!e.target.closest("#dp") && e.target !== DP.el) closeDp(); }
+function closeDp(){ const b = $("#dp"); if (b) b.remove(); document.removeEventListener("mousedown", dpOutside); }
+function drawDp(){
+  const y = DP.m >= 3 ? DP.fy : DP.fy + 1, mo = DP.m, first = new Date(y, mo, 1).getDay(), days = new Date(y, mo + 1, 0).getDate();
+  const cur = DP.el.value, today = ymd(new Date());
+  const months = [3,4,5,6,7,8,9,10,11,0,1,2].map(m => `<button type="button" data-m="${m}" class="${m === mo ? "on" : ""}">${m + 1}月</button>`).join("");
+  let rows = "", row = ""; for (let i = 0; i < first; i++) row += "<td></td>";
+  for (let d = 1; d <= days; d++) {
+    const dt = new Date(y, mo, d), k = ymd(dt), w = dt.getDay();
+    const cls = [w === 0 ? "sun" : w === 6 ? "sat" : isJpHol(dt) ? "hol" : "", k === cur ? "on" : "", k === today ? "today" : ""].join(" ").trim();
+    row += `<td><button type="button" class="${cls}" data-d="${k}">${d}</button></td>`;
+    if (w === 6 || d === days) { if (w !== 6) for (let j = w + 1; j <= 6; j++) row += "<td></td>"; rows += `<tr>${row}</tr>`; row = ""; }
+  }
+  $("#dp").innerHTML = `<div class="hd"><button type="button" id="dpPrev" title="前の年度">◀</button><b>${DP.fy}年度（${y}年${mo + 1}月）</b><button type="button" id="dpNext" title="次の年度">▶</button></div>
+    <div class="ms">${months}</div>
+    <table><tr>${"日月火水木金土".split("").map(x => `<th>${x}</th>`).join("")}</tr>${rows}</table>
+    <div class="ft"><button type="button" id="dpFy">${DP.fy}年度の全部</button><button type="button" id="dpToday">今日</button><button type="button" id="dpClr">消す</button></div>`;
+  $("#dpPrev").onclick = () => { DP.fy--; drawDp(); };
+  $("#dpNext").onclick = () => { DP.fy++; drawDp(); };
+  $("#dp").querySelectorAll("[data-m]").forEach(b => b.onclick = () => { DP.m = Number(b.dataset.m); drawDp(); });
+  $("#dp").querySelectorAll("[data-d]").forEach(b => b.onclick = () => { DP.el.value = b.dataset.d; closeDp(); });
+  $("#dpToday").onclick = () => { DP.el.value = today; closeDp(); };
+  $("#dpClr").onclick = () => { DP.el.value = ""; closeDp(); };
+  $("#dpFy").onclick = () => { if ($("#sFrom")) $("#sFrom").value = `${DP.fy}-04-01`; if ($("#sTo")) $("#sTo").value = `${DP.fy + 1}-03-31`; closeDp(); };
+}
+
+/* ---------------- 休業日カレンダー（v01.20） ---------------- */
+const OFF = { list: [], fy: 0, timer: 0, saving: false };
+function normDate(v){ const s = String(v ?? ""); if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;   // 日時で届いたとき（例 2026-12-12T15:00:00Z）は日本時間の日付に直す
+  const d = new Date(s); return isNaN(d) ? s : `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+function fyOf(d){ return d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1; }
+function offSummary(){
+  const fy = fyOf(new Date()), n = OFF.list.filter(r => fyOf(new Date(r["日付"] + "T00:00")) === fy).length;
+  if ($("#aOffSum")) $("#aOffSum").textContent = `${fy}年度の休業日 ${n}日（ほかの年度も含め全部で ${OFF.list.length}日）`;
+}
+// 日本の祝日（GAS の Report.gs isJpHoliday_ と同じ計算。振替休日・国民の休日を含む）
+function baseJpHol(y, m, d){
+  const nthMon = n => { const f = new Date(y, m-1, 1).getDay(); return 1 + ((8 - f) % 7) + (n - 1) * 7; };
+  const spring = Math.floor(20.8431 + 0.242194 * (y - 1980) - Math.floor((y - 1980) / 4));
+  const autumn = Math.floor(23.2488 + 0.242194 * (y - 1980) - Math.floor((y - 1980) / 4));
+  switch (m) { case 1: return d === 1 || d === nthMon(2); case 2: return d === 11 || d === 23; case 3: return d === spring;
+    case 4: return d === 29; case 5: return d >= 3 && d <= 5; case 7: return d === nthMon(3); case 8: return d === 11;
+    case 9: return d === nthMon(3) || d === autumn; case 10: return d === nthMon(2); case 11: return d === 3 || d === 23; }
+  return false;
+}
+function isJpHol(dt){
+  const y = dt.getFullYear(), m = dt.getMonth() + 1, d = dt.getDate();
+  if (baseJpHol(y, m, d)) return true;
+  if (dt.getDay() !== 0) { let k = new Date(y, m-1, d-1);
+    while (baseJpHol(k.getFullYear(), k.getMonth()+1, k.getDate())) { if (k.getDay() === 0) return true; k = new Date(k.getFullYear(), k.getMonth(), k.getDate()-1); } }
+  const a = new Date(y, m-1, d-1), b = new Date(y, m-1, d+1);
+  return dt.getDay() !== 0 && baseJpHol(a.getFullYear(), a.getMonth()+1, a.getDate()) && baseJpHol(b.getFullYear(), b.getMonth()+1, b.getDate());
+}
+function openOffCal(){
+  OFF.fy = OFF.fy || fyOf(new Date());
+  let bg = $("#calBg"); if (!bg) { bg = document.createElement("div"); bg.id = "calBg"; bg.className = "cal-bg"; document.body.appendChild(bg); }
+  bg.onclick = e => { if (e.target === bg) closeOffCal(); };
+  drawOffCal();
+}
+function closeOffCal(){ const bg = $("#calBg"); if (bg) bg.remove(); offSummary(); }
+function drawOffCal(){
+  const off = new Set(OFF.list.map(r => r["日付"])), today = ymd(new Date());
+  const months = Array.from({length: 12}, (_, i) => new Date(OFF.fy, 3 + i, 1));
+  const cnt = OFF.list.filter(r => fyOf(new Date(r["日付"] + "T00:00")) === OFF.fy).length;
+  const html = months.map(m0 => {
+    const y = m0.getFullYear(), mo = m0.getMonth(), first = m0.getDay(), days = new Date(y, mo + 1, 0).getDate();
+    let cells = "", row = "";
+    for (let i = 0; i < first; i++) row += "<td></td>";
+    for (let d = 1; d <= days; d++) {
+      const dt = new Date(y, mo, d), key = ymd(dt), w = dt.getDay(), hol = isJpHol(dt);
+      const cls = [w === 0 ? "sun" : w === 6 ? "sat" : hol ? "hol" : "", off.has(key) ? "off" : "", key === today ? "today" : ""].join(" ").trim();
+      const tip = w === 0 || w === 6 ? "土日（自動で休日）" : hol ? "祝日（自動で休日）" : off.has(key) ? "休業日（押すと外します）" : "押すと休業日にします";
+      row += `<td><button type="button" class="${cls}" data-d="${key}" title="${key} ${tip}" ${w === 0 || w === 6 || hol ? "tabindex='-1'" : ""}>${d}</button></td>`;
+      if (w === 6 || d === days) { if (w !== 6) for (let k = w + 1; k <= 6; k++) row += "<td></td>"; cells += `<tr>${row}</tr>`; row = ""; }
+    }
+    return `<div class="cal-m"><h4>${y}年${mo + 1}月</h4><table><tr>${"日月火水木金土".split("").map(x => `<th>${x}</th>`).join("")}</tr>${cells}</table></div>`;
+  }).join("");
+  $("#calBg").innerHTML = `<div class="cal-box" role="dialog" aria-label="休業日カレンダー">
+    <div class="cal-hd"><button class="sec" id="cPrev">◀ 前の年度</button><h3>${OFF.fy}年度（${OFF.fy}年4月〜${OFF.fy + 1}年3月）の休業日</h3><button class="sec" id="cNext">次の年度 ▶</button>
+      <span class="sp"></span><span class="hint" id="cMsg">${OFF.saving ? "記録しています…" : `休業日 ${cnt}日`}</span><button class="pri" id="cClose">閉じる</button></div>
+    <div class="cal-legend"><span><i style="background:var(--pri);border-color:var(--pri)"></i>会社の休業日（押すと外します）</span><span><i style="background:#FCEEEE"></i>日曜・祝日</span><span><i style="background:#EEF3FA"></i>土曜</span><span>平日の日付を押すと休業日になり、すぐに記録します。</span></div>
+    <div class="cal-grid">${html}</div></div>`;
+  $("#cPrev").onclick = () => { OFF.fy--; drawOffCal(); };
+  $("#cNext").onclick = () => { OFF.fy++; drawOffCal(); };
+  $("#cClose").onclick = closeOffCal;
+  $("#calBg").querySelectorAll("button[data-d]").forEach(b => b.onclick = () => {
+    if (b.classList.contains("sun") || b.classList.contains("sat") || b.classList.contains("hol")) return;
+    const key = b.dataset.d, i = OFF.list.findIndex(r => r["日付"] === key);
+    if (i >= 0) OFF.list.splice(i, 1); else OFF.list.push({ 日付: key, 理由: "休業日" });
+    OFF.list.sort((a, c) => a["日付"].localeCompare(c["日付"]));
+    b.classList.toggle("off"); saveOffSoon();
+  });
+}
+// 押すたびに台帳へ記録（続けて押したときはまとめて1回）
+function saveOffSoon(){
+  clearTimeout(OFF.timer); if ($("#cMsg")) $("#cMsg").textContent = "記録しています…";
+  OFF.timer = setTimeout(async () => {
+    OFF.saving = true;
+    try { await api("saveMasters", { 休業日: OFF.list }); if ($("#cMsg")) $("#cMsg").textContent = `記録しました（休業日 ${OFF.list.filter(r => fyOf(new Date(r["日付"] + "T00:00")) === OFF.fy).length}日）`; }
+    catch (e) { if ($("#cMsg")) $("#cMsg").innerHTML = `<span class="err">記録できませんでした：${esc(e.message)}</span>`; }
+    OFF.saving = false; offSummary();
+  }, 800);
+}
+
 $("#appVer").textContent = VERSION;
+// Xserver 版は PWA（ホーム画面に追加できる）。画面と API はキャッシュしない（sw.js）
+if (PROXY && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+if (USER) $("#who").innerHTML = `${esc(USER)} さん　<a href="logout.php">ログアウト</a>`;
 window.addEventListener("hashchange", () => { const id = location.hash.slice(1); if (id && id !== CUR) go(id); });
 go((location.hash || "#home").slice(1));
 </script>

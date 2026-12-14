@@ -32,7 +32,23 @@ function setupTest() {
     root.getUrl(), master.getUrl(), String(fy), ledger.getUrl());
 }
 
-/** ルートフォルダ。場所はマスダさんの指示待ちなので、テスト版はマイドライブ直下に作る。 */
+/**
+ * 本番の準備（2026-12-14）。本番のルートは、マスダさんが指定した共有ドライブのフォルダ。
+ * 公開リポジトリにフォルダIDを書かないため、スクリプト プロパティ PROD_ROOT_ID に入れてから setupProd を1回実行する。
+ * その下に 台帳／仕入証憑／発行書類／月次報告書 とマスタ・今年度の台帳を作る（作成済みの物は作り直さない）。
+ */
+function setupProd() {
+  var id = prop_('PROD_ROOT_ID');
+  if (!id) throw new Error('スクリプト プロパティ PROD_ROOT_ID に本番フォルダのIDを入れてください');
+  var cur = prop_('ROOT_FOLDER_ID');
+  if (cur && cur !== id) throw new Error('テスト版の記録が残っています。先に deleteTestData を実行してください');
+  DriveApp.getFolderById(id).getName();   // 開けるか確かめる（drive-mgr に権限がないとここで止まる）
+  props_().setProperty('ROOT_FOLDER_ID', id);
+  setupTest();
+  Logger.log('本番の準備ができました。月次の自動実行を使うなら、続けて installMonthlyTrigger を1回実行してください。');
+}
+
+/** ルートフォルダ。ROOT_FOLDER_ID があればそこ（本番は setupProd が入れる）。なければマイドライブ直下に作る。 */
 function getOrCreateRoot_() {
   var id = prop_('ROOT_FOLDER_ID');
   if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
@@ -79,7 +95,7 @@ function seedMaster_(master) {
   }
   // v01.05 で足した設定（なければ足す）
   var have = sh.getDataRange().getValues().map(function (r) { return r[0]; });
-  [['見積書番号の基準', 'MQ260000'], ['売上報告書ID', '1oY3dqRjW1RBIw_WqN2xDBvOf753DZjOTGsSz1rwCjjE'], ['既定の販売区分', '卸売'], ['担当者', '増田']]
+  [['見積書番号の基準', 'MM260002'], ['売上報告書ID', APP.ENV === 'prod' ? REPORT_PROD_ID : REPORT_TEST_ID], ['既定の販売区分', '卸売'], ['担当者', '増田']]
     .forEach(function (kv) { if (have.indexOf(kv[0]) < 0) sh.appendRow([kv[0], kv[1], new Date()]); });
   var bill = master.getSheetByName('マスタ_請求先');
   if (bill.getLastRow() < 2) {
@@ -114,4 +130,52 @@ function monthFolder_(kindPropKey, d) {
   var base = DriveApp.getFolderById(prop_(kindPropKey));
   var fyFolder = getOrCreateChild_(base, fiscalYear_(d) + '年度');
   return getOrCreateChild_(fyFolder, Utilities.formatDate(d, 'Asia/Tokyo', 'yyyy-MM'));
+}
+
+/**
+ * 許可を出すための関数（何も書き換えない）。
+ * GAS の画面でこれを選んで「実行」し、出てきた許可の画面で「許可」を押す。
+ * 外から（画面から）呼ばれたとき、台帳や Drive を読む許可がまだだと Google に断られるため。
+ */
+function authorizeOnce() {
+  var mid = prop_('MASTER_ID');
+  if (mid) SpreadsheetApp.openById(mid).getName();
+  DriveApp.getRootFolder().getName();
+  ScriptApp.getProjectTriggers();
+  UrlFetchApp.getRequest('https://api.anthropic.com/');
+  Logger.log('許可が済みました（' + APP.VERSION + '）。画面を開き直してください。' + (mid ? '' : '（MASTER_ID がないので setupTest も実行してください）'));
+}
+
+/* ---------------- テスト版のデータを片づける（2026-12-14 マスダさん指示：本番で作り直す） ----------------
+ * 1) listTestData   … 消す物の一覧をログに出すだけ（何も消さない）。先にこれで中身を確かめる。
+ * 2) deleteTestData … テスト版のフォルダ「ピース商会売上管理_テスト版」を丸ごとゴミ箱へ入れる。
+ *    ゴミ箱なので30日間は Drive の「ゴミ箱」から戻せる。合言葉（API_KEY）と Claude のキーは残す。
+ *    本物の売上報告書（xlsm）・テスト用スプシ版の売上報告書は、このフォルダの外なので触らない。
+ */
+function listTestData() {
+  var root = DriveApp.getFolderById(prop_('ROOT_FOLDER_ID'));
+  var n = { files: 0, folders: 0 };
+  (function walk(f, path) {
+    var fs = f.getFiles();
+    while (fs.hasNext()) { var x = fs.next(); n.files++; Logger.log('ファイル  %s/%s', path, x.getName()); }
+    var ds = f.getFolders();
+    while (ds.hasNext()) { var d = ds.next(); n.folders++; Logger.log('フォルダ  %s/%s/', path, d.getName()); walk(d, path + '/' + d.getName()); }
+  })(root, root.getName());
+  Logger.log('合計：フォルダ %s・ファイル %s（%s の中）', n.folders, n.files, root.getUrl());
+}
+
+function deleteTestData() {
+  var id = prop_('ROOT_FOLDER_ID');
+  if (!id) { Logger.log('テスト版のフォルダは登録されていません（もう片づけ済みです）'); return; }
+  var root = DriveApp.getFolderById(id);
+  if (root.getName().indexOf('_テスト版') < 0) throw new Error('テスト版のフォルダではないので止めました：' + root.getName());
+  if (id === REPORT_PROD_ID) throw new Error('本物の売上報告書には触れません');
+  root.setTrashed(true);
+  // 月次の自動実行の予約も外す（フォルダがないと動けないため）
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'monthlyJob') ScriptApp.deleteTrigger(t); });
+  // フォルダ・台帳の場所の記録を消す（合言葉 API_KEY と CLAUDE_API_KEY は残す）
+  var p = props_(), keep = { API_KEY: 1, CLAUDE_API_KEY: 1, PROD_ROOT_ID: 1 };
+  Object.keys(p.getProperties()).forEach(function (k) { if (!keep[k]) p.deleteProperty(k); });
+  clearIndexCache_();
+  Logger.log('テスト版のフォルダをゴミ箱へ入れました（30日間は戻せます）：%s', root.getName());
 }

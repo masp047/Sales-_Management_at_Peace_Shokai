@@ -1,0 +1,77 @@
+# GAS（テスト版）へ自動で貼り付けて、同じデプロイを新バージョンにする（URL は変わらない）。
+# 手で「デプロイを管理 → 新バージョン」をしなくてよくするための仕組み。
+# Secrets（GitHub の設定にだけ置く）:
+#   CLASPRC_JSON       clasp 2.4.2 で login したときにできる .clasprc.json の中身
+#   GAS_SCRIPT_ID      GAS の「プロジェクトの設定」にあるスクリプト ID
+#   GAS_DEPLOYMENT_ID  いま使っているデプロイの ID（config.php の gas_url の /s/ と /exec の間）
+name: GAS に上げる
+
+on:
+  push:
+    branches: [main, claude/project-thread-s2izz8]
+    paths: ["gas/**", ".github/workflows/deploy-gas.yml"]
+  workflow_dispatch:
+
+concurrency: { group: deploy-gas, cancel-in-progress: false }
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: 準備
+        env:
+          CLASPRC: ${{ secrets.CLASPRC_JSON }}
+          SID: ${{ secrets.GAS_SCRIPT_ID }}
+          DID: ${{ secrets.GAS_DEPLOYMENT_ID }}
+        run: |
+          if [ -z "$CLASPRC" ] || [ -z "$SID" ] || [ -z "$DID" ]; then echo "Secrets がまだ入っていません"; exit 1; fi
+          umask 077
+          printf '%s' "$CLASPRC" > ~/.clasprc.json
+          printf '{"scriptId":"%s","rootDir":"gas"}' "$SID" > .clasp.json
+          npm i -g @google/clasp@2.4.2 >/dev/null
+      - name: どのアカウントで上げているか（ドメインだけ出す）
+        run: |
+          node -e '
+            const c=JSON.parse(require("fs").readFileSync(process.env.HOME+"/.clasprc.json","utf8"));
+            const t=c.token||{}, o=c.oauth2ClientSettings||{};
+            (async()=>{
+              const r=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:o.clientId,client_secret:o.clientSecret,refresh_token:t.refresh_token,grant_type:"refresh_token"})});
+              const a=(await r.json()).access_token;
+              const u=await (await fetch("https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)",{headers:{authorization:"Bearer "+a}})).json();
+              const e=(u.user&&u.user.emailAddress)||"";
+              console.log("clasp のアカウントのドメイン: @"+(e.split("@")[1]||"(わからない)")+"　drive-mgr か: "+(e.startsWith("drive-mgr@")?"はい":"いいえ"));
+            })().catch(e=>console.log("調べられませんでした",e.message));'
+      - name: 貼り付ける（clasp push）
+        run: clasp push -f
+      - name: 同じデプロイを新バージョンにする
+        env:
+          DID: ${{ secrets.GAS_DEPLOYMENT_ID }}
+        run: |
+          VER=$(grep -o "VERSION: *'[^']*'" gas/Config.gs | grep -o "v[0-9.]*" || echo "")
+          clasp deploy -i "$DID" -d "テスト版 ${VER} $(date -u +%Y-%m-%dT%H:%MZ) ${GITHUB_SHA::7}"
+      - name: 外からつながるか確かめる
+        env:
+          DID: ${{ secrets.GAS_DEPLOYMENT_ID }}
+        run: |
+          sleep 5
+          OUT=$(curl -sL "https://script.google.com/macros/s/$DID/exec")
+          echo "$OUT" | head -c 300; echo
+          # Xserver の api.php と同じ呼び方（PHP の curl）でも試す
+          php -r '$c=curl_init("https://script.google.com/macros/s/".getenv("DID")."/exec");curl_setopt_array($c,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>json_encode(["key"=>"x","action"=>"ping","payload"=>new stdClass()]),CURLOPT_HTTPHEADER=>["Content-Type: text/plain;charset=utf-8","Accept: application/json"],CURLOPT_USERAGENT=>"PeaceShokaiSales/1.0 (+Xserver)",CURLOPT_RETURNTRANSFER=>true,CURLOPT_FOLLOWLOCATION=>true,CURLOPT_POSTREDIR=>0]);$r=curl_exec($c);echo "PHP: ",curl_getinfo($c,CURLINFO_RESPONSE_CODE)," ",parse_url(curl_getinfo($c,CURLINFO_EFFECTIVE_URL),PHP_URL_HOST)," ",substr(strip_tags((string)$r),0,200),"\n";' || true
+          echo "$OUT" | grep -q '"ok":true' || { echo "::error::GAS の答えがデータではありませんでした（公開範囲かデプロイ ID を確かめてください）"; exit 1; }
+          # 画面と同じ POST でも答えるか（合言葉なしなので「合言葉が違う」というデータが返れば正常）
+          P=$(curl -sL -H 'Content-Type: text/plain;charset=utf-8' --data '{"action":"ping"}' "https://script.google.com/macros/s/$DID/exec")
+          echo "POST: $(echo "$P" | head -c 300)"
+          for n in 7 8 9 10 11 12; do
+            curl -sL "https://script.google.com/macros/s/$DID/exec?diag=$n" > /tmp/d.html
+            echo "diag $n: $(python3 -c "import re,html;t=open('/tmp/d.html').read();t=re.sub(r'(?is)<(script|style).*?</\\1>','',t);print(html.unescape(re.sub(r'\\s+',' ',re.sub(r'<[^>]+>',' ',t)))[:200])")"
+          done
+          echo "POST diag: $(curl -sL -H 'Content-Type: text/plain;charset=utf-8' --data '{"action":"diag"}' "https://script.google.com/macros/s/$DID/exec" | sed 's/<[^>]*>/ /g' | tr -s ' \n' ' ' | head -c 400)"
+          echo "$P" | grep -q '"ok"' || { echo "::error::POST に答えがデータで返りませんでした"; exit 1; }
+      - name: 後片付け
+        if: always()
+        run: rm -f ~/.clasprc.json .clasp.json

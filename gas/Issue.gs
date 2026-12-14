@@ -28,7 +28,8 @@ function issueData_() {
   m['設定'].forEach(function (r) { settings[r['項目']] = r['値']; });
   return {
     次の請求書番号: nextNumber_(issuedInv.map(function (r) { return r['番号']; }), String(settings['請求書番号の基準'] || 'SQ260067'), 'SQ'),
-    次の見積書番号: nextNumber_(quotes.map(function (r) { return r['番号']; }), String(settings['見積書番号の基準'] || 'MQ260000'), 'MQ'),
+    // 見積書の番号は本物（MM260002）と同じ MM＋年2桁＋連番4桁。基準が MM で始まらない（旧 MQ）ときは MM260002 を基準にする
+    次の見積書番号: nextNumber_(quotes.map(function (r) { return r['番号']; }), /^MM/.test(String(settings['見積書番号の基準'] || '')) ? String(settings['見積書番号の基準']) : 'MM260002', 'MM'),
     請求先: m['請求先'].map(function (r) { return r['請求先']; }),
     使える売価: avail,
     見積書: quotes.filter(function (q) { return q['状態'] !== '請求済'; })
@@ -88,7 +89,10 @@ function saveIssued_(p) {
   var head = { 番号: p['番号'], 請求先: p['請求先'], 件名: p['件名'] || '', 小計: num_(p['小計']), 消費税: num_(p['消費税']), 合計: num_(p['合計']),
     状態: kind === '請求書' ? '請求済' : '見積済', 原本ファイルID: fileId, 登録日: now, 更新日: now, 取消: false };
   if (kind === '請求書') { head['請求ID'] = id; head['請求日'] = p['日付']; head['支払期日'] = p['期限'] || ''; head['元の見積ID'] = p['元の見積ID'] || ''; }
-  else { head['見積ID'] = id; head['見積日'] = p['日付']; head['有効期限'] = p['期限'] || ''; }
+  else { head['見積ID'] = id; head['見積日'] = p['日付']; head['有効期限'] = p['期限'] || '';
+    head['納入期限'] = p['納入期限'] || ''; head['納入場所'] = p['納入場所'] || ''; head['取引方法'] = p['取引方法'] || ''; }
+  head['備考'] = p['備考'] || '';
+  ensureColumns_(ss, table, TABLES[table]);
   appendObjects_(ss, table, [head]);
   appendObjects_(ss, '発行明細', p['明細'].map(function (m, i) {
     return { 文書ID: id, 行番号: i + 1, 名称: m['名称'] || '', 数量: num_(m['数量']), 単位: m['単位'] || '', 単価: num_(m['単価']),
