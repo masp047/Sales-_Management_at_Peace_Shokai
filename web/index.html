@@ -304,7 +304,6 @@ const VIEWS = {
         <section><table>
           <tr><th>つながり</th><td>台帳につながりました（${esc(d.version)}・${d.env==="test"?"テスト版":"本番"}）</td></tr>
           <tr><th>Claude API のキー</th><td>${d.claudeKey?"設定済み":"<span class='err'>まだ設定していません</span>"}</td></tr>
-          <tr><th>Drive</th><td><a href="${esc(d.rootUrl)}" target="_blank" rel="noopener">テスト版のフォルダを開く</a>　<a href="${esc(d.ledgerUrl)}" target="_blank" rel="noopener">今年度の台帳を開く</a></td></tr>
         </table></section>`;
       document.querySelectorAll("[data-go]").forEach(a => a.onclick = e => { e.preventDefault(); go(a.dataset.go); });
     } catch (e) {
