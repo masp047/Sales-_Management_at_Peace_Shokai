@@ -32,7 +32,23 @@ function setupTest() {
     root.getUrl(), master.getUrl(), String(fy), ledger.getUrl());
 }
 
-/** ルートフォルダ。場所はマスダさんの指示待ちなので、テスト版はマイドライブ直下に作る。 */
+/**
+ * 本番の準備（2026-12-14）。本番のルートは、マスダさんが指定した共有ドライブのフォルダ。
+ * 公開リポジトリにフォルダIDを書かないため、スクリプト プロパティ PROD_ROOT_ID に入れてから setupProd を1回実行する。
+ * その下に 台帳／仕入証憑／発行書類／月次報告書 とマスタ・今年度の台帳を作る（作成済みの物は作り直さない）。
+ */
+function setupProd() {
+  var id = prop_('PROD_ROOT_ID');
+  if (!id) throw new Error('スクリプト プロパティ PROD_ROOT_ID に本番フォルダのIDを入れてください');
+  var cur = prop_('ROOT_FOLDER_ID');
+  if (cur && cur !== id) throw new Error('テスト版の記録が残っています。先に deleteTestData を実行してください');
+  DriveApp.getFolderById(id).getName();   // 開けるか確かめる（drive-mgr に権限がないとここで止まる）
+  props_().setProperty('ROOT_FOLDER_ID', id);
+  setupTest();
+  Logger.log('本番の準備ができました。月次の自動実行を使うなら、続けて installMonthlyTrigger を1回実行してください。');
+}
+
+/** ルートフォルダ。ROOT_FOLDER_ID があればそこ（本番は setupProd が入れる）。なければマイドライブ直下に作る。 */
 function getOrCreateRoot_() {
   var id = prop_('ROOT_FOLDER_ID');
   if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
@@ -158,7 +174,7 @@ function deleteTestData() {
   // 月次の自動実行の予約も外す（フォルダがないと動けないため）
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'monthlyJob') ScriptApp.deleteTrigger(t); });
   // フォルダ・台帳の場所の記録を消す（合言葉 API_KEY と CLAUDE_API_KEY は残す）
-  var p = props_(), keep = { API_KEY: 1, CLAUDE_API_KEY: 1 };
+  var p = props_(), keep = { API_KEY: 1, CLAUDE_API_KEY: 1, PROD_ROOT_ID: 1 };
   Object.keys(p.getProperties()).forEach(function (k) { if (!keep[k]) p.deleteProperty(k); });
   clearIndexCache_();
   Logger.log('テスト版のフォルダをゴミ箱へ入れました（30日間は戻せます）：%s', root.getName());
