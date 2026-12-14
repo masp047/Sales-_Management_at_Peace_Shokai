@@ -24,6 +24,14 @@ function appendObjects_(ss, name, objs) {
   clearIndexCache_();
 }
 
+/** 見出しに足りない列があれば右端に足す（後から増えた列のため）。 */
+function ensureColumns_(ss, name, cols) {
+  var sh = ss.getSheetByName(name);
+  var head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  var add = (cols || []).filter(function (c) { return head.indexOf(c) < 0; });
+  if (add.length) sh.getRange(1, head.length + 1, 1, add.length).setValues([add]);
+}
+
 /** 1列目のIDで行を探し、渡した列だけを書き換える。 */
 function updateById_(ss, name, id, patch) {
   var sh = ss.getSheetByName(name);
