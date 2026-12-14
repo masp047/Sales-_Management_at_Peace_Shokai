@@ -625,7 +625,7 @@ function calcDoc(doc){
 }
 
 /** 請求書・見積書の様式（v01.33：本物 SQ260067 と同じ並び）。edit=true で画面の入力欄つき
- *  pg（PDF のページ分け。v01.39）：{ head:1ページ目の上の部分, from,to:載せる明細の範囲, sums:小計〜合計と備考, no,of:ページ番号, minH:ページの高さ px } */
+ *  pg（PDF のページ分け。v01.40）：{ head:1ページ目の上の部分, from,to:載せる明細の範囲, sums:小計〜合計と備考, no,of:ページ番号, minH:ページの高さ px } */
 /** 会社印の画像を、白い所を透明にした PNG（長い辺 400px まで）の base64 にする */
 function sealToPng(file){
   return new Promise((ok, ng) => {
