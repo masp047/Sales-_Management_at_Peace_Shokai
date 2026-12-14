@@ -65,8 +65,8 @@ function psm_user(): ?array {
   if (!hash_equals($want, $sig)) return null;
   $u = json_decode(psm_unb64($payload), true);
   if (!is_array($u) || empty($u['sid']) || (int)($u['exp'] ?? 0) < time()) return null;
-  if ($u['sid'] === 'TEST') { if (strlen((string)(psm_cfg()['test_password'] ?? '')) < 8) return null; }   // 合言葉を空にしたらテスト用ログインも無効
-  elseif (!psm_allowed($u['sid'], $u['role'] ?? '')) return null;   // 使える人の設定を後から絞っても効く
+  if ($u['sid'] === 'TEST') return null;   // テスト用の入口は閉じた（v01.39）。前に入った人の通行証も使えない
+  if (!psm_allowed($u['sid'], $u['role'] ?? '')) return null;   // 使える人の設定を後から絞っても効く
   return $u;
 }
 
