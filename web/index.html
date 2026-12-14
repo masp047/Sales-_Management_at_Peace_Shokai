@@ -130,13 +130,51 @@ select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:
 @media (max-width:980px){.two{grid-template-columns:1fr}}
 .sim td,.sim th{padding:6px 10px;font-size:14px}.sim tr.pick td{background:#F3F6FA}.sim tbody tr{cursor:pointer}
 .big{font-size:22px;font-weight:700}
-.doc{border:1px solid var(--line);border-radius:3px;padding:28px 32px;max-width:900px}
-.doc h3{text-align:center;font-size:24px;letter-spacing:.4em;margin:0 0 12px}
-.doc .hd{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.doc input,.doc select,.doc textarea{background:#EEF5FC;border-color:#CFE0F1}
-.doc table td,.doc table th{padding:4px 6px}
-.doc .tot{max-width:320px;margin-left:auto}
-.doc .tot th{width:auto}
+/* v01.33 請求書・見積書の様式（本物 SQ260067 と同じ並び・色） */
+.invwrap{overflow-x:auto;border:1px solid var(--line);border-radius:3px;background:#fff}
+.inv{width:794px;box-sizing:border-box;padding:36px 44px 40px;background:#fff;color:#1C2530;font-family:'Noto Sans JP',sans-serif;font-size:13px;line-height:1.5;--b:#2E6DB4}
+.inv *{box-sizing:border-box;font-weight:400}
+.inv th{text-align:center;white-space:nowrap}
+.inv .ttl{display:block;width:max-content;margin:0 auto;border:1.5px solid var(--b);padding:4px 26px 4px 44px;font-size:30px;letter-spacing:.75em;color:var(--b);font-weight:500}
+.inv .top{display:grid;grid-template-columns:1fr 250px;gap:40px;margin-top:4px}
+.inv .to{margin-top:34px;border-bottom:1.5px solid var(--b);padding:0 6px 3px}
+.inv .to .co{font-size:22px;font-weight:500;line-height:1.3}
+.inv .to .ps{font-size:15px}
+.inv .rows{margin-top:22px}
+.inv .rows .r{display:grid;grid-template-columns:96px 1fr;border-bottom:1.5px solid var(--b);padding:6px 4px 3px;align-items:center;font-size:15px}
+.inv .rows .r .k{color:var(--b);letter-spacing:.05em}
+.inv .rt{text-align:right;font-size:13px;line-height:1.55}
+.inv .rt .no{display:inline-block;border-bottom:1.5px solid var(--b);font-size:15px;padding:0 2px}
+.inv .rt .dt{font-size:15px;margin-top:2px}
+.inv .rt .lg{display:block;height:74px;width:auto;margin:16px 0 14px auto}
+.inv .rt .cn{font-size:19px;font-weight:500}
+.inv .rt .st{font-size:14px;margin-top:2px}
+.inv .mid{display:grid;grid-template-columns:1fr 210px;gap:40px;margin-top:64px;align-items:end}
+.inv .amt{display:flex;align-items:baseline;gap:18px}
+.inv .amt .k{font-size:28px;color:var(--b);letter-spacing:.03em}
+.inv .amt .v{font-size:32px;border-bottom:2px solid var(--b);min-width:270px;padding:0 10px 0 60px}
+.inv table{border-collapse:collapse;width:100%;max-width:none}
+.inv .sum th{width:33.3%}
+.inv .sum{margin-top:18px;width:100%}
+.inv .sum th{background:#DCE8F5;color:var(--b);font-weight:400;border:1.5px solid var(--b);padding:2px;font-size:14px}
+.inv .sum td{border:1.5px solid var(--b);text-align:right;font-size:20px;padding:10px 8px 6px;height:52px}
+.inv .seal th{color:var(--b);font-weight:400;border:1.5px solid var(--b);padding:2px;font-size:14px;width:33.3%}
+.inv .seal td{border:1.5px solid var(--b);height:84px}
+.inv .ln{margin-top:16px;table-layout:fixed}
+.inv .ln th{color:var(--b);font-weight:400;border:1.5px solid var(--b);border-bottom:3px double var(--b);padding:6px 4px;font-size:14px}
+.inv .ln td{border:1.5px solid var(--b);padding:6px 6px;height:44px;font-size:14px;vertical-align:middle}
+.inv .ln td.n{text-align:right}.inv .ln td.c{text-align:center}
+.inv .ln td.tx{font-size:11px;text-align:center;vertical-align:top}
+.inv .ln tr.s td.lb{text-align:right;color:var(--b);font-size:15px}
+.inv .nt{margin-top:22px;border:1.5px solid var(--b);min-height:130px;position:relative}
+.inv .nt .k{display:inline-block;border-right:1.5px solid var(--b);border-bottom:1.5px solid var(--b);color:var(--b);padding:4px 14px;font-size:15px}
+.inv .nt .v{padding:10px 16px;white-space:pre-wrap;font-size:14px}
+/* 画面で直接入れるときの欄（枠なし・淡い青） */
+.inv input,.inv textarea{font:inherit;color:inherit;background:#F1F6FC;border:0;border-radius:3px;padding:1px 4px;width:100%;min-width:0;max-width:none}
+.inv input.n{text-align:right}.inv input.c{text-align:center}
+.inv textarea{min-height:90px;resize:vertical}
+.inv .x{border:0;background:none;color:#B04A4A;cursor:pointer;padding:0 4px;font-size:15px;line-height:1}
+.inv .ln .nm{display:flex;gap:2px;align-items:center}
 textarea{font:inherit;width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:8px}
 .kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--line)}
 .kpi div{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;justify-content:flex-start;min-height:84px}
@@ -163,13 +201,13 @@ footer a.co:hover{text-decoration:underline}
 </style>
 </head>
 <body>
-<header><h1><img class="logo" alt="ピース商会のロゴ" src="data:image/png;base64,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">有限会社ピース商会｜売上管理</h1><span id="appVer" class="ver">v01.32</span><span class="badge">テスト版</span><span id="who" class="who"></span></header>
+<header><h1><img class="logo" alt="ピース商会のロゴ" src="data:image/png;base64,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">有限会社ピース商会｜売上管理</h1><span id="appVer" class="ver">v01.33</span><span class="badge">テスト版</span><span id="who" class="who"></span></header>
 <nav id="tabs" role="tablist"></nav>
 <main id="view"></main>
 <footer><a href="#admin" class="co">有限会社ピース商会</a> 売上管理（テスト版）</footer>
 
 <script>
-const VERSION = "v01.32";
+const VERSION = "v01.33";
 // 画面の一覧（全体設計書 6章の順）。土台の段ではホームと設定だけ動かす。
 const SCREENS = [
   ["home","ホーム"],["import","証憑を取り込む"],["price","売価を決める"],["issue","見積書・請求書を作る"],
@@ -577,6 +615,49 @@ function calcDoc(doc){
   return { 小計:sub, 消費税:tax, 合計:sub+tax, 内訳:taxes };
 }
 
+/** 請求書・見積書の様式（v01.33：本物 SQ260067 と同じ並び）。edit=true で画面の入力欄つき */
+const LOGO_SRC = () => (document.querySelector("header .logo") || {}).src || "";
+function sheetHtml(doc, t, edit){
+  const inv = doc.種別 === "請求書";
+  const bank1 = "北海道銀行 小樽支店", bank2 = "(普通) 1463084 ﾕ)ﾋﾟ-ｽｼﾖｳｶｲ";
+  const I = (id, v, cls, type) => `<input id="${id}" ${type?`type="${type}"`:""} class="${cls||""}" value="${esc(v)}">`;
+  const tx = (v) => esc(v);
+  const to = edit ? `<div class="co"><input id="dTo" list="toList" placeholder="宛名（請求先）" value="${esc(doc.請求先)}"><datalist id="toList">${(IS.data?.["請求先"]||[]).map(n => `<option value="${esc(n)}">`).join("")}</datalist></div>
+      <div class="ps"><input id="dPerson" placeholder="役職 氏名（任意。入れると「様」が付きます）" value="${esc(doc.宛名役職)}"></div>`
+    : `<div class="co">${tx(doc.請求先)}${doc.宛名役職 ? "" : "　御中"}</div>${doc.宛名役職 ? `<div class="ps">${tx(doc.宛名役職)} 様</div>` : ""}`;
+  const row = (k, v) => `<div class="r"><span class="k">${k}</span><span>${v}</span></div>`;
+  const rows = row("件　名", edit ? I("dSubj", doc.件名) : tx(doc.件名))
+    + (inv ? row("お振込先", `${bank1}<br>${bank2}`) : "")
+    + (inv || doc.期限 || edit ? row(inv ? "お支払期限" : "有効期限", edit ? I("dDue", doc.期限, "", "date") : tx(jdate(doc.期限))) : "");
+  const right = `<div class="rt">
+      <span class="no">No ${edit ? `<input id="dNo" style="width:110px" value="${esc(doc.番号)}">` : tx(doc.番号)}</span>
+      <div class="dt">${edit ? I("dDate", doc.日付, "", "date") : tx(jdate(doc.日付))}</div>
+      ${LOGO_SRC() ? `<img class="lg" alt="" src="${LOGO_SRC()}">` : ""}
+      <div class="cn">${CO.name}</div><div>${CO.rep}</div><div>${CO.zip}</div><div>${CO.addr}</div>
+      <div style="margin-top:6px">${CO.tel}</div><div>${CO.fax}</div><div class="st">担当者：増田 隆宏</div></div>`;
+  const items = doc.明細.map((m, i) => edit
+    ? `<tr data-l="${i}"><td><div class="nm"><button class="x" data-del="${i}" title="この行を消す">×</button><input data-m="名称" value="${esc(m.名称)}"></div></td>
+        <td><input class="n" data-m="数量" value="${esc(m.数量??"")}"></td><td><input class="c" data-m="単位" value="${esc(m.単位||"")}"></td>
+        <td><input class="n" data-m="単価" value="${esc(fmtNum(m.単価))}"></td><td class="n">${fmtNum(m.金額)}</td>
+        <td><input data-m="備考" value="${esc(m.備考||"")}"></td><td><input class="c" data-m="税率" value="${esc(m.税率??"")}" title="税率（%）"></td></tr>`
+    : `<tr><td>${tx(m.名称)}</td><td class="n">${tx(m.数量??"")}</td><td class="c">${tx(m.単位||"")}</td><td class="n">${fmtNum(m.単価)}</td>
+        <td class="n">${fmtNum(m.金額)}</td><td>${tx(m.備考||"")}</td><td class="tx">${m.税率 != null && m.税率 !== "" ? tx(m.税率) + "%" : ""}</td></tr>`).join("");
+  const srow = (k, v) => `<tr class="s"><td class="lb">${k}</td><td></td><td></td><td></td><td class="n">${fmtNum(v)}</td><td></td><td></td></tr>`;
+  const sums = srow("小計", t.小計) + srow("消費税", t.消費税) + srow("合計", t.合計)
+    + t.内訳.map(x => srow(`${x.税率}%税抜計`, x.対象) + srow(`${x.税率}%消費税`, x.税)).join("");
+  return `<div class="inv">
+    <div class="ttl">${inv ? "御請求書" : "御見積書"}</div>
+    <div class="top"><div><div class="to">${to}</div><div class="rows">${rows}</div></div>${right}</div>
+    <div class="mid"><div>
+        <div class="amt"><span class="k">${inv ? "御請求金額" : "御見積金額"}</span><span class="v">¥${fmtNum(t.合計)}－</span></div>
+        <table class="sum" style="width:100%"><tr><th>小計</th><th>消費税</th><th>合計</th></tr><tr><td>${fmtNum(t.小計)}</td><td>${fmtNum(t.消費税)}</td><td>${fmtNum(t.合計)}</td></tr></table>
+      </div>
+      <table class="seal"><tr><th>検印2</th><th>検印1</th><th>担当</th></tr><tr><td></td><td></td><td></td></tr></table></div>
+    <table class="ln"><tr>${[["名称",44],["数量",7],["単位",7],["単価",9.5],["金額",13.5],["備考",14],["税",5]].map(([h,w]) => `<th style="width:${w}%">${h}</th>`).join("")}</tr>${items}${sums}</table>
+    <div class="nt"><span class="k">備考</span><div class="v">${edit ? `<textarea id="dNote" placeholder="例：※納品先は、小樽市内の場合は元払い…">${esc(doc.備考)}</textarea>` : tx(doc.備考)}</div></div>
+  </div>`;
+}
+
 VIEWS.issue = async function(){
   $("#view").innerHTML = `<h2>見積書・請求書を作る</h2><section><p class="hint">台帳を読んでいます…</p></section>`;
   try { IS.data = await api("issueData"); }
@@ -589,11 +670,6 @@ VIEWS.issue = async function(){
 function drawIssue(){
   const d = IS.data, doc = IS.doc, t = calcDoc(doc), inv = IS.kind === "請求書";
   const avail = d["使える売価"].filter(l => inv ? true : !l["見積ID"]);
-  const lines = doc.明細.map((m,i) => `<tr data-l="${i}">
-    <td><input data-m="名称" value="${esc(m.名称)}"></td><td style="width:70px"><input class="num" data-m="数量" value="${esc(m.数量??"")}"></td>
-    <td style="width:60px"><input data-m="単位" value="${esc(m.単位||"")}"></td><td style="width:110px"><input class="num" data-m="単価" value="${esc(fmtNum(m.単価))}"></td>
-    <td style="width:120px" class="num">${yen(m.金額)}</td><td style="width:60px"><input class="num" data-m="税率" value="${esc(m.税率??"")}"></td>
-    <td style="width:150px"><input data-m="備考" value="${esc(m.備考||"")}"></td><td><button class="sec" data-del="${i}">削除</button></td></tr>`).join("");
   $("#view").innerHTML = `<h2>見積書・請求書を作る</h2>
     <section class="row">
       <label style="display:flex;gap:6px;align-items:center;color:var(--ink);font-size:15px"><input type="radio" name="k" value="請求書" style="width:auto" ${inv?"checked":""}>請求書</label>
@@ -608,25 +684,8 @@ function drawIssue(){
         || `<tr><td colspan="8" class="hint">使える売価がありません。先に「売価を決める」で売価を決めてください（明細は手でも入れられます）。</td></tr>`}</table>
       <p class="hint">選ぶと、売価を金額にした明細を1行ずつ足します。</p>
     </section>
-    <section><div class="doc" id="docForm">
-      <h3>${inv ? "御請求書" : "御見積書"}</h3>
-      <div class="hd"><div>
-        <label>宛名（請求先）</label><input id="dTo" list="toList" value="${esc(doc.請求先)}"><datalist id="toList">${d["請求先"].map(n => `<option value="${esc(n)}">`).join("")}</datalist>
-        <label>役職・氏名（任意）</label><input id="dPerson" value="${esc(doc.宛名役職)}">
-        <label>件名</label><input id="dSubj" value="${esc(doc.件名)}">
-      </div><div>
-        <label>No</label><input id="dNo" value="${esc(doc.番号)}">
-        <label>日付</label><input id="dDate" type="date" value="${esc(doc.日付)}">
-        <label>${inv ? "お支払期限" : "有効期限"}</label><input id="dDue" type="date" value="${esc(doc.期限)}">
-        <p class="hint" style="margin-top:8px">${CO.name}　${CO.rep}<br>${CO.zip} ${CO.addr}<br>${CO.tel}　${CO.fax}</p>
-      </div></div>
-      ${inv ? `<p class="hint">お振込先：${CO.bank}</p>` : ""}
-      <p style="font-size:18px">${inv ? "御請求金額" : "御見積金額"}　<b>${yen(t.合計)}</b>（税込）</p>
-      <table class="lines"><tr><th>名称</th><th>数量</th><th>単位</th><th>単価</th><th class="num">金額</th><th>税%</th><th>備考</th><th></th></tr>${lines}</table>
-      <p><button class="sec" id="dAdd">明細を1行足す</button></p>
-      <table class="tot"><tr><th>小計</th><td class="num">${yen(t.小計)}</td></tr>${t.内訳.map(x => `<tr><th>消費税（${x.税率}%対象 ${yen(x.対象)}）</th><td class="num">${yen(x.税)}</td></tr>`).join("")}<tr><th>合計</th><td class="num"><b>${yen(t.合計)}</b></td></tr></table>
-      <label>備考</label><textarea id="dNote" rows="2">${esc(doc.備考)}</textarea>
-    </div>
+    <section><div class="invwrap" id="docForm">${sheetHtml(doc, t, true)}</div>
+    <p style="margin-top:8px"><button class="sec" id="dAdd">明細を1行足す</button> <span class="hint">淡い青の所に直接入れられます。行の左の × でその行を消せます。</span></p>
     <p class="row" style="margin-top:14px"><button class="pri" id="dSave" ${IS.busy?"disabled":""}>保存してPDFを作る</button><button class="sec" id="dClear">白紙に戻す</button><span class="err" id="dErr"></span></p>
     <p class="hint">保存すると、台帳に記録し、使った売価と紐付け、PDFを Drive の「発行書類／年度／月」に保存して、この端末にもダウンロードします。</p></section>`;
 
@@ -674,28 +733,9 @@ function loadPdfLibs(){
 /** 印刷用の写し（入力欄を文字にした A4 縦1枚）を作って PDF にする */
 async function makePdf(doc, t){
   await loadPdfLibs();
-  const inv = doc.種別 === "請求書";
   const box = document.createElement("div");
-  box.style.cssText = "position:fixed;left:-10000px;top:0;width:794px;padding:48px 56px;background:#fff;color:#1C2530;font-family:'Noto Sans JP',sans-serif;font-size:12px;line-height:1.7";
-  box.innerHTML = `<div style="text-align:center;font-size:26px;letter-spacing:.5em;font-weight:700;margin-bottom:18px">${inv?"御請求書":"御見積書"}</div>
-    <div style="display:flex;justify-content:space-between;gap:24px">
-      <div style="flex:1"><div style="font-size:17px;border-bottom:1px solid #1C2530;padding-bottom:4px">${esc(doc.請求先)}　御中</div>
-        ${doc.宛名役職 ? `<div style="margin-top:4px">${esc(doc.宛名役職)}　様</div>` : ""}
-        <div style="margin-top:10px">件名：${esc(doc.件名)}</div>
-        ${inv ? `<div>お振込先：${esc(CO.bank)}</div><div>お支払期限：${esc(jdate(doc.期限))}</div>` : (doc.期限 ? `<div>有効期限：${esc(jdate(doc.期限))}</div>` : "")}
-        <div style="font-size:18px;margin-top:14px;border-bottom:2px solid #1C2530;display:inline-block;padding:0 4px">${inv?"御請求金額":"御見積金額"}　${yen(t.合計)}（税込）</div></div>
-      <div style="width:250px;text-align:right">No ${esc(doc.番号)}<br>${esc(jdate(doc.日付))}<br><br><b>${CO.name}</b><br>${CO.rep}<br>${CO.zip}<br>${CO.addr}<br>${CO.tel}<br>${CO.fax}<br>${CO.staff}</div>
-    </div>
-    <table style="width:100%;border-collapse:collapse;margin-top:22px">
-      <tr style="background:#EEF2F6">${["名称","数量","単位","単価","金額","備考","税"].map(h => `<th style="border:1px solid #9AA5B1;padding:5px 6px;font-weight:500">${h}</th>`).join("")}</tr>
-      ${doc.明細.map(m => `<tr><td style="border:1px solid #9AA5B1;padding:5px 6px">${esc(m.名称)}</td><td style="border:1px solid #9AA5B1;padding:5px 6px;text-align:right">${esc(m.数量??"")}</td><td style="border:1px solid #9AA5B1;padding:5px 6px">${esc(m.単位||"")}</td><td style="border:1px solid #9AA5B1;padding:5px 6px;text-align:right">${fmtNum(m.単価)}</td><td style="border:1px solid #9AA5B1;padding:5px 6px;text-align:right">${fmtNum(m.金額)}</td><td style="border:1px solid #9AA5B1;padding:5px 6px">${esc(m.備考||"")}</td><td style="border:1px solid #9AA5B1;padding:5px 6px;text-align:right">${esc(m.税率??"")}%</td></tr>`).join("")}
-    </table>
-    <table style="margin:12px 0 0 auto;border-collapse:collapse;min-width:300px">
-      <tr><td style="padding:3px 10px">小計</td><td style="padding:3px 10px;text-align:right">${yen(t.小計)}</td></tr>
-      ${t.内訳.map(x => `<tr><td style="padding:3px 10px">消費税（${x.税率}%対象 ${yen(x.対象)}）</td><td style="padding:3px 10px;text-align:right">${yen(x.税)}</td></tr>`).join("")}
-      <tr><td style="padding:3px 10px;border-top:1px solid #1C2530"><b>合計</b></td><td style="padding:3px 10px;text-align:right;border-top:1px solid #1C2530"><b>${yen(t.合計)}</b></td></tr>
-    </table>
-    ${doc.備考 ? `<div style="margin-top:16px;border:1px solid #9AA5B1;padding:8px 10px;white-space:pre-wrap">備考：${esc(doc.備考)}</div>` : ""}`;
+  box.style.cssText = "position:fixed;left:-10000px;top:0;width:794px;min-height:1123px;background:#fff";
+  box.innerHTML = sheetHtml(doc, t, false);
   document.body.appendChild(box);
   try {
     const canvas = await window.html2canvas(box, { scale: 2, backgroundColor: "#ffffff" });
