@@ -138,44 +138,46 @@ select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:
 @media (max-width:980px){.two{grid-template-columns:1fr}}
 .sim td,.sim th{padding:6px 10px;font-size:14px}.sim tr.pick td{background:#F3F6FA}.sim tbody tr{cursor:pointer}
 .big{font-size:22px;font-weight:700}
-/* v01.33 請求書・見積書の様式（本物 SQ260067 と同じ並び・色） */
+/* v01.33 請求書・見積書の様式（本物 SQ260067 と同じ並び・色）。v01.35 書体 Zen Old Mincho・罫線を細く・会社印 */
 .invwrap{overflow-x:auto;border:1px solid var(--line);border-radius:3px;background:#fff}
-.inv{width:794px;box-sizing:border-box;padding:36px 44px 40px;background:#fff;color:#1C2530;font-family:'Noto Sans JP',sans-serif;font-size:13px;line-height:1.5;--b:#2E6DB4}
+.inv{width:794px;box-sizing:border-box;padding:36px 44px 40px;background:#fff;color:#1C2530;font-family:'Zen Old Mincho',serif;font-size:13px;line-height:1.5;--b:#2E6DB4}
 .inv *{box-sizing:border-box;font-weight:400}
 .inv th{text-align:center;white-space:nowrap}
-.inv .ttl{display:block;width:max-content;margin:0 auto;border:1.5px solid var(--b);padding:4px 26px 4px 44px;font-size:30px;letter-spacing:.75em;color:var(--b);font-weight:500}
-.inv .top{display:grid;grid-template-columns:1fr 250px;gap:40px;margin-top:4px}
-.inv .to{margin-top:34px;border-bottom:1.5px solid var(--b);padding:0 6px 3px}
+.inv .ttl{display:block;width:max-content;margin:0 auto;border:1px solid var(--b);padding:4px 26px 4px 44px;font-size:30px;letter-spacing:.75em;color:var(--b);font-weight:500}
+.inv .top{display:grid;grid-template-columns:1fr 290px;gap:24px;margin-top:4px}
+.inv .to{margin-top:34px;border-bottom:1px solid var(--b);padding:0 6px 3px}
 .inv .to .co{font-size:22px;font-weight:500;line-height:1.3}
 .inv .to .ps{font-size:15px}
 .inv .rows{margin-top:22px}
-.inv .rows .r{display:grid;grid-template-columns:96px 1fr;border-bottom:1.5px solid var(--b);padding:6px 4px 3px;align-items:center;font-size:15px}
+.inv .rows .r{display:grid;grid-template-columns:96px 1fr;border-bottom:1px solid var(--b);padding:6px 4px 3px;align-items:center;font-size:15px}
 .inv .rows .r .k{color:var(--b);letter-spacing:.05em}
 .inv .rt{text-align:right;font-size:13px;line-height:1.55}
-.inv .rt .no{display:inline-block;border-bottom:1.5px solid var(--b);font-size:15px;padding:0 2px}
+.inv .rt .no{display:inline-block;border-bottom:1px solid var(--b);font-size:15px;padding:0 2px}
 .inv .rt .dt{font-size:15px;margin-top:2px}
 .inv .rt .lg{display:block;height:74px;width:auto;margin:16px 0 14px auto}
 .inv .rt .cn{font-size:19px;font-weight:500}
+.inv .rt .co2{position:relative;padding-right:88px}  /* 右に会社印の場所を空ける（名前に被らないよう左へ寄せる） */
+.inv .rt .seal{position:absolute;right:0;top:0;width:80px;height:auto;opacity:.92}
 .inv .rt .st{font-size:14px;margin-top:2px}
 .inv .mid{display:grid;grid-template-columns:1fr 210px;gap:40px;margin-top:64px;align-items:end}
 .inv .amt{display:flex;align-items:baseline;gap:18px}
 .inv .amt .k{font-size:28px;color:var(--b);letter-spacing:.03em}
-.inv .amt .v{font-size:32px;border-bottom:2px solid var(--b);min-width:270px;padding:0 10px 0 60px}
+.inv .amt .v{font-size:32px;border-bottom:1px solid var(--b);min-width:270px;padding:0 10px 0 60px}
 .inv table{border-collapse:collapse;width:100%;max-width:none}
 .inv .sum th{width:33.3%}
 .inv .sum{margin-top:18px;width:100%}
-.inv .sum th{background:#DCE8F5;color:var(--b);font-weight:400;border:1.5px solid var(--b);padding:2px;font-size:14px}
-.inv .sum td{border:1.5px solid var(--b);text-align:right;font-size:20px;padding:10px 8px 6px;height:52px}
-.inv .seal th{color:var(--b);font-weight:400;border:1.5px solid var(--b);padding:2px;font-size:14px;width:33.3%}
-.inv .seal td{border:1.5px solid var(--b);height:84px}
+.inv .sum th{background:#DCE8F5;color:var(--b);font-weight:400;border:1px solid var(--b);padding:2px;font-size:14px}
+.inv .sum td{border:1px solid var(--b);text-align:right;font-size:20px;padding:10px 8px 6px;height:52px}
+.inv .seal th{color:var(--b);font-weight:400;border:1px solid var(--b);padding:2px;font-size:14px;width:33.3%}
+.inv .seal td{border:1px solid var(--b);height:84px}
 .inv .ln{margin-top:16px;table-layout:fixed}
-.inv .ln th{color:var(--b);font-weight:400;border:1.5px solid var(--b);border-bottom:3px double var(--b);padding:6px 4px;font-size:14px}
-.inv .ln td{border:1.5px solid var(--b);padding:6px 6px;height:44px;font-size:14px;vertical-align:middle}
+.inv .ln th{color:var(--b);font-weight:400;border:1px solid var(--b);border-bottom:3px double var(--b);padding:6px 4px;font-size:14px}
+.inv .ln td{border:1px solid var(--b);padding:6px 6px;height:44px;font-size:14px;vertical-align:middle}
 .inv .ln td.n{text-align:right}.inv .ln td.c{text-align:center}
 .inv .ln td.tx{font-size:11px;text-align:center;vertical-align:top}
 .inv .ln tr.s td.lb{text-align:right;color:var(--b);font-size:15px}
-.inv .nt{margin-top:22px;border:1.5px solid var(--b);min-height:130px;position:relative}
-.inv .nt .k{display:inline-block;border-right:1.5px solid var(--b);border-bottom:1.5px solid var(--b);color:var(--b);padding:4px 14px;font-size:15px}
+.inv .nt{margin-top:22px;border:1px solid var(--b);min-height:130px;position:relative}
+.inv .nt .k{display:inline-block;border-right:1px solid var(--b);border-bottom:1px solid var(--b);color:var(--b);padding:4px 14px;font-size:15px}
 .inv .nt .v{padding:10px 16px;white-space:pre-wrap;font-size:14px}
 /* 画面で直接入れるときの欄（枠なし・淡い青） */
 .inv input,.inv textarea{font:inherit;color:inherit;background:#F1F6FC;border:0;border-radius:3px;padding:1px 4px;width:100%;min-width:0;max-width:none}
@@ -209,13 +211,13 @@ footer a.co:hover{text-decoration:underline}
 </style>
 </head>
 <body>
-<header><h1><img class="logo" alt="ピース商会のロゴ" src="data:image/png;base64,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">有限会社ピース商会｜売上管理</h1><span id="appVer" class="ver">v01.34</span><span class="badge">テスト版</span><span id="who" class="who"></span></header>
+<header><h1><img class="logo" alt="ピース商会のロゴ" src="data:image/png;base64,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">有限会社ピース商会｜売上管理</h1><span id="appVer" class="ver">v01.35</span><span class="badge">テスト版</span><span id="who" class="who"></span></header>
 <nav id="tabs" role="tablist"></nav>
 <main id="view"></main>
 <footer><a href="#admin" class="co">有限会社ピース商会</a> 売上管理（テスト版）</footer>
 
 <script>
-const VERSION = "v01.34";
+const VERSION = "v01.35";
 // 画面の一覧（全体設計書 6章の順）。土台の段ではホームと設定だけ動かす。
 const SCREENS = [
   ["home","ホーム"],["import","証憑を取り込む"],["price","売価を決める"],["issue","見積書・請求書を作る"],
@@ -624,6 +626,28 @@ function calcDoc(doc){
 }
 
 /** 請求書・見積書の様式（v01.33：本物 SQ260067 と同じ並び）。edit=true で画面の入力欄つき */
+/** 会社印の画像を、白い所を透明にした PNG（長い辺 400px まで）の base64 にする */
+function sealToPng(file){
+  return new Promise((ok, ng) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 400 / Math.max(img.width, img.height)), w = Math.round(img.width * k), h = Math.round(img.height * k);
+      const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); g.drawImage(img, 0, 0, w, h);
+      const d = g.getImageData(0, 0, w, h), a = d.data;
+      for (let i = 0; i < a.length; i += 4) { const mn = Math.min(a[i], a[i+1], a[i+2]); if (mn > 225) a[i+3] = 0; else if (mn > 180) a[i+3] = Math.round(a[i+3] * (225 - mn) / 45); }
+      g.putImageData(d, 0, 0); URL.revokeObjectURL(url); ok(c.toDataURL("image/png").split(",")[1]);
+    };
+    img.onerror = () => ng(new Error("画像を読めませんでした"));
+    img.src = url;
+  });
+}
+/** 会社印。画像は公開リポジトリに置かず、GAS（Drive の 会社印.png）から読む */
+const SEAL = { uri:"", loaded:false };
+async function loadSeal(force){
+  if (SEAL.loaded && !force) return;
+  try { const r = await api("seal"); SEAL.uri = r && r.base64 ? `data:${r.mime || "image/png"};base64,${r.base64}` : ""; } catch (e) { SEAL.uri = ""; }
+  SEAL.loaded = true;
+}
 const LOGO_SRC = () => (document.querySelector("header .logo") || {}).src || "";
 function sheetHtml(doc, t, edit){
   const inv = doc.種別 === "請求書";
@@ -643,8 +667,9 @@ function sheetHtml(doc, t, edit){
       <span class="no">No ${edit ? `<input id="dNo" style="width:110px" value="${esc(doc.番号)}">` : tx(doc.番号)}</span>
       <div class="dt">${edit ? I("dDate", doc.日付, "", "date") : tx(jdate(doc.日付))}</div>
       ${LOGO_SRC() ? `<img class="lg" alt="" src="${LOGO_SRC()}">` : ""}
+      <div class="co2">${SEAL.uri ? `<img class="seal" alt="会社印" src="${SEAL.uri}">` : ""}
       <div class="cn">${CO.name}</div><div>${CO.rep}</div><div>${CO.zip}</div><div>${CO.addr}</div>
-      <div style="margin-top:6px">${CO.tel}</div><div>${CO.fax}</div><div class="st">担当者：増田 隆宏</div></div>`;
+      <div style="margin-top:6px">${CO.tel}</div><div>${CO.fax}</div><div class="st">担当者：増田 隆宏</div></div></div>`;
   const items = doc.明細.map((m, i) => edit
     ? `<tr data-l="${i}"><td><div class="nm"><button class="x" data-del="${i}" title="この行を消す">×</button><input data-m="名称" value="${esc(m.名称)}"></div></td>
         <td><input class="n" data-m="数量" value="${esc(m.数量??"")}"></td><td><input class="c" data-m="単位" value="${esc(m.単位||"")}"></td>
@@ -670,7 +695,7 @@ function sheetHtml(doc, t, edit){
 
 VIEWS.issue = async function(){
   $("#view").innerHTML = `<h2>見積書・請求書を作る</h2><section><p class="hint">台帳を読んでいます…</p></section>`;
-  try { IS.data = await api("issueData"); }
+  try { IS.data = await api("issueData"); await loadSeal(); }
   catch (e) { $("#view").innerHTML = `<h2>見積書・請求書を作る</h2><section><p class="err">${esc(e.message)}</p></section>`; return; }
   if (!IS.doc || IS.doc.種別 !== IS.kind) { IS.doc = newDoc(IS.kind); IS.links = []; IS.quote = ""; }
   else { IS.doc.番号 = IS.kind==="請求書" ? IS.data["次の請求書番号"] : IS.data["次の見積書番号"]; }
@@ -912,7 +937,11 @@ VIEWS.admin = async function(){
       <div><label>請求書番号の基準</label><input id="aSq" value="${esc(st["請求書番号の基準"]||"")}"></div>
       <div><label>見積書番号の基準</label><input id="aMq" value="${esc(st["見積書番号の基準"]||"")}"></div>
     </div>
-    <p class="row" style="margin-top:14px"><button class="pri" id="aSave">保存する</button><span id="aMsg"></span></p></section>`;
+    <p class="row" style="margin-top:14px"><button class="pri" id="aSave">保存する</button><span id="aMsg"></span></p></section>
+    <section><h2 style="font-size:16px">会社印（請求書・見積書の代表取締役の右に押す印影）</h2>
+      <div class="row" style="align-items:center"><span id="aSealPv" style="display:inline-block;width:90px;height:90px;border:1px solid var(--line);border-radius:3px;background:#fff"></span>
+        <input type="file" id="aSealFile" accept="image/*" style="max-width:320px"><button class="sec" id="aSealSave">この画像を登録する</button><span id="aSealMsg"></span></div>
+      <p class="hint">白い所は透明にして登録します。画像はテスト版のフォルダに「会社印.png」として置き、公開のリポジトリには置きません。</p></section>`;
   $("#aSave").onclick = async () => {
     $("#aSave").disabled = true;
     try {
@@ -923,6 +952,18 @@ VIEWS.admin = async function(){
       $("#aMsg").textContent = "保存しました";
     } catch (e) { $("#aMsg").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
     $("#aSave").disabled = false;
+  };
+  const sealPv = () => { $("#aSealPv").innerHTML = SEAL.uri ? `<img src="${SEAL.uri}" style="width:100%;height:100%;object-fit:contain">` : `<span class="hint" style="display:block;text-align:center;line-height:90px">未登録</span>`; };
+  loadSeal(true).then(sealPv);
+  let sealB64 = "";
+  $("#aSealFile").onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    sealB64 = await sealToPng(f); SEAL.uri = "data:image/png;base64," + sealB64; sealPv(); $("#aSealMsg").textContent = "まだ登録していません";
+  };
+  $("#aSealSave").onclick = async () => {
+    if (!sealB64) { $("#aSealMsg").textContent = "先に画像を選んでください"; return; }
+    try { await api("saveSeal", { base64: sealB64 }); $("#aSealMsg").textContent = "登録しました"; await loadSeal(true); sealPv(); }
+    catch (err) { $("#aSealMsg").innerHTML = `<span class="err">${esc(err.message)}</span>`; }
   };
   OFF.list = m["休業日"].map(r => ({ 日付: normDate(r["日付"]), 理由: r["理由"] || "" })).filter(r => /^\d{4}-\d{2}-\d{2}$/.test(r["日付"]));
   offSummary();

@@ -58,6 +58,8 @@ function dispatch_(action, p) {
     case 'masters': return masters_();
     case 'readEvidence': return readEvidence_(p);
     case 'fileData': return fileData_(p);
+    case 'seal': return seal_();
+    case 'saveSeal': return saveSeal_(p);
     case 'saveEvidence': return saveEvidence_(p);
     case 'discardEvidence': return discardEvidence_(p);
     case 'pricing': return pricingData_();
@@ -111,6 +113,33 @@ function fileData_(p) {
   var b = f.getBlob();
   return { name: f.getName(), mime: b.getContentType(), base64: Utilities.base64Encode(b.getBytes()) };
 }
+/**
+ * 会社印（請求書・見積書に押す印影）。リポジトリは公開なので画像はリポジトリに置かず、
+ * テスト版のフォルダ（ROOT_FOLDER_ID）直下の「会社印.png」に置く。管理画面から登録する。
+ */
+var SEAL_NAME = '会社印.png';
+function seal_() {
+  var it = DriveApp.getFolderById(prop_('ROOT_FOLDER_ID')).getFilesByName(SEAL_NAME);
+  while (it.hasNext()) {
+    var f = it.next();
+    if (f.isTrashed()) continue;
+    var b = f.getBlob();
+    return { mime: b.getContentType(), base64: Utilities.base64Encode(b.getBytes()) };
+  }
+  return { none: true };
+}
+function saveSeal_(p) {
+  var b64 = String(p.base64 || '');
+  if (!b64) throw new Error('画像がありません');
+  var bytes = Utilities.base64Decode(b64);
+  if (bytes.length > 2 * 1024 * 1024) throw new Error('画像が大きすぎます（2MB まで）');
+  var root = DriveApp.getFolderById(prop_('ROOT_FOLDER_ID'));
+  var it = root.getFilesByName(SEAL_NAME);
+  while (it.hasNext()) it.next().setTrashed(true);
+  root.createFile(Utilities.newBlob(bytes, 'image/png', SEAL_NAME));
+  return { ok: true };
+}
+
 function underRoot_(f) {
   var root = prop_('ROOT_FOLDER_ID'), seen = 0, it = f.getParents();
   var stack = []; while (it.hasNext()) stack.push(it.next());
