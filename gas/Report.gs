@@ -170,6 +170,8 @@ function reportDayOf_(ym) {
 
 /** 毎日の自動実行（夜23時台）。今日が作る日なら、対象月の報告書を作る。同名シートがあれば作らない。 */
 function monthlyJob() {
+  // 管理の設定「月次報告の自動実行」がオフなら何もしない（画面の月次報告書タブで切り替える。v01.37）
+  if (!autoReportOn_()) { Logger.log('月次報告の自動実行はオフのため作りませんでした'); return; }
   var today = new Date(), t = Utilities.formatDate(today, 'Asia/Tokyo', 'yyyy-MM-dd');
   var thisYm = Utilities.formatDate(today, 'Asia/Tokyo', 'yyyy-MM');
   var prev = new Date(today.getFullYear(), today.getMonth() - 1, 1);
@@ -180,6 +182,9 @@ function monthlyJob() {
     Logger.log(r.exists ? ym + ' は作成済みのため作りませんでした' : ym + ' の月次報告書を作りました（' + r.count + '件）');
   });
 }
+
+/** 自動実行のオン/オフ（マスタ_設定「月次報告の自動実行」。未設定はオン） */
+function autoReportOn_() { return String(settings_()['月次報告の自動実行'] || 'オン') !== 'オフ'; }
 
 /** 自動実行を入れる（GASエディタで1回だけ実行） */
 function installMonthlyTrigger() {
@@ -204,6 +209,7 @@ function reportStatus_() {
   return {
     次の対象月: ym, 次の作成日: Utilities.formatDate(day, 'Asia/Tokyo', 'yyyy-MM-dd'),
     自動実行: ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'monthlyJob'; }),
+    自動実行オン: autoReportOn_(),
     前回: JSON.parse(prop_('LAST_REPORT') || 'null'), 書き込み先: 'https://docs.google.com/spreadsheets/d/' + id + '/edit', 月シート: sheets, 開ける: canOpen
   };
 }
