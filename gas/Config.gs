@@ -5,7 +5,7 @@
  */
 var APP = {
   NAME: 'ピース商会売上管理',
-  VERSION: 'v02.04',
+  VERSION: 'v02.05',
   ENV: 'prod' // テスト版は 'test'
 };
 
