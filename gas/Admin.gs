@@ -14,7 +14,7 @@ function monthly_(fy, invs, links) {
 
 /** 手入力の月次売上の表（無ければ作る） */
 var MONTHLY_INPUT = 'マスタ_月次売上';
-var MONTHLY_KEYS = ['売上_土地建物', '売上_物販', '粗利_土地建物', '粗利_物販'];
+var MONTHLY_KEYS = ['売上_土地建物', '売上_物販', '粗利_土地建物', '粗利_物販', '売上_委託', '粗利_委託'];
 function monthlyInputSheet_(m) {
   var sh = m.getSheetByName(MONTHLY_INPUT);
   if (!sh) {
@@ -23,6 +23,7 @@ function monthlyInputSheet_(m) {
     sh.getRange('A:A').setNumberFormat('@'); // 年月は文字のまま
     sh.setFrozenRows(1);
   }
+  ensureColumns_(m, MONTHLY_INPUT, MASTER_TABLES[MONTHLY_INPUT]); // 後から足した列（委託）
   return sh;
 }
 function monthlyInput_(m) {
@@ -102,7 +103,9 @@ function saveMasters_(p) {
       cur2[ym] = o;
     });
     shm.getRange('A:A').setNumberFormat('@');
-    put(MONTHLY_INPUT, Object.keys(cur2).sort().map(function (k) { var r = cur2[k]; return [k].concat(MONTHLY_KEYS.map(function (c) { return r[c]; })).concat([now]); }), 6);
+    var head = MASTER_TABLES[MONTHLY_INPUT];
+    put(MONTHLY_INPUT, Object.keys(cur2).sort().map(function (k) { var r = cur2[k];
+      return head.map(function (h) { return h === '年月' ? k : h === '更新日' ? now : (r[h] === undefined ? '' : r[h]); }); }), head.length);
   }
   if (p['休業日']) {
     var sh = m.getSheetByName('マスタ_休業日');
