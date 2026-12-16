@@ -204,6 +204,8 @@ textarea{font:inherit;width:100%;padding:8px 12px;border:1px solid var(--line);b
 @keyframes hcSway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
 @media (prefers-reduced-motion:reduce){.hc .hc-cat,.hc .hc-stem,.hc .hc-ear{animation:none;stroke-dashoffset:0}}
 .am input{min-width:120px}
+.am input.amNew{background:#FFF6D6;border-color:#E9C46A}
+label.btnlike{display:inline-block;padding:6px 18px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:#fff;font-size:14px}
 .hc .hc-hit{cursor:pointer}
 .hc-tip{position:fixed;z-index:50;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:12.5px;line-height:1.7;pointer-events:none;box-shadow:0 2px 10px rgba(28,37,48,.08)}
 .hc-tip table{border-collapse:collapse;margin-top:2px}
@@ -222,13 +224,13 @@ footer a.co:hover{text-decoration:underline}
 </style>
 </head>
 <body>
-<header><h1><img class="logo" alt="ピース商会のロゴ" src="data:image/png;base64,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">有限会社ピース商会｜売上管理</h1><span id="appVer" class="ver">v02.11</span><span id="who" class="who"></span></header>
+<header><h1><img class="logo" alt="ピース商会のロゴ" src="data:image/png;base64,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">有限会社ピース商会｜売上管理</h1><span id="appVer" class="ver">v02.12</span><span id="who" class="who"></span></header>
 <nav id="tabs" role="tablist"></nav>
 <main id="view"></main>
 <footer>有限会社ピース商会 <a href="#admin" class="co">売上管理</a></footer>
 
 <script>
-const VERSION = "v02.11";
+const VERSION = "v02.12";
 // 画面の一覧（全体設計書 6章の順）。土台の段ではホームと設定だけ動かす。
 const SCREENS = [
   ["home","ホーム"],["import","証憑を取り込む"],["price","売価を決める"],["issue","見積書・請求書を作る"],
@@ -343,6 +345,14 @@ const IMP = { items: [], sel: -1, busy: false };
 const yen = v => v === null || v === undefined || v === "" ? "" : "¥" + Number(v).toLocaleString("ja-JP");
 const toNum = v => { const t = String(v ?? "").replace(/[,¥￥\s]/g, ""); return t === "" ? null : Number(t); };
 const fmtNum = v => v === null || v === undefined || v === "" ? "" : Number(v).toLocaleString("ja-JP");
+/* Excel・CSV を文字の表にする（Excel は SheetJS を必要なときだけ読み込む） */
+let XLSXLIB = null;
+async function plToText(f){
+  if (/\.csv$/i.test(f.name)) return await f.text();
+  if (!XLSXLIB) XLSXLIB = new Promise((ok, ng) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; sc.onload = () => ok(window.XLSX); sc.onerror = () => { XLSXLIB = null; ng(new Error("Excel を読む部品を読み込めませんでした")); }; document.head.appendChild(sc); });
+  const X = await XLSXLIB, wb = X.read(await f.arrayBuffer(), { type: "array" });
+  return wb.SheetNames.map(n => `# シート：${n}\n` + X.utils.sheet_to_csv(wb.Sheets[n], { blankrows: false })).join("\n\n");
+}
 const fileToB64 = f => new Promise((ok, ng) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = ng; r.readAsDataURL(f); });
 const STATE = { wait:"読み取り待ち", reading:"読み取り中…", check:"確かめてください", saving:"保存中…", error:"うまくいきませんでした" };
 
@@ -1030,6 +1040,8 @@ VIEWS.admin = async function(){
     <section><h2 style="font-size:16px">毎月の売上（ホームのグラフ用）</h2>
       <p class="hint">ここに入れた値でホームのグラフを描きます（月次の処理の売上はグラフに出しません）。空の月はグラフに出ません。</p>
       <div class="row" style="margin:6px 0 10px"><button class="sec" id="amPrev">◀ 前の年度</button><b id="amFy"></b><button class="sec" id="amNext">次の年度 ▶</button></div>
+      <div class="row" style="margin:0 0 10px"><label class="sec btnlike" for="amPL" style="margin:0">月次損益計算書を読み込む</label><input type="file" id="amPL" accept=".pdf,.xlsx,.xls,.xlsm,.csv,image/*" hidden><span class="hint" id="amPLMsg">PDF・Excel・CSV・画像を読み取り、下の入力欄に値を入れます（保存はしません）。</span></div>
+      <div id="amPLNote"></div>
       <div style="overflow-x:auto"><table class="list am"><thead><tr><th rowspan="2">月</th><th colspan="2">物販収入</th><th colspan="2">委託収入</th><th colspan="2">土地建物売買収入</th></tr><tr><th>売上</th><th>粗利</th><th>売上</th><th>粗利</th><th>売上</th><th>粗利</th></tr></thead><tbody id="amBody"></tbody></table></div>
       <p class="row" style="margin-top:14px"><button class="pri" id="amSave">この年度の値を保存する</button><span id="amMsg"></span></p></section>
     <section><h2 style="font-size:16px">会社印（請求書・見積書の代表取締役の右に押す印影）</h2>
@@ -1070,7 +1082,7 @@ VIEWS.admin = async function(){
     $("#amFy").textContent = `${AM.fy}年度（${AM.fy}年4月〜${AM.fy + 1}年3月）`;
     $("#amBody").innerHTML = amMonths(AM.fy).map(ym => `<tr><td>${Number(ym.slice(0, 4))}年${Number(ym.slice(5, 7))}月</td>`
       + AMK.map(k => `<td><input class="amIn" data-ym="${ym}" data-k="${k}" inputmode="numeric" style="text-align:right" value="${esc(amFmt((AM.by[ym] || {})[k]))}"></td>`).join("") + `</tr>`).join("");
-    $("#amBody").querySelectorAll(".amIn").forEach(el => el.onchange = () => { const v = amNum(el.value); if (v !== "" && !isFinite(v)) { el.value = ""; return; } el.value = amFmt(v); $("#amMsg").textContent = "まだ保存していません"; });
+    $("#amBody").querySelectorAll(".amIn").forEach(el => el.onchange = () => { el.classList.remove("amNew"); const v = amNum(el.value); if (v !== "" && !isFinite(v)) { el.value = ""; return; } el.value = amFmt(v); $("#amMsg").textContent = "まだ保存していません"; });
   };
   const amRead = () => {
     const rows = amMonths(AM.fy).map(ym => { const o = { 年月: ym }; AMK.forEach(k => { const v = amNum($(`.amIn[data-ym="${ym}"][data-k="${k}"]`).value); o[k] = v === "" || !isFinite(v) ? "" : v; }); return o; });
@@ -1078,6 +1090,29 @@ VIEWS.admin = async function(){
     return rows;
   };
   amDraw();
+  // 月次損益計算書を読み込む（12/16 マスダさん指示）：読み取った値を入力欄に入れるだけ。確かめて「保存する」を押すのはマスダさん
+  $("#amPL").onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    amRead(); $("#amPLMsg").textContent = "読み取っています…（1分ほどかかることがあります）"; $("#amPLNote").innerHTML = "";
+    try {
+      const pay = { fy: AM.fy };
+      if (/\.(xlsx|xls|xlsm|csv)$/i.test(f.name) || /sheet|excel|csv/.test(f.type)) pay.text = await plToText(f);
+      else { pay.mimeType = f.type || "application/pdf"; pay.base64 = await fileToB64(f); }
+      const r = await api("readPL", pay);
+      const got = (r["月別"] || []).filter(m => AMK.some(k => m[k] !== null && m[k] !== undefined));
+      if (!got.length) { $("#amPLMsg").innerHTML = `<span class="err">入れられる値が見つかりませんでした</span>`; }
+      else {
+        const filled = new Set();
+        got.forEach(m => { const o = Object.assign({ 年月: m["年月"] }, AM.by[m["年月"]] || {}); AMK.forEach(k => { if (m[k] !== null && m[k] !== undefined) { o[k] = Math.round(m[k]); filled.add(m["年月"] + "|" + k); } }); AM.by[m["年月"]] = o; });
+        const fys = [...new Set(got.map(m => fyOf(new Date(m["年月"] + "-01T00:00"))))];
+        if (fys.length && !fys.includes(AM.fy)) AM.fy = fys[0];
+        amDraw();
+        $("#amBody").querySelectorAll(".amIn").forEach(el => { if (filled.has(el.dataset.ym + "|" + el.dataset.k)) el.classList.add("amNew"); });
+        $("#amPLMsg").innerHTML = `${got.length}か月分の値を入れました（黄色の欄）。<b>まだ保存していません。</b>確かめてから「保存する」を押してください。`;
+      }
+      $("#amPLNote").innerHTML = `<p class="hint" style="margin:0 0 8px">${r["読んだ科目"] ? "読んだ科目：" + esc(r["読んだ科目"]) : ""}${r["気づいた点"] ? "<br>気づいた点：" + esc(r["気づいた点"]) : ""}</p>`;
+    } catch (err) { $("#amPLMsg").innerHTML = `<span class="err">${esc(err.message)}</span>`; }
+  };
   $("#amPrev").onclick = () => { amRead(); AM.fy--; amDraw(); };
   $("#amNext").onclick = () => { amRead(); AM.fy++; amDraw(); };
   $("#amSave").onclick = async () => {

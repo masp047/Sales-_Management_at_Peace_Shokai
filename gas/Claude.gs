@@ -103,3 +103,80 @@ function readEvidenceWithClaude_(base64, mimeType) {
   else draft['インボイス番号'] = String(draft['インボイス番号']).replace(/[-\s]/g, '');
   return draft;
 }
+
+/* ---------------- 月次損益計算書の読み取り（2026-12-16 マスダさん指示） ---------------- */
+// 管理画面「毎月の売上」の入力欄に入れる値を読み取る。保存はしない（マスダさんが確かめて保存ボタンを押す）
+var PL_NUM = { type: ['number', 'null'] };
+var PL_SCHEMA = {
+  type: 'object',
+  properties: {
+    月別: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          年月: { type: 'string', description: 'YYYY-MM' },
+          売上_物販: PL_NUM, 粗利_物販: PL_NUM,
+          売上_委託: PL_NUM, 粗利_委託: PL_NUM,
+          売上_土地建物: PL_NUM, 粗利_土地建物: PL_NUM
+        },
+        required: ['年月', '売上_物販', '粗利_物販', '売上_委託', '粗利_委託', '売上_土地建物', '粗利_土地建物'],
+        additionalProperties: false
+      }
+    },
+    読んだ科目: { type: 'string', description: 'どの科目・行をどの項目に当てたか' },
+    気づいた点: { type: 'string' }
+  },
+  required: ['月別', '読んだ科目', '気づいた点'],
+  additionalProperties: false
+};
+
+function plPrompt_(fy) {
+  return [
+    'これは有限会社ピース商会の月次損益計算書です。決算期は4月〜翌年3月で、今見ているのは' + fy + '年度（' + fy + '年4月〜' + (fy + 1) + '年3月）です。',
+    '月ごとに、次の6つの値を読み取ってください（単位は円。千円単位の表なら円に直す）。',
+    '- 売上_物販：物販収入（物品販売・商品売上など）の売上',
+    '- 売上_委託：委託収入（委託手数料・受託収入など）の売上',
+    '- 売上_土地建物：土地建物売買収入（不動産売上など）の売上',
+    '- 粗利_○○：その科目の売上から、その科目に対応する売上原価を引いた額。科目ごとの売上原価が書かれていなければ、その粗利は null。原価のない収入（手数料など）は売上と同じ額。',
+    '- 書かれていない値は null。0 と書かれていれば 0。数字は書かれているものを写し、勝手に按分しない。',
+    '- 年月は YYYY-MM。表に「4月」「5月」のように月だけなら、上の年度の年を当てる（4〜12月は' + fy + '年、1〜3月は' + (fy + 1) + '年）。年度の累計や合計の列は月に入れない。',
+    '- 読んだ科目：どの科目名（行）をどの項目に当てたかを短く書く。',
+    '- 気づいた点：当てはめに迷った科目、読みにくい所、売上原価が分かれていない等を短く。なければ空文字。'
+  ].join('\n');
+}
+
+/** p: { base64, mimeType } か { text }（Excel・CSV は画面で文字にして送る）, fy */
+function readPL_(p) {
+  var key = prop_('CLAUDE_API_KEY');
+  if (!key) throw new Error('Claude API のキーがまだです。スクリプトプロパティ CLAUDE_API_KEY に入れてください');
+  var fy = Number(p.fy) || fiscalYear_(new Date()), blocks = [];
+  if (p.text) {
+    blocks.push({ type: 'text', text: '<損益計算書>\n' + String(p.text).slice(0, 400000) + '\n</損益計算書>' });
+  } else if (p.mimeType === 'application/pdf') {
+    blocks.push({ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: p.base64 } });
+  } else if (/^image\/(jpeg|png|gif|webp)$/.test(p.mimeType)) {
+    blocks.push({ type: 'image', source: { type: 'base64', media_type: p.mimeType, data: p.base64 } });
+  } else {
+    throw new Error('読み取れる形式は PDF・画像（JPEG・PNG）・Excel・CSV です');
+  }
+  blocks.push({ type: 'text', text: plPrompt_(fy) });
+  var body = {
+    model: CLAUDE.MODEL, max_tokens: 16000,
+    output_config: { effort: 'medium', format: { type: 'json_schema', schema: PL_SCHEMA } },
+    fallbacks: 'default',
+    messages: [{ role: 'user', content: blocks }]
+  };
+  var res = UrlFetchApp.fetch(CLAUDE.URL, {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true, payload: JSON.stringify(body),
+    headers: { 'x-api-key': key, 'anthropic-version': CLAUDE.VERSION, 'anthropic-beta': 'server-side-fallback-2026-07-01' }
+  });
+  var code = res.getResponseCode(), out = JSON.parse(res.getContentText() || '{}');
+  if (code !== 200) throw new Error('読み取りに失敗しました：' + ((out.error && out.error.message) || ('HTTP ' + code)));
+  if (out.stop_reason === 'refusal') throw new Error('この書類は読み取りを断られました');
+  if (out.stop_reason === 'max_tokens') throw new Error('表が大きすぎて途中で切れました');
+  var text = (out.content || []).filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join('');
+  var r = JSON.parse(text);
+  r['月別'] = (r['月別'] || []).filter(function (m) { return /^\d{4}-\d{2}$/.test(m['年月']); });
+  return r;
+}
