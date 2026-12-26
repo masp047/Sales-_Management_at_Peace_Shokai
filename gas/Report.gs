@@ -3,7 +3,7 @@
  * - 売上報告書のExcelシートと同じ形の月シート「YYYY-MM_ピース商会売上報告書」を作る。
  * - 対象はその月の1日〜末日の請求書（取消を除く）。作る日は月末日、休日なら次の営業日。
  * - 書き込み先は「売上報告書ID」。本番は本物の「ピース商会売上報告書.xlsm」に直接書く（2026-12-14 マスダさん決定）。
- *   xlsm に書くときは、毎回先に同じフォルダへ控えを保存する（Xlsx.gs）。
+ *   xlsm に書くときは、毎回先に控えを保存する（保存先＝マスタ_設定「月次報告の控えフォルダ」、未設定なら同じフォルダ。Xlsx.gs）。
  * - ルール（2026-12-12 マスダさん）：①同名シートがあれば警告して確認 ②「2．売上詳細」の明細行のセルだけ書く
  *   ③計算式のセルには書かない ④書いた後に確認できるようにする（画面で明細を表示）
  */
@@ -240,7 +240,13 @@ function reportStatus_() {
       sheets = sheets.filter(function (n) { return /_ピース商会売上報告書$/.test(n); });
     } catch (e) {}
   }
+  var bk = { 名前: '', url: '', 開ける: true, 設定あり: !!backupFolderId_() };
+  try {
+    var bf = bk['設定あり'] ? DriveApp.getFolderById(backupFolderId_()) : (canOpen ? (function () { var it = DriveApp.getFileById(id).getParents(); return it.hasNext() ? it.next() : null; })() : null);
+    if (bf) { bk['名前'] = bf.getName(); bk['url'] = bf.getUrl(); }
+  } catch (e) { bk['開ける'] = false; }
   return {
+    控えの保存先: bk,
     次の対象月: ym, 次の作成日: Utilities.formatDate(day, 'Asia/Tokyo', 'yyyy-MM-dd'),
     自動実行: ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'monthlyJob'; }),
     自動実行オン: autoReportOn_(),

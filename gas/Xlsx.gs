@@ -1,7 +1,7 @@
 /**
  * 本番の売上報告書（ピース商会売上報告書.xlsm）に直接書く（2026-12-14 マスダさん決定）。
  * xlsm は zip にまとめた XML なので、GAS で開いて XML を書き換え、もう一度 zip にして同じファイルへ上書きする。
- * - 書く前に、毎回同じフォルダへ控え（写し）を保存する。
+ * - 書く前に、毎回控え（写し）を保存する。保存先はマスタ_設定「月次報告の控えフォルダ」（未設定なら同じフォルダ。2026-12-26 マスダさん指定）。
  * - 月シートが無ければ、いちばん新しい月シートを写して先頭に足す（シート名「YYYY-MM_ピース商会売上報告書」）。
  * - 書くのは「2．売上詳細」の明細行（「No.」の行と「合計」の行の間）の、計算式のないセルと、上の「対象期間」の日付2つ（その月の1日〜末日）だけ。ほかは変えない。
  * - Excel で開いたときに計算をやり直すよう、ブックに fullCalcOnLoad を付ける。
@@ -36,8 +36,8 @@ function writeXlsxReport_(fileId, ym, rows, overwrite) {
   var r = xlsxMonth_(x.files, reportSheetName_(ym), rows, overwrite);
   if (r.exists) return { exists: true, sheet: r.sheet };
 
-  // 控え（写し）を同じフォルダへ
-  var it = f.getParents(), parent = it.hasNext() ? it.next() : null;
+  // 控え（写し）を「月次報告の控えフォルダ」へ（未設定なら同じフォルダ。v02.14）
+  var parent = backupFolder_(f);
   var stamp = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyyMMdd-HHmmss');
   var base = f.getName().replace(/\.(xlsm|xlsx)$/i, ''), ext = (f.getName().match(/\.(xlsm|xlsx)$/i) || ['', 'xlsm'])[1];
   var copyName = base + '_控え_' + stamp + '.' + ext;
@@ -55,6 +55,24 @@ function writeXlsxReport_(fileId, ym, rows, overwrite) {
   });
   if (res.getResponseCode() >= 300) throw new Error('売上報告書を書き戻せませんでした（' + res.getResponseCode() + '）。控え「' + copyName + '」は保存済みです');
   return { sheet: r.sheet, count: rows.length, url: f.getUrl(), backup: copyName, backupUrl: copy.getUrl(), created: r.created };
+}
+
+/** 控えフォルダの ID（設定はフォルダの URL でも ID でもよい） */
+function backupFolderId_() {
+  var v = String(settings_()['月次報告の控えフォルダ'] || '').trim();
+  var m = v.match(/folders\/([A-Za-z0-9_-]+)/) || v.match(/^([A-Za-z0-9_-]{20,})$/);
+  return m ? m[1] : '';
+}
+
+/** 控えを置くフォルダ。設定があるのに開けないときは書かずに止める（控えなしで上書きしないため） */
+function backupFolder_(f) {
+  var id = backupFolderId_();
+  if (id) {
+    try { var d = DriveApp.getFolderById(id); d.getName(); return d; }
+    catch (e) { throw new Error('控えの保存先フォルダを開けません。drive-mgr にそのフォルダの編集の共有があるか確かめてください（売上報告書には書いていません）'); }
+  }
+  var it = f.getParents();
+  return it.hasNext() ? it.next() : null;
 }
 
 /* ---------- XML を扱う（GAS の機能を使わない） ---------- */

@@ -57,6 +57,7 @@ function dispatch_(action, p) {
     case 'index': return getIndex_(Number(p.fy) || fiscalYear_(new Date()));
     case 'masters': return masters_();
     case 'readEvidence': return readEvidence_(p);
+    case 'readPL': return readPL_(p);
     case 'fileData': return fileData_(p);
     case 'seal': return seal_();
     case 'saveSeal': return saveSeal_(p);
